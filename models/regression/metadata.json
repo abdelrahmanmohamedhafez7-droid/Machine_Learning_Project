@@ -1,0 +1,77 @@
+{
+  "task": "regression",
+  "sklearn_version": "1.9.1",
+  "numpy_version": "2.4.6",
+  "pandas_version": "3.1.2",
+  "joblib_version": "1.6.0",
+  "python_version": "3.11.2",
+  "random_state": 42,
+  "test_size": 0.2,
+  "cv_folds": 5,
+  "features": [
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year",
+    "origin"
+  ],
+  "numeric_features": [
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year"
+  ],
+  "categorical_features": [
+    "origin"
+  ],
+  "target": "mpg",
+  "best_model_id": "svr",
+  "models": {
+    "linear": {
+      "name": "Linear Regression",
+      "file": "linear.joblib",
+      "cv_rmse": 3.4777,
+      "test_rmse": 2.8877,
+      "test_r2": 0.8449
+    },
+    "polynomial": {
+      "name": "Polynomial Regression",
+      "file": "polynomial.joblib",
+      "cv_rmse": 2.7695,
+      "test_rmse": 2.392,
+      "test_r2": 0.8936
+    },
+    "knn": {
+      "name": "KNN Regressor",
+      "file": "knn.joblib",
+      "cv_rmse": 3.0025,
+      "test_rmse": 2.1682,
+      "test_r2": 0.9126
+    },
+    "tree": {
+      "name": "Decision Tree Regressor",
+      "file": "tree.joblib",
+      "cv_rmse": 3.4043,
+      "test_rmse": 2.7634,
+      "test_r2": 0.858
+    },
+    "forest": {
+      "name": "Random Forest Regressor",
+      "file": "forest.joblib",
+      "cv_rmse": 2.9222,
+      "test_rmse": 2.1214,
+      "test_r2": 0.9163
+    },
+    "svr": {
+      "name": "Support Vector Regression",
+      "file": "svr.joblib",
+      "cv_rmse": 2.7238,
+      "test_rmse": 1.979,
+      "test_r2": 0.9272
+    }
+  }
+}

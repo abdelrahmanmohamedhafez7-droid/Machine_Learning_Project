@@ -1,0 +1,430 @@
+{
+  "rows": 398,
+  "columns": 9,
+  "column_names": [
+    "mpg",
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year",
+    "origin",
+    "car_name"
+  ],
+  "missing_values": {
+    "mpg": 0,
+    "cylinders": 0,
+    "displacement": 0,
+    "horsepower": 6,
+    "weight": 0,
+    "acceleration": 0,
+    "model_year": 0,
+    "origin": 0,
+    "car_name": 0
+  },
+  "missing_horsepower_rows": [
+    {
+      "mpg": 25.0,
+      "cylinders": 4,
+      "displacement": 98.0,
+      "weight": 2046.0,
+      "acceleration": 19.0,
+      "model_year": 71,
+      "origin": 1,
+      "car_name": "ford pinto"
+    },
+    {
+      "mpg": 21.0,
+      "cylinders": 6,
+      "displacement": 200.0,
+      "weight": 2875.0,
+      "acceleration": 17.0,
+      "model_year": 74,
+      "origin": 1,
+      "car_name": "ford maverick"
+    },
+    {
+      "mpg": 40.9,
+      "cylinders": 4,
+      "displacement": 85.0,
+      "weight": 1835.0,
+      "acceleration": 17.3,
+      "model_year": 80,
+      "origin": 2,
+      "car_name": "renault lecar deluxe"
+    },
+    {
+      "mpg": 23.6,
+      "cylinders": 4,
+      "displacement": 140.0,
+      "weight": 2905.0,
+      "acceleration": 14.3,
+      "model_year": 80,
+      "origin": 1,
+      "car_name": "ford mustang cobra"
+    },
+    {
+      "mpg": 34.5,
+      "cylinders": 4,
+      "displacement": 100.0,
+      "weight": 2320.0,
+      "acceleration": 15.8,
+      "model_year": 81,
+      "origin": 2,
+      "car_name": "renault 18i"
+    },
+    {
+      "mpg": 23.0,
+      "cylinders": 4,
+      "displacement": 151.0,
+      "weight": 3035.0,
+      "acceleration": 20.5,
+      "model_year": 82,
+      "origin": 1,
+      "car_name": "amc concord dl"
+    }
+  ],
+  "exact_duplicate_rows": 0,
+  "duplicate_feature_rows": 0,
+  "unique_car_names": 305,
+  "origin_counts": {
+    "USA": 249,
+    "Europe": 70,
+    "Japan": 79
+  },
+  "cylinders_counts": {
+    "3": 4,
+    "4": 204,
+    "5": 3,
+    "6": 84,
+    "8": 103
+  },
+  "model_year_counts": {
+    "70": 29,
+    "71": 28,
+    "72": 28,
+    "73": 40,
+    "74": 27,
+    "75": 30,
+    "76": 34,
+    "77": 28,
+    "78": 36,
+    "79": 29,
+    "80": 29,
+    "81": 29,
+    "82": 31
+  },
+  "describe": {
+    "mpg": {
+      "count": 398,
+      "missing": 0,
+      "mean": 23.5146,
+      "std": 7.816,
+      "min": 9.0,
+      "q25": 17.5,
+      "median": 23.0,
+      "q75": 29.0,
+      "max": 46.6
+    },
+    "cylinders": {
+      "count": 398,
+      "missing": 0,
+      "mean": 5.4548,
+      "std": 1.701,
+      "min": 3.0,
+      "q25": 4.0,
+      "median": 4.0,
+      "q75": 8.0,
+      "max": 8.0
+    },
+    "displacement": {
+      "count": 398,
+      "missing": 0,
+      "mean": 193.4259,
+      "std": 104.2698,
+      "min": 68.0,
+      "q25": 104.25,
+      "median": 148.5,
+      "q75": 262.0,
+      "max": 455.0
+    },
+    "horsepower": {
+      "count": 392,
+      "missing": 6,
+      "mean": 104.4694,
+      "std": 38.4912,
+      "min": 46.0,
+      "q25": 75.0,
+      "median": 93.5,
+      "q75": 126.0,
+      "max": 230.0
+    },
+    "weight": {
+      "count": 398,
+      "missing": 0,
+      "mean": 2970.4246,
+      "std": 846.8418,
+      "min": 1613.0,
+      "q25": 2223.75,
+      "median": 2803.5,
+      "q75": 3608.0,
+      "max": 5140.0
+    },
+    "acceleration": {
+      "count": 398,
+      "missing": 0,
+      "mean": 15.5681,
+      "std": 2.7577,
+      "min": 8.0,
+      "q25": 13.825,
+      "median": 15.5,
+      "q75": 17.175,
+      "max": 24.8
+    },
+    "model_year": {
+      "count": 398,
+      "missing": 0,
+      "mean": 76.0101,
+      "std": 3.6976,
+      "min": 70.0,
+      "q25": 73.0,
+      "median": 76.0,
+      "q75": 79.0,
+      "max": 82.0
+    },
+    "origin": {
+      "count": 398,
+      "missing": 0,
+      "mean": 1.5729,
+      "std": 0.8021,
+      "min": 1.0,
+      "q25": 1.0,
+      "median": 1.0,
+      "q75": 2.0,
+      "max": 3.0
+    }
+  },
+  "iqr_outliers": {
+    "mpg": {
+      "q1": 17.5,
+      "median": 23.0,
+      "q3": 29.0,
+      "iqr": 11.5,
+      "lower_fence": 0.25,
+      "upper_fence": 46.25,
+      "min": 9.0,
+      "max": 46.6,
+      "outlier_count": 1,
+      "outlier_values": [
+        46.6
+      ]
+    },
+    "cylinders": {
+      "q1": 4.0,
+      "median": 4.0,
+      "q3": 8.0,
+      "iqr": 4.0,
+      "lower_fence": -2.0,
+      "upper_fence": 14.0,
+      "min": 3.0,
+      "max": 8.0,
+      "outlier_count": 0,
+      "outlier_values": []
+    },
+    "displacement": {
+      "q1": 104.25,
+      "median": 148.5,
+      "q3": 262.0,
+      "iqr": 157.75,
+      "lower_fence": -132.375,
+      "upper_fence": 498.625,
+      "min": 68.0,
+      "max": 455.0,
+      "outlier_count": 0,
+      "outlier_values": []
+    },
+    "horsepower": {
+      "q1": 75.0,
+      "median": 93.5,
+      "q3": 126.0,
+      "iqr": 51.0,
+      "lower_fence": -1.5,
+      "upper_fence": 202.5,
+      "min": 46.0,
+      "max": 230.0,
+      "outlier_count": 10,
+      "outlier_values": [
+        220.0,
+        215.0,
+        225.0,
+        225.0,
+        215.0,
+        210.0,
+        208.0,
+        215.0,
+        225.0,
+        230.0
+      ]
+    },
+    "weight": {
+      "q1": 2223.75,
+      "median": 2803.5,
+      "q3": 3608.0,
+      "iqr": 1384.25,
+      "lower_fence": 147.375,
+      "upper_fence": 5684.375,
+      "min": 1613.0,
+      "max": 5140.0,
+      "outlier_count": 0,
+      "outlier_values": []
+    },
+    "acceleration": {
+      "q1": 13.825,
+      "median": 15.5,
+      "q3": 17.175,
+      "iqr": 3.35,
+      "lower_fence": 8.8,
+      "upper_fence": 22.2,
+      "min": 8.0,
+      "max": 24.8,
+      "outlier_count": 7,
+      "outlier_values": [
+        8.5,
+        8.5,
+        8.0,
+        23.5,
+        24.8,
+        23.7,
+        24.6
+      ]
+    },
+    "model_year": {
+      "q1": 73.0,
+      "median": 76.0,
+      "q3": 79.0,
+      "iqr": 6.0,
+      "lower_fence": 64.0,
+      "upper_fence": 88.0,
+      "min": 70.0,
+      "max": 82.0,
+      "outlier_count": 0,
+      "outlier_values": []
+    },
+    "origin": {
+      "q1": 1.0,
+      "median": 1.0,
+      "q3": 2.0,
+      "iqr": 1.0,
+      "lower_fence": -0.5,
+      "upper_fence": 3.5,
+      "min": 1.0,
+      "max": 3.0,
+      "outlier_count": 0,
+      "outlier_values": []
+    }
+  },
+  "correlation_with_mpg": {
+    "cylinders": -0.7754,
+    "displacement": -0.8042,
+    "horsepower": -0.7784,
+    "weight": -0.8317,
+    "acceleration": 0.4203,
+    "model_year": 0.5793,
+    "origin": 0.5635
+  },
+  "correlation_matrix": {
+    "features": [
+      "mpg",
+      "cylinders",
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year",
+      "origin"
+    ],
+    "values": [
+      [
+        1.0,
+        -0.7754,
+        -0.8042,
+        -0.7784,
+        -0.8317,
+        0.4203,
+        0.5793,
+        0.5635
+      ],
+      [
+        -0.7754,
+        1.0,
+        0.9507,
+        0.843,
+        0.896,
+        -0.5054,
+        -0.3487,
+        -0.5625
+      ],
+      [
+        -0.8042,
+        0.9507,
+        1.0,
+        0.8973,
+        0.9328,
+        -0.5437,
+        -0.3702,
+        -0.6094
+      ],
+      [
+        -0.7784,
+        0.843,
+        0.8973,
+        1.0,
+        0.8645,
+        -0.6892,
+        -0.4164,
+        -0.4552
+      ],
+      [
+        -0.8317,
+        0.896,
+        0.9328,
+        0.8645,
+        1.0,
+        -0.4175,
+        -0.3066,
+        -0.581
+      ],
+      [
+        0.4203,
+        -0.5054,
+        -0.5437,
+        -0.6892,
+        -0.4175,
+        1.0,
+        0.2881,
+        0.2059
+      ],
+      [
+        0.5793,
+        -0.3487,
+        -0.3702,
+        -0.4164,
+        -0.3066,
+        0.2881,
+        1.0,
+        0.1807
+      ],
+      [
+        0.5635,
+        -0.5625,
+        -0.6094,
+        -0.4552,
+        -0.581,
+        0.2059,
+        0.1807,
+        1.0
+      ]
+    ]
+  }
+}
