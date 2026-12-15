@@ -1303,323 +1303,323 @@
     "forest": [
       {
         "actual": 33.0,
-        "predicted": 31.3457
+        "predicted": 31.1105
       },
       {
         "actual": 28.0,
-        "predicted": 29.6433
+        "predicted": 29.5029
       },
       {
         "actual": 19.0,
-        "predicted": 20.2329
+        "predicted": 20.2514
       },
       {
         "actual": 13.0,
-        "predicted": 14.704
+        "predicted": 14.7435
       },
       {
         "actual": 14.0,
-        "predicted": 14.3023
+        "predicted": 14.3468
       },
       {
         "actual": 27.0,
-        "predicted": 26.2417
+        "predicted": 26.205
       },
       {
         "actual": 24.0,
-        "predicted": 25.8131
+        "predicted": 25.8631
       },
       {
         "actual": 13.0,
-        "predicted": 11.8367
+        "predicted": 11.86
       },
       {
         "actual": 17.0,
-        "predicted": 17.6356
+        "predicted": 17.6289
       },
       {
         "actual": 21.0,
-        "predicted": 19.5858
+        "predicted": 19.6106
       },
       {
         "actual": 15.0,
-        "predicted": 13.9401
+        "predicted": 13.9692
       },
       {
         "actual": 38.0,
-        "predicted": 33.9395
+        "predicted": 34.0588
       },
       {
         "actual": 26.0,
-        "predicted": 28.9867
+        "predicted": 28.8385
       },
       {
         "actual": 15.0,
-        "predicted": 14.6729
+        "predicted": 14.6322
       },
       {
         "actual": 25.0,
-        "predicted": 24.7726
+        "predicted": 24.8438
       },
       {
         "actual": 12.0,
-        "predicted": 12.4022
+        "predicted": 12.4125
       },
       {
         "actual": 31.0,
-        "predicted": 29.8002
+        "predicted": 29.7397
       },
       {
         "actual": 17.0,
-        "predicted": 19.6519
+        "predicted": 19.6012
       },
       {
         "actual": 16.0,
-        "predicted": 15.4164
+        "predicted": 15.4257
       },
       {
         "actual": 31.0,
-        "predicted": 36.158
+        "predicted": 36.3156
       },
       {
         "actual": 22.0,
-        "predicted": 23.7541
+        "predicted": 23.8837
       },
       {
         "actual": 22.0,
-        "predicted": 19.1092
+        "predicted": 19.1088
       },
       {
         "actual": 22.0,
-        "predicted": 28.2684
+        "predicted": 28.8017
       },
       {
         "actual": 33.5,
-        "predicted": 28.7484
+        "predicted": 28.8675
       },
       {
         "actual": 18.0,
-        "predicted": 16.1799
+        "predicted": 16.2223
       },
       {
         "actual": 44.0,
-        "predicted": 37.8633
+        "predicted": 37.9625
       },
       {
         "actual": 26.0,
-        "predicted": 25.1964
+        "predicted": 25.3352
       },
       {
         "actual": 24.5,
-        "predicted": 24.5611
+        "predicted": 24.6058
       },
       {
         "actual": 18.1,
-        "predicted": 20.0179
+        "predicted": 19.8986
       },
       {
         "actual": 12.0,
-        "predicted": 12.5004
+        "predicted": 12.5147
       },
       {
         "actual": 27.0,
-        "predicted": 27.3742
+        "predicted": 27.4136
       },
       {
         "actual": 36.0,
-        "predicted": 34.815
+        "predicted": 34.6525
       },
       {
         "actual": 23.0,
-        "predicted": 17.9807
+        "predicted": 17.5605
       },
       {
         "actual": 24.0,
-        "predicted": 24.4118
+        "predicted": 24.411
       },
       {
         "actual": 37.2,
-        "predicted": 38.7076
+        "predicted": 38.35
       },
       {
         "actual": 16.0,
-        "predicted": 13.4807
+        "predicted": 13.5017
       },
       {
         "actual": 21.0,
-        "predicted": 21.4428
+        "predicted": 21.4373
       },
       {
         "actual": 19.2,
-        "predicted": 18.4458
+        "predicted": 18.4423
       },
       {
         "actual": 16.0,
-        "predicted": 14.3182
+        "predicted": 14.3893
       },
       {
         "actual": 29.0,
-        "predicted": 25.9536
+        "predicted": 26.0429
       },
       {
         "actual": 26.8,
-        "predicted": 26.0293
+        "predicted": 26.1267
       },
       {
         "actual": 27.0,
-        "predicted": 27.992
+        "predicted": 27.8675
       },
       {
         "actual": 18.0,
-        "predicted": 20.929
+        "predicted": 21.0566
       },
       {
         "actual": 10.0,
-        "predicted": 11.6217
+        "predicted": 11.63
       },
       {
         "actual": 23.0,
-        "predicted": 23.115
+        "predicted": 23.2581
       },
       {
         "actual": 36.0,
-        "predicted": 34.9702
+        "predicted": 35.0517
       },
       {
         "actual": 26.0,
-        "predicted": 25.8672
+        "predicted": 25.7928
       },
       {
         "actual": 25.0,
-        "predicted": 22.8918
+        "predicted": 23.0302
       },
       {
         "actual": 25.0,
-        "predicted": 24.0942
+        "predicted": 24.1305
       },
       {
         "actual": 25.0,
-        "predicted": 27.1469
+        "predicted": 27.0518
       },
       {
         "actual": 22.0,
-        "predicted": 22.787
+        "predicted": 22.713
       },
       {
         "actual": 34.1,
-        "predicted": 34.7191
+        "predicted": 34.8536
       },
       {
         "actual": 32.4,
-        "predicted": 32.8716
+        "predicted": 32.8704
       },
       {
         "actual": 13.0,
-        "predicted": 12.585
+        "predicted": 12.5467
       },
       {
         "actual": 23.5,
-        "predicted": 26.1331
+        "predicted": 26.2553
       },
       {
         "actual": 14.0,
-        "predicted": 13.1656
+        "predicted": 13.1675
       },
       {
         "actual": 18.5,
-        "predicted": 16.3276
+        "predicted": 16.3602
       },
       {
         "actual": 29.8,
-        "predicted": 29.5996
+        "predicted": 29.4722
       },
       {
         "actual": 28.0,
-        "predicted": 23.819
+        "predicted": 23.8102
       },
       {
         "actual": 19.0,
-        "predicted": 19.2446
+        "predicted": 19.2798
       },
       {
         "actual": 11.0,
-        "predicted": 14.1615
+        "predicted": 14.1056
       },
       {
         "actual": 33.0,
-        "predicted": 31.089
+        "predicted": 30.926
       },
       {
         "actual": 23.0,
-        "predicted": 24.2651
+        "predicted": 24.4122
       },
       {
         "actual": 21.0,
-        "predicted": 20.7379
+        "predicted": 20.7952
       },
       {
         "actual": 23.0,
-        "predicted": 19.1063
+        "predicted": 19.1098
       },
       {
         "actual": 25.0,
-        "predicted": 24.971
+        "predicted": 25.0886
       },
       {
         "actual": 23.8,
-        "predicted": 23.601
+        "predicted": 23.7461
       },
       {
         "actual": 34.4,
-        "predicted": 34.5582
+        "predicted": 34.5479
       },
       {
         "actual": 24.5,
-        "predicted": 27.828
+        "predicted": 27.849
       },
       {
         "actual": 13.0,
-        "predicted": 14.4692
+        "predicted": 14.4199
       },
       {
         "actual": 34.7,
-        "predicted": 34.3201
+        "predicted": 34.4801
       },
       {
         "actual": 14.0,
-        "predicted": 14.3744
+        "predicted": 14.2453
       },
       {
         "actual": 15.0,
-        "predicted": 13.6224
+        "predicted": 13.62
       },
       {
         "actual": 18.0,
-        "predicted": 19.4585
+        "predicted": 19.2046
       },
       {
         "actual": 25.0,
-        "predicted": 27.2132
+        "predicted": 27.5787
       },
       {
         "actual": 19.9,
-        "predicted": 20.7534
+        "predicted": 20.8743
       },
       {
         "actual": 17.5,
-        "predicted": 18.7603
+        "predicted": 18.8647
       },
       {
         "actual": 28.0,
-        "predicted": 29.5044
+        "predicted": 29.353
       },
       {
         "actual": 29.0,
-        "predicted": 28.733
+        "predicted": 28.729
       },
       {
         "actual": 17.0,
-        "predicted": 17.4713
+        "predicted": 17.4835
       }
     ],
     "svr": [
@@ -3236,324 +3236,324 @@
     ],
     "forest": [
       {
-        "predicted": 31.3457,
-        "residual": 1.6543
+        "predicted": 31.1105,
+        "residual": 1.8895
       },
       {
-        "predicted": 29.6433,
-        "residual": -1.6433
+        "predicted": 29.5029,
+        "residual": -1.5029
       },
       {
-        "predicted": 20.2329,
-        "residual": -1.2329
+        "predicted": 20.2514,
+        "residual": -1.2514
       },
       {
-        "predicted": 14.704,
-        "residual": -1.704
+        "predicted": 14.7435,
+        "residual": -1.7435
       },
       {
-        "predicted": 14.3023,
-        "residual": -0.3023
+        "predicted": 14.3468,
+        "residual": -0.3468
       },
       {
-        "predicted": 26.2417,
-        "residual": 0.7583
+        "predicted": 26.205,
+        "residual": 0.795
       },
       {
-        "predicted": 25.8131,
-        "residual": -1.8131
+        "predicted": 25.8631,
+        "residual": -1.8631
       },
       {
-        "predicted": 11.8367,
-        "residual": 1.1633
+        "predicted": 11.86,
+        "residual": 1.14
       },
       {
-        "predicted": 17.6356,
-        "residual": -0.6356
+        "predicted": 17.6289,
+        "residual": -0.6289
       },
       {
-        "predicted": 19.5858,
-        "residual": 1.4142
+        "predicted": 19.6106,
+        "residual": 1.3894
       },
       {
-        "predicted": 13.9401,
-        "residual": 1.0599
+        "predicted": 13.9692,
+        "residual": 1.0308
       },
       {
-        "predicted": 33.9395,
-        "residual": 4.0605
+        "predicted": 34.0588,
+        "residual": 3.9412
       },
       {
-        "predicted": 28.9867,
-        "residual": -2.9867
+        "predicted": 28.8385,
+        "residual": -2.8385
       },
       {
-        "predicted": 14.6729,
-        "residual": 0.3271
+        "predicted": 14.6322,
+        "residual": 0.3678
       },
       {
-        "predicted": 24.7726,
-        "residual": 0.2274
+        "predicted": 24.8438,
+        "residual": 0.1562
       },
       {
-        "predicted": 12.4022,
-        "residual": -0.4022
+        "predicted": 12.4125,
+        "residual": -0.4125
       },
       {
-        "predicted": 29.8002,
-        "residual": 1.1998
+        "predicted": 29.7397,
+        "residual": 1.2603
       },
       {
-        "predicted": 19.6519,
-        "residual": -2.6519
+        "predicted": 19.6012,
+        "residual": -2.6012
       },
       {
-        "predicted": 15.4164,
-        "residual": 0.5836
+        "predicted": 15.4257,
+        "residual": 0.5743
       },
       {
-        "predicted": 36.158,
-        "residual": -5.158
+        "predicted": 36.3156,
+        "residual": -5.3156
       },
       {
-        "predicted": 23.7541,
-        "residual": -1.7541
+        "predicted": 23.8837,
+        "residual": -1.8837
       },
       {
-        "predicted": 19.1092,
-        "residual": 2.8908
+        "predicted": 19.1088,
+        "residual": 2.8912
       },
       {
-        "predicted": 28.2684,
-        "residual": -6.2684
+        "predicted": 28.8017,
+        "residual": -6.8017
       },
       {
-        "predicted": 28.7484,
-        "residual": 4.7516
+        "predicted": 28.8675,
+        "residual": 4.6325
       },
       {
-        "predicted": 16.1799,
-        "residual": 1.8201
+        "predicted": 16.2223,
+        "residual": 1.7777
       },
       {
-        "predicted": 37.8633,
-        "residual": 6.1367
+        "predicted": 37.9625,
+        "residual": 6.0375
       },
       {
-        "predicted": 25.1964,
-        "residual": 0.8036
+        "predicted": 25.3352,
+        "residual": 0.6648
       },
       {
-        "predicted": 24.5611,
-        "residual": -0.0611
+        "predicted": 24.6058,
+        "residual": -0.1058
       },
       {
-        "predicted": 20.0179,
-        "residual": -1.9179
+        "predicted": 19.8986,
+        "residual": -1.7986
       },
       {
-        "predicted": 12.5004,
-        "residual": -0.5004
+        "predicted": 12.5147,
+        "residual": -0.5147
       },
       {
-        "predicted": 27.3742,
-        "residual": -0.3742
+        "predicted": 27.4136,
+        "residual": -0.4136
       },
       {
-        "predicted": 34.815,
-        "residual": 1.185
+        "predicted": 34.6525,
+        "residual": 1.3475
       },
       {
-        "predicted": 17.9807,
-        "residual": 5.0193
+        "predicted": 17.5605,
+        "residual": 5.4395
       },
       {
-        "predicted": 24.4118,
-        "residual": -0.4118
+        "predicted": 24.411,
+        "residual": -0.411
       },
       {
-        "predicted": 38.7076,
-        "residual": -1.5076
+        "predicted": 38.35,
+        "residual": -1.15
       },
       {
-        "predicted": 13.4807,
-        "residual": 2.5193
+        "predicted": 13.5017,
+        "residual": 2.4983
       },
       {
-        "predicted": 21.4428,
-        "residual": -0.4428
+        "predicted": 21.4373,
+        "residual": -0.4373
       },
       {
-        "predicted": 18.4458,
-        "residual": 0.7542
+        "predicted": 18.4423,
+        "residual": 0.7577
       },
       {
-        "predicted": 14.3182,
-        "residual": 1.6818
+        "predicted": 14.3893,
+        "residual": 1.6107
       },
       {
-        "predicted": 25.9536,
-        "residual": 3.0464
+        "predicted": 26.0429,
+        "residual": 2.9571
       },
       {
-        "predicted": 26.0293,
-        "residual": 0.7707
+        "predicted": 26.1267,
+        "residual": 0.6733
       },
       {
-        "predicted": 27.992,
-        "residual": -0.992
+        "predicted": 27.8675,
+        "residual": -0.8675
       },
       {
-        "predicted": 20.929,
-        "residual": -2.929
+        "predicted": 21.0566,
+        "residual": -3.0566
       },
       {
-        "predicted": 11.6217,
-        "residual": -1.6217
+        "predicted": 11.63,
+        "residual": -1.63
       },
       {
-        "predicted": 23.115,
-        "residual": -0.115
+        "predicted": 23.2581,
+        "residual": -0.2581
       },
       {
-        "predicted": 34.9702,
-        "residual": 1.0298
+        "predicted": 35.0517,
+        "residual": 0.9483
       },
       {
-        "predicted": 25.8672,
-        "residual": 0.1328
+        "predicted": 25.7928,
+        "residual": 0.2072
       },
       {
-        "predicted": 22.8918,
-        "residual": 2.1082
+        "predicted": 23.0302,
+        "residual": 1.9698
       },
       {
-        "predicted": 24.0942,
-        "residual": 0.9058
+        "predicted": 24.1305,
+        "residual": 0.8695
       },
       {
-        "predicted": 27.1469,
-        "residual": -2.1469
+        "predicted": 27.0518,
+        "residual": -2.0518
       },
       {
-        "predicted": 22.787,
-        "residual": -0.787
+        "predicted": 22.713,
+        "residual": -0.713
       },
       {
-        "predicted": 34.7191,
-        "residual": -0.6191
+        "predicted": 34.8536,
+        "residual": -0.7536
       },
       {
-        "predicted": 32.8716,
-        "residual": -0.4716
+        "predicted": 32.8704,
+        "residual": -0.4704
       },
       {
-        "predicted": 12.585,
-        "residual": 0.415
+        "predicted": 12.5467,
+        "residual": 0.4533
       },
       {
-        "predicted": 26.1331,
-        "residual": -2.6331
+        "predicted": 26.2553,
+        "residual": -2.7553
       },
       {
-        "predicted": 13.1656,
-        "residual": 0.8344
+        "predicted": 13.1675,
+        "residual": 0.8325
       },
       {
-        "predicted": 16.3276,
-        "residual": 2.1724
+        "predicted": 16.3602,
+        "residual": 2.1398
       },
       {
-        "predicted": 29.5996,
-        "residual": 0.2004
+        "predicted": 29.4722,
+        "residual": 0.3278
       },
       {
-        "predicted": 23.819,
-        "residual": 4.181
+        "predicted": 23.8102,
+        "residual": 4.1898
       },
       {
-        "predicted": 19.2446,
-        "residual": -0.2446
+        "predicted": 19.2798,
+        "residual": -0.2798
       },
       {
-        "predicted": 14.1615,
-        "residual": -3.1615
+        "predicted": 14.1056,
+        "residual": -3.1056
       },
       {
-        "predicted": 31.089,
-        "residual": 1.911
+        "predicted": 30.926,
+        "residual": 2.074
       },
       {
-        "predicted": 24.2651,
-        "residual": -1.2651
+        "predicted": 24.4122,
+        "residual": -1.4122
       },
       {
-        "predicted": 20.7379,
-        "residual": 0.2621
+        "predicted": 20.7952,
+        "residual": 0.2048
       },
       {
-        "predicted": 19.1063,
-        "residual": 3.8937
+        "predicted": 19.1098,
+        "residual": 3.8902
       },
       {
-        "predicted": 24.971,
-        "residual": 0.029
+        "predicted": 25.0886,
+        "residual": -0.0886
       },
       {
-        "predicted": 23.601,
-        "residual": 0.199
+        "predicted": 23.7461,
+        "residual": 0.0539
       },
       {
-        "predicted": 34.5582,
-        "residual": -0.1582
+        "predicted": 34.5479,
+        "residual": -0.1479
       },
       {
-        "predicted": 27.828,
-        "residual": -3.328
+        "predicted": 27.849,
+        "residual": -3.349
       },
       {
-        "predicted": 14.4692,
-        "residual": -1.4692
+        "predicted": 14.4199,
+        "residual": -1.4199
       },
       {
-        "predicted": 34.3201,
-        "residual": 0.3799
+        "predicted": 34.4801,
+        "residual": 0.2199
       },
       {
-        "predicted": 14.3744,
-        "residual": -0.3744
+        "predicted": 14.2453,
+        "residual": -0.2453
       },
       {
-        "predicted": 13.6224,
-        "residual": 1.3776
+        "predicted": 13.62,
+        "residual": 1.38
       },
       {
-        "predicted": 19.4585,
-        "residual": -1.4585
+        "predicted": 19.2046,
+        "residual": -1.2046
       },
       {
-        "predicted": 27.2132,
-        "residual": -2.2132
+        "predicted": 27.5787,
+        "residual": -2.5787
       },
       {
-        "predicted": 20.7534,
-        "residual": -0.8534
+        "predicted": 20.8743,
+        "residual": -0.9743
       },
       {
-        "predicted": 18.7603,
-        "residual": -1.2603
+        "predicted": 18.8647,
+        "residual": -1.3647
       },
       {
-        "predicted": 29.5044,
-        "residual": -1.5044
+        "predicted": 29.353,
+        "residual": -1.353
       },
       {
-        "predicted": 28.733,
-        "residual": 0.267
+        "predicted": 28.729,
+        "residual": 0.271
       },
       {
-        "predicted": 17.4713,
-        "residual": -0.4713
+        "predicted": 17.4835,
+        "residual": -0.4835
       }
     ],
     "svr": [
@@ -3937,13 +3937,13 @@
       "name": "Decision Tree Regressor",
       "tuned": true,
       "unit": "mpg",
-      "before_mae": 2.7227,
+      "before_mae": 2.7231,
       "after_mae": 2.3817,
-      "before_mse": 15.2811,
+      "before_mse": 15.3094,
       "after_mse": 11.6836,
-      "before_rmse": 3.8848,
+      "before_rmse": 3.8891,
       "after_rmse": 3.4043,
-      "before_r2": 0.7437,
+      "before_r2": 0.7432,
       "after_r2": 0.812,
       "best_params": {
         "regressor__max_depth": 7,
@@ -3956,19 +3956,19 @@
       "name": "Random Forest Regressor",
       "tuned": true,
       "unit": "mpg",
-      "before_mae": 2.0297,
-      "after_mae": 2.0083,
-      "before_mse": 8.8783,
-      "after_mse": 8.5493,
-      "before_rmse": 2.9777,
-      "after_rmse": 2.9222,
-      "before_r2": 0.8534,
-      "after_r2": 0.8588,
+      "before_mae": 2.0271,
+      "after_mae": 2.006,
+      "before_mse": 8.8633,
+      "after_mse": 8.5459,
+      "before_rmse": 2.975,
+      "after_rmse": 2.9218,
+      "before_r2": 0.8537,
+      "after_r2": 0.8589,
       "best_params": {
         "regressor__max_depth": 12,
         "regressor__max_features": 0.7,
         "regressor__min_samples_leaf": 1,
-        "regressor__n_estimators": 300
+        "regressor__n_estimators": 200
       }
     },
     {
@@ -4028,10 +4028,10 @@
     {
       "id": "forest",
       "name": "Random Forest Regressor",
-      "mae": 1.5747,
-      "mse": 4.5004,
-      "rmse": 2.1214,
-      "r2": 0.9163
+      "mae": 1.5806,
+      "mse": 4.6178,
+      "rmse": 2.1489,
+      "r2": 0.9141
     },
     {
       "id": "svr",

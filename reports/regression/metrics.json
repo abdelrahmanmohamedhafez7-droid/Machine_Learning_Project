@@ -130,11 +130,11 @@
         "r2": 0.812
       },
       "baseline_cv_metrics": {
-        "mae": 2.7227,
-        "mse": 15.2811,
-        "rmse": 3.8848,
-        "rmse_std": 0.4353,
-        "r2": 0.7437
+        "mae": 2.7231,
+        "mse": 15.3094,
+        "rmse": 3.8891,
+        "rmse_std": 0.429,
+        "r2": 0.7432
       },
       "tuned": true,
       "best_params": {
@@ -149,31 +149,31 @@
       "id": "forest",
       "name": "Random Forest Regressor",
       "metrics": {
-        "mae": 1.5747,
-        "mse": 4.5004,
-        "rmse": 2.1214,
-        "r2": 0.9163
+        "mae": 1.5806,
+        "mse": 4.6178,
+        "rmse": 2.1489,
+        "r2": 0.9141
       },
       "cv_metrics": {
-        "mae": 2.0083,
-        "mse": 8.5493,
-        "rmse": 2.9222,
-        "rmse_std": 0.1012,
-        "r2": 0.8588
+        "mae": 2.006,
+        "mse": 8.5459,
+        "rmse": 2.9218,
+        "rmse_std": 0.0958,
+        "r2": 0.8589
       },
       "baseline_cv_metrics": {
-        "mae": 2.0297,
-        "mse": 8.8783,
-        "rmse": 2.9777,
-        "rmse_std": 0.1076,
-        "r2": 0.8534
+        "mae": 2.0271,
+        "mse": 8.8633,
+        "rmse": 2.975,
+        "rmse_std": 0.1128,
+        "r2": 0.8537
       },
       "tuned": true,
       "best_params": {
         "regressor__max_depth": 12,
         "regressor__max_features": 0.7,
         "regressor__min_samples_leaf": 1,
-        "regressor__n_estimators": 300
+        "regressor__n_estimators": 200
       },
       "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
       "artifact": "models/regression/forest.joblib"

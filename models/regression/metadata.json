@@ -1,9 +1,9 @@
 {
   "task": "regression",
-  "sklearn_version": "1.9.1",
-  "numpy_version": "2.4.6",
-  "pandas_version": "3.1.2",
-  "joblib_version": "1.6.0",
+  "sklearn_version": "1.6.1",
+  "numpy_version": "1.26.4",
+  "pandas_version": "2.2.3",
+  "joblib_version": "1.4.2",
   "python_version": "3.11.2",
   "random_state": 42,
   "test_size": 0.2,
@@ -62,9 +62,9 @@
     "forest": {
       "name": "Random Forest Regressor",
       "file": "forest.joblib",
-      "cv_rmse": 2.9222,
-      "test_rmse": 2.1214,
-      "test_r2": 0.9163
+      "cv_rmse": 2.9218,
+      "test_rmse": 2.1489,
+      "test_r2": 0.9141
     },
     "svr": {
       "name": "Support Vector Regression",
