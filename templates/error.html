@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+
+{% block content %}
+<section class="glass-panel panel-pad-lg" style="max-width: 620px; margin: 60px auto; text-align: center;">
+  <span class="badge badge-rose">HTTP {{ code }}</span>
+  <h1 style="font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 14px;">{{ title }}</h1>
+  <p class="text-secondary mt-2">{{ message }}</p>
+  <div class="lab-actions" style="justify-content: center; margin-top: 26px;">
+    <a class="btn btn-primary" href="{{ url_for('page_home') }}">Return Home</a>
+    <a class="btn btn-secondary" href="{{ url_for('page_explorer') }}">Dataset Explorer</a>
+  </div>
+</section>
+{% endblock %}

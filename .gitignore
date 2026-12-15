@@ -14,3 +14,4 @@ data/images/raw/
 data/images/cache/
 data/images/extracted/
 *.log
+notebooks/.notebook-backups/

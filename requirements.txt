@@ -1,0 +1,64 @@
+# =============================================================================
+# ML Studio — unified Python 3.11 dependencies (central integration, track A5)
+# =============================================================================
+# This is the single requirements file for the whole integrated application.
+# It is the union of the four accepted per-track records, kept for history at:
+#   docs/A1/requirements.txt   docs/A2/requirements.txt
+#   docs/A3/requirements.txt   docs/A4/requirements.txt
+#
+# Install:
+#   python -m pip install --upgrade pip
+#   python -m pip install -r requirements.txt
+#
+# Conflict resolutions (see docs/A5/HANDOFF.md for the evidence):
+# * Pillow  — A4 pinned pillow==13.0.0 (a standalone side effect of its own
+#             fresh venv), while the shared ML tracks pin Pillow==11.3.0
+#             (scikit-image / tensorflow / matplotlib compatible range).
+#             Resolved to the accepted shared version: Pillow==11.3.0.
+#             A4's image upload/preview path is re-verified by the combined
+#             test suite under this version.
+# * pytest  — A4 listed pytest==9.2.0; the accepted shared ML version is
+#             pytest==8.4.2. Resolved to 8.4.2; the A4 web tests pass on it.
+# * Flask   — A4's Flask/Werkzeug/Jinja2 pins are kept as its runtime deps.
+#             Flask itself does not depend on Pillow or pytest, so these
+#             pins are compatible with the ML stack.
+# =============================================================================
+
+# ---- Core ML / scientific stack (accepted shared pins, A1/A2/A3) ------------
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.15.3
+joblib==1.4.2
+matplotlib==3.9.4
+seaborn==0.13.2
+
+# ---- Image track (A3) ------------------------------------------------------
+# Pillow 11.3.0 is the accepted shared version (A4's Pillow 13.0.0 is dropped).
+Pillow==11.3.0
+scikit-image==0.25.2
+tensorflow==2.19.1
+# Keras 3.16 fails model serialization with numpy 1.26.4 (A3 finding).
+keras==3.11.3
+
+# ---- Notebook execution ----------------------------------------------------
+nbformat==5.11.1
+ipykernel==6.31.0
+nbconvert==7.18.0
+nbclient==0.10.2
+
+# ---- Testing (accepted shared version; A4's pytest 9.2.0 is dropped) ------
+pytest==8.4.2
+
+# ---- Web application runtime (A4) -----------------------------------------
+Flask==3.1.3
+Werkzeug==3.1.9
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+itsdangerous==2.2.0
+click==8.5.1
+blinker==1.9.0
+
+# Optional production WSGI servers (not required for local development):
+#   Windows:     pip install waitress  -> waitress-serve --listen=127.0.0.1:8000 app:app
+#   Linux/macOS: pip install gunicorn  -> gunicorn -w 2 -b 127.0.0.1:8000 app:app

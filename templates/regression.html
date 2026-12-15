@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Regression Lab{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Track A1 · {{ task.dataset_name }}</span>
+    <h1>Fuel Economy <span class="gradient-text">Regression Lab</span></h1>
+    <p class="page-lead">{{ task.summary }} {{ task.excluded_note }}</p>
+  </div>
+  <div class="controls-group">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('page_comparison', task='regression') }}">View Metrics →</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('page_explorer', task='regression') }}">Explore CSV →</a>
+  </div>
+</div>
+
+{% if status.readiness_state != 'verified_ready' %}
+<div class="callout {% if status.readiness_state == 'artifacts_present' %}callout--info{% else %}callout--warn{% endif %} mb-3" role="status">
+  <div class="callout-icon" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  </div>
+  <div>
+    <strong>A1 Regression status: {{ status.readiness_label }} ({{ status.artifact_ready_count }}/{{ status.model_count }} artifacts{% if status.verified_count %}, {{ status.verified_count }}/{{ status.model_count }} verified{% endif %})</strong>
+    <span>
+      {% if status.readiness_state == 'artifacts_present' %}
+        Model artifact files and <code>src.regression</code> are present. Run a prediction to confirm runtime verification via <code>POST /api/predict/regression</code>.
+      {% elif status.readiness_state == 'partially_ready' %}
+        Some model artifacts are present, but integration is incomplete{% if not status.module_present %} (module <code>src.regression</code> missing){% endif %}{% if status.missing_models %} — missing: <code>{{ status.missing_models | join(', ') }}</code>{% endif %}.
+      {% else %}
+        All interactive inputs, validation, and gauge animations are live. Submitting calls
+        <code>POST /api/predict/regression</code> (lazy-importing <code>src.regression.predict</code>).
+        Until A1 supplies valid non-empty model artifacts in <code>models/regression/</code>, the server returns an honest
+        <strong>503 Not Ready</strong> response with no fabricated MPG predictions.
+      {% endif %}
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<div class="lab-layout">
+  <!-- Left: Feature Controls -->
+  <section class="glass-panel panel-pad" aria-labelledby="reg-inputs-heading">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+      <h2 id="reg-inputs-heading" style="font-size:1.25rem;">Vehicle Specifications</h2>
+      <span class="badge badge-violet">7 Features · Seed 42</span>
+    </div>
+
+    <div class="mt-2">
+      <div class="field-label"><span>Quick Example Presets</span></div>
+      <div class="preset-list" id="regPresets">
+        {% for preset in task.presets %}
+        <button type="button" class="chip-btn" data-preset-id="{{ preset.id }}" title="{{ preset.description }}">
+          {{ preset.label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form id="regressionForm" novalidate class="mt-2">
+      <div class="feature-control">
+        <label class="field-label" for="regModelSelect">
+          <span>Regression Model</span>
+          <span class="field-unit" id="regModelFamily">Ensemble (Bagging)</span>
+        </label>
+        <select class="select" id="regModelSelect" name="model_id">
+          {% for model in task.models %}
+          <option value="{{ model.id }}" {% if model.id == 'forest' %}selected{% endif %}>{{ model.name }} ({{ model.id }})</option>
+          {% endfor %}
+        </select>
+        <p class="field-help" id="regModelDesc"></p>
+      </div>
+
+      <div class="features-grid">
+        {% for feat in task.features %}
+          {% if feat.type == 'enum' %}
+          <div class="feature-control span-2">
+            <div class="field-label">
+              <span>{{ feat.label }}</span>
+              <span class="field-unit">{{ feat.unit }} · {{ feat.key }}</span>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="{{ feat.label }}" id="originSegmented">
+              {% for opt in feat.options %}
+              <button type="button" class="seg-btn {% if opt.value == feat.default %}is-active{% endif %}"
+                      data-origin-val="{{ opt.value }}" role="radio"
+                      aria-checked="{{ 'true' if opt.value == feat.default else 'false' }}">
+                {{ opt.label }}
+              </button>
+              {% endfor %}
+            </div>
+            <input type="hidden" id="feat_{{ feat.key }}" name="{{ feat.key }}" value="{{ feat.default }}" />
+            <p class="field-help">{{ feat.help }}</p>
+          </div>
+          {% else %}
+          <div class="feature-control">
+            <label class="field-label" for="num_{{ feat.key }}">
+              <span>{{ feat.label }}</span>
+              <span class="field-unit">{{ feat.unit }}</span>
+            </label>
+            <div class="feature-slider-row">
+              <input type="range" class="range-slider" id="rng_{{ feat.key }}"
+                     min="{{ feat.min }}" max="{{ feat.max }}" step="{{ feat.step }}"
+                     value="{{ feat.default }}" aria-label="{{ feat.label }} slider" />
+              <input type="number" class="input input--num" id="num_{{ feat.key }}"
+                     name="{{ feat.key }}" min="{{ feat.min }}" max="{{ feat.max }}" step="{{ feat.step }}"
+                     value="{{ feat.default }}" required />
+            </div>
+            <p class="field-help">{{ feat.help }}</p>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="lab-actions">
+        <button type="submit" class="btn btn-primary" id="regPredictBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Predict MPG
+        </button>
+        <button type="button" class="btn btn-secondary" id="regCompareBtn">
+          Compare All 6 Models
+        </button>
+        <button type="button" class="btn btn-ghost" id="regResetBtn">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: Animated MPG Gauge & Comparison -->
+  <div class="lab-sticky">
+    <section class="glass-panel panel-pad" aria-labelledby="reg-result-heading" aria-live="polite">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <h2 id="reg-result-heading" style="font-size:1.2rem;">Predicted Fuel Economy</h2>
+        <span class="badge badge-neutral" id="regResultModelBadge">No prediction yet</span>
+      </div>
+
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 300 185" role="img" aria-label="Animated MPG fuel efficiency gauge from 5 to 50 miles per gallon">
+          <defs>
+            <linearGradient id="mpgGaugeGrad" x1="20" y1="158" x2="280" y2="158" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fb7185"/>
+              <stop offset="38%" stop-color="#f5b041"/>
+              <stop offset="68%" stop-color="#8b6cff"/>
+              <stop offset="100%" stop-color="#14d8ce"/>
+            </linearGradient>
+          </defs>
+          <!-- Track semicircle radius 112 centered at (150, 158) -->
+          <path class="gauge-track" d="M 38 158 A 112 112 0 0 1 262 158"/>
+          <path class="gauge-arc" id="mpgGaugeArc" d="M 38 158 A 112 112 0 0 1 262 158"
+                stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+          <g class="gauge-needle" id="mpgGaugeNeedle" style="transform: rotate(-90deg);">
+            <line x1="150" y1="158" x2="150" y2="66" stroke="var(--text-primary)" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="150" cy="158" r="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="3"/>
+          </g>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-value" id="mpgGaugeValue">—</span>
+          <span class="gauge-unit" id="mpgGaugeSub">MPG · AWAITING MODEL</span>
+        </div>
+        <div class="gauge-legend">
+          <span>5 MPG</span>
+          <span>27.5 MPG</span>
+          <span>50 MPG</span>
+        </div>
+      </div>
+
+      <div id="regFeedback" class="mt-2"></div>
+    </section>
+
+    <section class="glass-panel panel-pad" aria-labelledby="reg-compare-heading">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <h3 id="reg-compare-heading" style="font-size:1.05rem;">All 6 Models Comparison</h3>
+        <span class="badge badge-neutral" id="regCompareStatus">Idle</span>
+      </div>
+      <div class="compare-grid" id="regCompareGrid">
+        {% for model in task.models %}
+        <div class="compare-item" data-model-card="{{ model.id }}">
+          <span class="compare-item-name">{{ model.name }}</span>
+          <span class="compare-item-val text-muted">—</span>
+          <span class="compare-item-sub">{{ model.family }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="application/json" id="regressionTaskData">{{ task | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/pages/regression.js') }}"></script>
+{% endblock %}

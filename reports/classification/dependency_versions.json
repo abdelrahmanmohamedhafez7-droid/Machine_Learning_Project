@@ -1,0 +1,20 @@
+{
+  "requirements_file": "docs/A2/requirements.txt",
+  "versions": {
+    "python": "3.11.2",
+    "pip": "23.0.1",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.3",
+    "joblib": "1.4.2",
+    "matplotlib": "3.9.4",
+    "seaborn": "0.13.2",
+    "Pillow": "11.3.0",
+    "pytest": "8.4.2",
+    "nbformat": "5.11.1",
+    "ipykernel": "6.31.0",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.18.0"
+  }
+}

@@ -1,0 +1,209 @@
+/* ==========================================================================
+   ML Studio — Design Tokens & Bundled Offline Typography
+   Zero external font CDNs; served locally from /static/vendor/fonts/
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/vendor/fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/vendor/fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/vendor/fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/vendor/fonts/inter-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/vendor/fonts/space-grotesk-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/vendor/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/vendor/fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/vendor/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/vendor/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/vendor/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --nav-height: 70px;
+  --max-width: 1320px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 180ms var(--ease-out);
+  --transition-base: 280ms var(--ease-out);
+  --transition-slow: 520ms var(--ease-out);
+}
+
+/* Deep Navy Observatory — Dark Mode (Default) */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-base: #060a16;
+  --bg-elevated: #0b1226;
+  --bg-surface: rgba(13, 20, 42, 0.72);
+  --bg-surface-strong: rgba(15, 23, 48, 0.90);
+  --bg-surface-hover: rgba(20, 30, 62, 0.84);
+  --bg-input: rgba(7, 12, 28, 0.78);
+  --bg-nav: rgba(6, 10, 22, 0.76);
+  --bg-chip: rgba(148, 163, 224, 0.10);
+
+  --border-subtle: rgba(148, 163, 224, 0.14);
+  --border-strong: rgba(148, 163, 224, 0.26);
+  --border-glow: rgba(20, 216, 206, 0.42);
+
+  --text-primary: #f1f5fe;
+  --text-secondary: #a9b6d6;
+  --text-muted: #7685aa;
+  --text-inverse: #060a16;
+
+  --accent-violet: #8b6cff;
+  --accent-indigo: #5b6bff;
+  --accent-teal: #14d8ce;
+  --accent-cyan: #38bdf8;
+  --accent-amber: #f5b041;
+  --accent-rose: #fb7185;
+  --accent-emerald: #34d399;
+
+  --accent-violet-soft: rgba(139, 108, 255, 0.16);
+  --accent-teal-soft: rgba(20, 216, 206, 0.14);
+  --accent-amber-soft: rgba(245, 176, 65, 0.14);
+  --accent-rose-soft: rgba(251, 113, 133, 0.15);
+  --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+
+  --gradient-brand: linear-gradient(135deg, #8b6cff 0%, #5b6bff 50%, #14d8ce 100%);
+  --gradient-cta: linear-gradient(135deg, #7c5cff 0%, #4f46e5 48%, #0fbab1 100%);
+  --aurora-1: rgba(109, 74, 255, 0.28);
+  --aurora-2: rgba(20, 216, 206, 0.20);
+  --aurora-3: rgba(56, 189, 248, 0.14);
+  --grid-line: rgba(148, 163, 224, 0.045);
+
+  --shadow-card: 0 20px 45px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-hover: 0 26px 56px -22px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(139, 108, 255, 0.24);
+  --shadow-glow: 0 10px 32px -10px rgba(139, 108, 255, 0.52);
+
+  --chart-grid: rgba(148, 163, 224, 0.12);
+  --chart-tick: #94a3c7;
+  --chart-tooltip-bg: rgba(9, 14, 30, 0.94);
+  --chart-tooltip-text: #f1f5fe;
+  --skeleton-base: rgba(148, 163, 224, 0.08);
+  --skeleton-shine: rgba(148, 163, 224, 0.18);
+}
+
+/* Alabaster Research Lab — Light Mode */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #f2f5fb;
+  --bg-elevated: #ffffff;
+  --bg-surface: rgba(255, 255, 255, 0.80);
+  --bg-surface-strong: rgba(255, 255, 255, 0.96);
+  --bg-surface-hover: rgba(255, 255, 255, 0.96);
+  --bg-input: rgba(244, 247, 253, 0.95);
+  --bg-nav: rgba(248, 250, 255, 0.82);
+  --bg-chip: rgba(15, 23, 56, 0.06);
+
+  --border-subtle: rgba(15, 23, 56, 0.10);
+  --border-strong: rgba(15, 23, 56, 0.19);
+  --border-glow: rgba(11, 140, 138, 0.45);
+
+  --text-primary: #0f1736;
+  --text-secondary: #3f4d73;
+  --text-muted: #64739a;
+  --text-inverse: #ffffff;
+
+  --accent-violet: #5b3ce6;
+  --accent-indigo: #3f51e0;
+  --accent-teal: #0b8c8a;
+  --accent-cyan: #0284c7;
+  --accent-amber: #b4690e;
+  --accent-rose: #be123c;
+  --accent-emerald: #047857;
+
+  --accent-violet-soft: rgba(91, 60, 230, 0.11);
+  --accent-teal-soft: rgba(11, 140, 138, 0.11);
+  --accent-amber-soft: rgba(180, 105, 14, 0.12);
+  --accent-rose-soft: rgba(190, 18, 60, 0.10);
+  --accent-emerald-soft: rgba(4, 120, 87, 0.10);
+
+  --gradient-brand: linear-gradient(135deg, #5b3ce6 0%, #3f51e0 52%, #0b8c8a 100%);
+  --gradient-cta: linear-gradient(135deg, #5b3ce6 0%, #3f51e0 50%, #0b8c8a 100%);
+  --aurora-1: rgba(91, 60, 230, 0.11);
+  --aurora-2: rgba(11, 140, 138, 0.11);
+  --aurora-3: rgba(56, 189, 248, 0.09);
+  --grid-line: rgba(15, 23, 56, 0.04);
+
+  --shadow-card: 0 14px 36px -18px rgba(15, 23, 56, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-hover: 0 22px 44px -18px rgba(15, 23, 56, 0.20), 0 0 0 1px rgba(91, 60, 230, 0.22);
+  --shadow-glow: 0 10px 26px -10px rgba(91, 60, 230, 0.36);
+
+  --chart-grid: rgba(15, 23, 56, 0.09);
+  --chart-tick: #4b5980;
+  --chart-tooltip-bg: rgba(15, 23, 56, 0.94);
+  --chart-tooltip-text: #f8faff;
+  --skeleton-base: rgba(15, 23, 56, 0.06);
+  --skeleton-shine: rgba(15, 23, 56, 0.12);
+}

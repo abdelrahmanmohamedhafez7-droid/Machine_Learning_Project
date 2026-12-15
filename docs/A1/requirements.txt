@@ -1,0 +1,19 @@
+# A1 Regression Track Dependencies (Python 3.11)
+# Proposed shared integration pins validated against A3 constraints
+# (tensorflow>=2.16,<2.20, scikit-image>=0.22,<0.26, Pillow>=10,<12,
+# pytest>=8,<10, nbformat>=5.10,<6).
+# Note: standalone A1 pulls transitive pillow==13.0.0 via matplotlib==3.9.4;
+# co-installing with A3's Pillow>=10,<12 resolves cleanly to pillow==11.3.0.
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.15.3
+joblib==1.4.2
+matplotlib==3.9.4
+seaborn==0.13.2
+
+# Compatible notebook and test dependencies
+nbconvert==7.18.0
+nbformat==5.11.1
+ipykernel==6.31.0
+pytest==8.4.2

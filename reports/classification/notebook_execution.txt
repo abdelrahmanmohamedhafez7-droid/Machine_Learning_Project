@@ -1,0 +1,2 @@
+$ python docs/A2/execute_notebook.py
+Executed 11 code cells without errors: notebooks/02_Classification.ipynb
