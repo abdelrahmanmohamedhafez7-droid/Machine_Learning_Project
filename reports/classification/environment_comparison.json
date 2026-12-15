@@ -1,0 +1,436 @@
+{
+  "previous_commit": "bf00063d3e055cccc64c31535aa26b09d6cb8c76",
+  "previous_versions": {
+    "python": "3.11.2",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.5.2",
+    "scipy": "1.13.1",
+    "joblib": "1.4.2",
+    "matplotlib": "3.9.2"
+  },
+  "current_versions": {
+    "python": "3.11.2",
+    "pip": "23.0.1",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.3",
+    "joblib": "1.4.2",
+    "matplotlib": "3.9.4",
+    "seaborn": "0.13.2",
+    "Pillow": "11.3.0",
+    "pytest": "8.4.2",
+    "nbformat": "5.11.1",
+    "ipykernel": "6.31.0",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.18.0"
+  },
+  "dataset_hashes": {
+    "raw": {
+      "old": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+      "new": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93"
+    },
+    "normalized": {
+      "old": "7d8686e372cbc0f53a0147c22d164befdef85b41596c71a5cf64aa916518b3d0",
+      "new": "7d8686e372cbc0f53a0147c22d164befdef85b41596c71a5cf64aa916518b3d0"
+    }
+  },
+  "split_unchanged": true,
+  "class_distribution_unchanged": true,
+  "confusion_matrices_unchanged": true,
+  "best_model_id": {
+    "old": "knn",
+    "new": "knn"
+  },
+  "test_metrics_unchanged": true,
+  "artifact_hashes": {
+    "models/classification/logistic.joblib": {
+      "old": "d460417060429a6b67a202e9c45b389a303a5780f92b042d51ebc88b254aec5e",
+      "new": "322dd082a38dbcd32158fefea2b05d22a752ef9a8a580a0bbb3dc8e59ae58a49"
+    },
+    "models/classification/knn.joblib": {
+      "old": "97356433f0ca73bf08b27c72eecfd4a319de8d110c1d2b95a73d56a0b7f0b7ae",
+      "new": "5f86c00ca393b03967b379c0c2db0ae07b91b2d45c03155befd94825bcf42ec2"
+    },
+    "models/classification/tree.joblib": {
+      "old": "7af65a3e98560334784f7949dbee398f19e41be73f9f4cbc9e709007396bbf3b",
+      "new": "ec064dd826db1a404a7c851755ee61fdd1e3114966bf65855e30bda110ce131b"
+    },
+    "models/classification/forest.joblib": {
+      "old": "f2f85675ea83862c662b78ac632dcb5a7b40be66189787a9e651f406f6c3ca96",
+      "new": "89580830621f8b19d653695e061185964690f3ff42df817abb08859497580a29"
+    },
+    "models/classification/naive_bayes.joblib": {
+      "old": "c1cf333a3a7aef340ac9b0cc9390224cf0e00be48c911028673bb5a2abf6dcd2",
+      "new": "2c0801ad6a6175a6a185ab974f3c4884c521a2a9ad5e5e327d58cf0147d898ce"
+    },
+    "models/classification/svm.joblib": {
+      "old": "b29a3c4a2ab2678729e909fa7ca0efc29de4f153aa6c7f1eda117c0db7282a43",
+      "new": "d5edd08e85d14daa47cda1e366bc1c5eade77e4eb4bdd4d9e516d516b07d281e"
+    },
+    "reports/classification/metrics.json": {
+      "old": "20538d793d3e6aad6873733b9e403b99a16124d17323ba39b747978044b89b11",
+      "new": "20538d793d3e6aad6873733b9e403b99a16124d17323ba39b747978044b89b11"
+    },
+    "reports/classification/charts.json": {
+      "old": "407627542344579205a819a10fb310351125fe789ef833c2101b7017b1c388b3",
+      "new": "437cd46187d9d40f889fb1dabe372b726e51650c8ff1b1ca5910a88a4d4bd926"
+    },
+    "reports/classification/classification_reports.json": {
+      "old": "a6677494c8afce23dff16aac6bd875aef9ac9f2d9e71d98202092c99676c733f",
+      "new": "a6677494c8afce23dff16aac6bd875aef9ac9f2d9e71d98202092c99676c733f"
+    },
+    "reports/classification/classification_reports.txt": {
+      "old": "b51423bc690d58fbfed580f273dd6f5b0ace781b0e0666b6606c2fe28c7b1047",
+      "new": "b51423bc690d58fbfed580f273dd6f5b0ace781b0e0666b6606c2fe28c7b1047"
+    }
+  },
+  "demo_input": {
+    "bill_length_mm": 39.1,
+    "bill_depth_mm": 18.7,
+    "flipper_length_mm": 181,
+    "body_mass_g": 3750
+  },
+  "demo_scope": "official Adelie training row, zero-based index 0; illustrative inference, not test performance",
+  "models": {
+    "logistic": {
+      "old_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "new_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.976945212685915,
+      "new_baseline_cv_f1_macro": 0.976945212685915,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9824755989352262,
+      "new_tuned_cv_f1_macro": 0.9824755989352262,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "new_best_params": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 0.9847590683870999,
+          "Chinstrap": 0.015072276134232314,
+          "Gentoo": 0.00016865547866800435
+        },
+        "new": {
+          "Adelie": 0.9847590683870999,
+          "Chinstrap": 0.01507227613423222,
+          "Gentoo": 0.00016865547866800793
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": -9.367506770274758e-17,
+          "Gentoo": 3.577867169202165e-18
+        }
+      }
+    },
+    "knn": {
+      "old_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "new_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.9772616059098713,
+      "new_baseline_cv_f1_macro": 0.9772616059098713,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9825289536104297,
+      "new_tuned_cv_f1_macro": 0.9825289536104297,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      "new_best_params": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 1.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        },
+        "new": {
+          "Adelie": 1.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        }
+      }
+    },
+    "tree": {
+      "old_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "new_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.915491356456228,
+      "new_baseline_cv_f1_macro": 0.915491356456228,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9212633705233936,
+      "new_tuned_cv_f1_macro": 0.9212633705233936,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "max_depth": 5,
+        "min_samples_leaf": 2
+      },
+      "new_best_params": {
+        "max_depth": 5,
+        "min_samples_leaf": 2
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 1.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        },
+        "new": {
+          "Adelie": 1.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        }
+      }
+    },
+    "forest": {
+      "old_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "new_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.955787249509054,
+      "new_baseline_cv_f1_macro": 0.955787249509054,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9602489689710378,
+      "new_tuned_cv_f1_macro": 0.9602489689710378,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 200
+      },
+      "new_best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 200
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 0.995,
+          "Chinstrap": 0.005,
+          "Gentoo": 0.0
+        },
+        "new": {
+          "Adelie": 0.995,
+          "Chinstrap": 0.005,
+          "Gentoo": 0.0
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        }
+      }
+    },
+    "naive_bayes": {
+      "old_test_metrics": {
+        "accuracy": 0.9855072463768116,
+        "precision_macro": 0.989247311827957,
+        "recall_macro": 0.9761904761904763,
+        "f1_macro": 0.9821898401133374
+      },
+      "new_test_metrics": {
+        "accuracy": 0.9855072463768116,
+        "precision_macro": 0.989247311827957,
+        "recall_macro": 0.9761904761904763,
+        "f1_macro": 0.9821898401133374
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.9561227908937701,
+      "new_baseline_cv_f1_macro": 0.9561227908937701,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9561227908937701,
+      "new_tuned_cv_f1_macro": 0.9561227908937701,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "var_smoothing": 1e-09
+      },
+      "new_best_params": {
+        "var_smoothing": 1e-09
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 0.9985201845416846,
+          "Chinstrap": 0.0014798154582438287,
+          "Gentoo": 7.108892520967732e-14
+        },
+        "new": {
+          "Adelie": 0.9985201845416846,
+          "Chinstrap": 0.0014798154582438287,
+          "Gentoo": 7.108892520967732e-14
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        }
+      }
+    },
+    "svm": {
+      "old_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "new_test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_metric_delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "old_baseline_cv_f1_macro": 0.9724015248611522,
+      "new_baseline_cv_f1_macro": 0.9724015248611522,
+      "baseline_cv_f1_macro_delta": 0.0,
+      "old_tuned_cv_f1_macro": 0.9781723624891328,
+      "new_tuned_cv_f1_macro": 0.9781723624891328,
+      "tuned_cv_f1_macro_delta": 0.0,
+      "old_best_params": {
+        "C": 10.0,
+        "gamma": 0.1,
+        "kernel": "rbf"
+      },
+      "new_best_params": {
+        "C": 10.0,
+        "gamma": 0.1,
+        "kernel": "rbf"
+      },
+      "best_params_unchanged": true,
+      "demo_prediction": {
+        "old": "Adelie",
+        "new": "Adelie"
+      },
+      "demo_probabilities": {
+        "old": {
+          "Adelie": 0.9965798576006593,
+          "Chinstrap": 0.0019523502366557294,
+          "Gentoo": 0.0014677921626848013
+        },
+        "new": {
+          "Adelie": 0.9965798576006593,
+          "Chinstrap": 0.0019523502366557294,
+          "Gentoo": 0.0014677921626848013
+        },
+        "delta": {
+          "Adelie": 0.0,
+          "Chinstrap": 0.0,
+          "Gentoo": 0.0
+        }
+      }
+    }
+  }
+}

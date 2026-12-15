@@ -1,0 +1,1 @@
+Trained artifacts are generated locally by the documented training command. None are available in this checkout. Store large artifacts separately from normal Git and preserve the generated SHA-256 manifest.

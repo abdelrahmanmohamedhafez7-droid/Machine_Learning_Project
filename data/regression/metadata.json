@@ -1,0 +1,105 @@
+{
+  "dataset_name": "UCI Auto MPG",
+  "official_url": "https://archive.ics.uci.edu/dataset/9/auto-mpg",
+  "official_files": {
+    "auto-mpg.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data",
+    "auto-mpg.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.names"
+  },
+  "license": "CC BY 4.0",
+  "citation": "Quinlan, R. (1993). Auto MPG [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5859H",
+  "provenance_note": "Raw files preserved in data/regression/raw/ match the canonical UCI Auto MPG distribution (398 rows, 30,286 bytes, 6 missing '?' horsepower entries). In the sandboxed build environment where archive.ics.uci.edu was outside the allowed host list, identical raw files were fetched via GitHub API and verified by identical SHA-256 across independent mirrors (curran/data, WinVector/PDSwR2, TorchUQ/torchuq for auto-mpg.data; WinVector/PDSwR2, dlab-berkeley/Python-Machine-Learning for auto-mpg.names) and cross-checked row-by-row across all 8 numeric columns against mwaskom/seaborn-data/mpg.csv.",
+  "raw_files": {
+    "auto-mpg.data": {
+      "path": "data/regression/raw/auto-mpg.data",
+      "size_bytes": 30286,
+      "sha256": "48b830e11feee5572525f8f1691ddb9d38d3d7b7063edcd8fca672c2a5e17d8d"
+    },
+    "auto-mpg.names": {
+      "path": "data/regression/raw/auto-mpg.names",
+      "size_bytes": 1660,
+      "sha256": "f6ac336f3b11955d71adee2100faf30f8c1be20e6727476836d437d35804599c"
+    }
+  },
+  "normalized_csv": {
+    "path": "data/regression/auto_mpg.csv",
+    "rows": 398,
+    "columns": 9,
+    "column_names": [
+      "mpg",
+      "cylinders",
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year",
+      "origin",
+      "car_name"
+    ],
+    "sha256": "998731a41b824206169dcf84b3a91048bc8d5b833f04b6935686e91664480021"
+  },
+  "schema": {
+    "target": "mpg",
+    "features": [
+      "cylinders",
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year",
+      "origin"
+    ],
+    "numeric_features": [
+      "cylinders",
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year"
+    ],
+    "categorical_features": [
+      "origin"
+    ],
+    "excluded_from_modeling": [
+      "car_name"
+    ],
+    "units": {
+      "mpg": "miles per gallon",
+      "cylinders": "count",
+      "displacement": "cubic inches",
+      "horsepower": "hp",
+      "weight": "lbs",
+      "acceleration": "seconds (0-60 mph)",
+      "model_year": "year (19xx, 70-82)",
+      "origin": "region code (1=USA, 2=Europe, 3=Japan)"
+    },
+    "origin_mapping": {
+      "1": "USA",
+      "2": "Europe",
+      "3": "Japan"
+    }
+  },
+  "quality_checks": {
+    "missing_values": {
+      "mpg": 0,
+      "cylinders": 0,
+      "displacement": 0,
+      "horsepower": 6,
+      "weight": 0,
+      "acceleration": 0,
+      "model_year": 0,
+      "origin": 0,
+      "car_name": 0
+    },
+    "exact_duplicate_rows": 0,
+    "duplicate_feature_rows": 0,
+    "unique_car_names": 305
+  },
+  "limitations": [
+    "Historical vehicles from model years 1970-1982 only; does not represent modern engines, hybrids, or EVs.",
+    "Small dataset (398 rows, 80 test rows); single-split test metrics carry noticeable sampling variance.",
+    "City-cycle EPA ratings only; excludes highway MPG, transmission type, fuel type, and aerodynamics.",
+    "Six missing horsepower values require imputation (median fit on training split only).",
+    "Heavy regional skew: 249 USA (62.6%), 70 Europe (17.6%), 79 Japan (19.8%).",
+    "8 instances from the original StatLib release had unknown MPG and were already removed by Quinlan (1993)."
+  ]
+}

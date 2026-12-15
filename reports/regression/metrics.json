@@ -1,0 +1,215 @@
+{
+  "task": "regression",
+  "dataset": "UCI Auto MPG",
+  "license": "CC BY 4.0",
+  "train_count": 318,
+  "test_count": 80,
+  "random_state": 42,
+  "cv_folds": 5,
+  "best_model_id": "svr",
+  "selection_basis": "Lowest 5-fold cross-validation RMSE on the training split (n=318, seed=42); held-out test set (n=80) was never used for preprocessing or tuning.",
+  "features": [
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year",
+    "origin"
+  ],
+  "excluded_features": [
+    "car_name"
+  ],
+  "target": "mpg",
+  "models": [
+    {
+      "id": "linear",
+      "name": "Linear Regression",
+      "metrics": {
+        "mae": 2.2882,
+        "mse": 8.3387,
+        "rmse": 2.8877,
+        "r2": 0.8449
+      },
+      "cv_metrics": {
+        "mae": 2.6829,
+        "mse": 12.1448,
+        "rmse": 3.4777,
+        "rmse_std": 0.224,
+        "r2": 0.803
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.6829,
+        "mse": 12.1448,
+        "rmse": 3.4777,
+        "rmse_std": 0.224,
+        "r2": 0.803
+      },
+      "tuned": false,
+      "best_params": {},
+      "tuning_note": "OLS Linear Regression has no key regularization hyperparameter to tune; reported as the interpretable baseline.",
+      "artifact": "models/regression/linear.joblib"
+    },
+    {
+      "id": "polynomial",
+      "name": "Polynomial Regression",
+      "metrics": {
+        "mae": 1.6643,
+        "mse": 5.7216,
+        "rmse": 2.392,
+        "r2": 0.8936
+      },
+      "cv_metrics": {
+        "mae": 1.9186,
+        "mse": 7.7243,
+        "rmse": 2.7695,
+        "rmse_std": 0.2328,
+        "r2": 0.8739
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.1275,
+        "mse": 8.924,
+        "rmse": 2.9809,
+        "rmse_std": 0.1959,
+        "r2": 0.8551
+      },
+      "tuned": true,
+      "best_params": {
+        "poly__degree": 3,
+        "regressor__alpha": 10.0
+      },
+      "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
+      "artifact": "models/regression/polynomial.joblib"
+    },
+    {
+      "id": "knn",
+      "name": "KNN Regressor",
+      "metrics": {
+        "mae": 1.7179,
+        "mse": 4.7012,
+        "rmse": 2.1682,
+        "r2": 0.9126
+      },
+      "cv_metrics": {
+        "mae": 2.1442,
+        "mse": 9.0213,
+        "rmse": 3.0025,
+        "rmse_std": 0.0795,
+        "r2": 0.8522
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.208,
+        "mse": 10.0351,
+        "rmse": 3.1629,
+        "rmse_std": 0.1767,
+        "r2": 0.8371
+      },
+      "tuned": true,
+      "best_params": {
+        "regressor__n_neighbors": 7,
+        "regressor__p": 1,
+        "regressor__weights": "distance"
+      },
+      "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
+      "artifact": "models/regression/knn.joblib"
+    },
+    {
+      "id": "tree",
+      "name": "Decision Tree Regressor",
+      "metrics": {
+        "mae": 2.0308,
+        "mse": 7.6363,
+        "rmse": 2.7634,
+        "r2": 0.858
+      },
+      "cv_metrics": {
+        "mae": 2.3817,
+        "mse": 11.6836,
+        "rmse": 3.4043,
+        "rmse_std": 0.3074,
+        "r2": 0.812
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.7231,
+        "mse": 15.3094,
+        "rmse": 3.8891,
+        "rmse_std": 0.429,
+        "r2": 0.7432
+      },
+      "tuned": true,
+      "best_params": {
+        "regressor__max_depth": 7,
+        "regressor__min_samples_leaf": 6,
+        "regressor__min_samples_split": 20
+      },
+      "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
+      "artifact": "models/regression/tree.joblib"
+    },
+    {
+      "id": "forest",
+      "name": "Random Forest Regressor",
+      "metrics": {
+        "mae": 1.5806,
+        "mse": 4.6178,
+        "rmse": 2.1489,
+        "r2": 0.9141
+      },
+      "cv_metrics": {
+        "mae": 2.006,
+        "mse": 8.5459,
+        "rmse": 2.9218,
+        "rmse_std": 0.0958,
+        "r2": 0.8589
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.0271,
+        "mse": 8.8633,
+        "rmse": 2.975,
+        "rmse_std": 0.1128,
+        "r2": 0.8537
+      },
+      "tuned": true,
+      "best_params": {
+        "regressor__max_depth": 12,
+        "regressor__max_features": 0.7,
+        "regressor__min_samples_leaf": 1,
+        "regressor__n_estimators": 200
+      },
+      "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
+      "artifact": "models/regression/forest.joblib"
+    },
+    {
+      "id": "svr",
+      "name": "Support Vector Regression",
+      "metrics": {
+        "mae": 1.578,
+        "mse": 3.9166,
+        "rmse": 1.979,
+        "r2": 0.9272
+      },
+      "cv_metrics": {
+        "mae": 1.9036,
+        "mse": 7.4628,
+        "rmse": 2.7238,
+        "rmse_std": 0.2094,
+        "r2": 0.8766
+      },
+      "baseline_cv_metrics": {
+        "mae": 2.2786,
+        "mse": 10.9324,
+        "rmse": 3.2947,
+        "rmse_std": 0.278,
+        "r2": 0.8239
+      },
+      "tuned": true,
+      "best_params": {
+        "regressor__C": 25,
+        "regressor__epsilon": 0.2,
+        "regressor__gamma": "scale",
+        "regressor__kernel": "rbf"
+      },
+      "tuning_note": "Selected by lowest 5-fold CV RMSE via GridSearchCV on training split only.",
+      "artifact": "models/regression/svr.joblib"
+    }
+  ]
+}

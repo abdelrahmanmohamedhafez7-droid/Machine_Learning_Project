@@ -1,0 +1,68 @@
+{
+  "task": "classification",
+  "test_count": 69,
+  "best_model_id": "knn",
+  "selection_basis": "Highest mean stratified 5-fold training CV macro F1 (shuffle=True, seed=42); exact ties resolve by model order: logistic, knn, tree, forest, naive_bayes, svm. The held-out test set is never used for selection.",
+  "models": [
+    {
+      "id": "logistic",
+      "name": "Logistic Regression",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      }
+    },
+    {
+      "id": "knn",
+      "name": "K-Nearest Neighbors",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      }
+    },
+    {
+      "id": "tree",
+      "name": "Decision Tree",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Random Forest",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      }
+    },
+    {
+      "id": "naive_bayes",
+      "name": "Gaussian Naive Bayes",
+      "metrics": {
+        "accuracy": 0.9855072463768116,
+        "precision_macro": 0.989247311827957,
+        "recall_macro": 0.9761904761904763,
+        "f1_macro": 0.9821898401133374
+      }
+    },
+    {
+      "id": "svm",
+      "name": "Support Vector Machine",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0
+      }
+    }
+  ]
+}

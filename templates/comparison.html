@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Model Comparison{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Held-Out Test Evaluation</span>
+    <h1>Model <span class="gradient-text">Comparison Studio</span></h1>
+    <p class="page-lead">
+      Compare real measured metrics across models, toggle individual pipelines, inspect before/after
+      tuning deltas, confusion matrices, actual-vs-predicted scatters, residuals, and learning curves.
+    </p>
+  </div>
+  <div class="controls-group">
+    <a class="btn btn-ghost btn-sm" id="compExplorerLink" href="{{ url_for('page_explorer', task=initial_task) }}">Open Dataset Explorer →</a>
+  </div>
+</div>
+
+<!-- Controls Bar -->
+<section class="glass-panel controls-bar" aria-label="Comparison controls">
+  <div class="controls-group">
+    <div class="tab-bar" role="tablist" aria-label="Select project">
+      <button type="button" class="tab-btn {% if initial_task == 'regression' %}is-active{% endif %}" data-task-tab="regression" role="tab" aria-selected="{{ 'true' if initial_task == 'regression' else 'false' }}">Regression (A1)</button>
+      <button type="button" class="tab-btn {% if initial_task == 'classification' %}is-active{% endif %}" data-task-tab="classification" role="tab" aria-selected="{{ 'true' if initial_task == 'classification' else 'false' }}">Classification (A2)</button>
+      <button type="button" class="tab-btn {% if initial_task == 'images' %}is-active{% endif %}" data-task-tab="images" role="tab" aria-selected="{{ 'true' if initial_task == 'images' else 'false' }}">Image Lab (A3)</button>
+    </div>
+  </div>
+  <div class="controls-group">
+    <label for="compMetricSelect" class="field-unit" style="font-size:0.78rem;">Metric</label>
+    <select class="select" id="compMetricSelect" style="width:auto; min-width:170px;"></select>
+    <button type="button" class="btn btn-secondary btn-sm" id="compRefreshBtn">Refresh</button>
+  </div>
+</section>
+
+<!-- Status Banner -->
+<div id="compStatusBanner" class="mb-3"></div>
+
+<!-- Summary Tiles -->
+<section class="hero-stats" style="margin-top:0; margin-bottom:22px;" aria-label="Evaluation summary">
+  <div class="stat-tile">
+    <span class="stat-value" id="compBestModel">—</span>
+    <span class="stat-label">Selected Best Model</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value gradient-text" id="compBestScore">—</span>
+    <span class="stat-label" id="compBestScoreLabel">Top Score</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value" id="compTestCount">—</span>
+    <span class="stat-label">Held-Out Test Samples</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value" id="compSelectionBasis" style="font-size:0.95rem; line-height:1.3;">—</span>
+    <span class="stat-label">Selection Basis</span>
+  </div>
+</section>
+
+<!-- Model Toggle Chips -->
+<section class="mb-2" aria-label="Toggle models on charts">
+  <div class="field-label" style="margin-bottom:8px;">
+    <span>Toggle Individual Models</span>
+    <span style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-ghost btn-sm" id="compSelectAllBtn">All</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="compClearBtn">Clear</button>
+    </span>
+  </div>
+  <div class="model-toggles" id="compModelToggles"></div>
+</section>
+
+<!-- Main Performance Chart & Leaderboard -->
+<div class="charts-grid-2">
+  <section class="glass-panel chart-card">
+    <div class="chart-card-head">
+      <div>
+        <h2 class="chart-card-title" id="compBarTitle">Model Performance Comparison</h2>
+        <p class="chart-card-sub" id="compBarSub">Reads reports/*/metrics.json directly.</p>
+      </div>
+      <div class="chart-toolbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compBarChart">PNG</button>
+      </div>
+    </div>
+    <div class="chart-box" id="compBarWrap">
+      <canvas id="compBarCanvas" aria-label="Model performance bar chart"></canvas>
+    </div>
+    <div id="compBarEmpty" class="hidden"></div>
+  </section>
+
+  <section class="glass-panel chart-card">
+    <div class="chart-card-head">
+      <div>
+        <h2 class="chart-card-title" id="compTuningTitle">Before / After Tuning</h2>
+        <p class="chart-card-sub" id="compTuningSub">Compares baseline vs. tuned only when metric, partition, and CV/validation protocol match.</p>
+      </div>
+      <div class="chart-toolbar">
+        <span class="badge badge-neutral" id="compTuningProtocolBadge">Protocol: —</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compTuningChart">PNG</button>
+      </div>
+    </div>
+    <div id="compTuningNote" class="hidden"></div>
+    <div class="chart-box" id="compTuningWrap">
+      <canvas id="compTuningCanvas" aria-label="Before and after hyperparameter tuning chart"></canvas>
+    </div>
+    <div id="compTuningEmpty" class="hidden"></div>
+  </section>
+</div>
+
+<!-- Measured Performance Leaderboard -->
+<section class="glass-panel panel-pad mt-3" aria-labelledby="comp-leaderboard-heading">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+    <div>
+      <h2 id="comp-leaderboard-heading" style="font-size:1.2rem;">Measured Performance Leaderboard</h2>
+      <p class="chart-card-sub" id="compLeaderboardSub">Held-out test scores shown below. The Best badge preserves <code>best_model_id</code> chosen by training CV/validation.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <span class="badge badge-teal" id="compPartitionBadge">Held-out Test</span>
+      <span class="badge badge-neutral" id="compSourceBadge">Source: —</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table" id="compLeaderboardTable">
+      <thead><tr id="compLeaderboardHead"></tr></thead>
+      <tbody id="compLeaderboardBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Task-specific Diagnostics from charts.json -->
+<section class="section-block" id="compDiagnosticsSection">
+  <div class="section-head">
+    <div>
+      <h2>Diagnostic Plots &amp; Artifacts</h2>
+      <p>Populated strictly from <code>reports/&lt;task&gt;/charts.json</code>. Missing plots are clearly labeled.</p>
+    </div>
+  </div>
+
+  <!-- Regression Diagnostics -->
+  <div id="compRegDiag" class="charts-grid-2 hidden">
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h3 class="chart-card-title">Actual vs. Predicted MPG</h3>
+          <p class="chart-card-sub">Ideal predictions align along the diagonal y = x reference.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select class="select" id="regDiagModelSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Select model for actual vs predicted plot"></select>
+          <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compAvpChart">Reset</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compAvpChart">PNG</button>
+        </div>
+      </div>
+      <div class="chart-box" id="compAvpWrap"><canvas id="compAvpCanvas"></canvas></div>
+      <div id="compAvpEmpty" class="hidden"></div>
+    </section>
+
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h3 class="chart-card-title">Residual Plot</h3>
+          <p class="chart-card-sub">Actual − Predicted MPG across predicted values (scroll/pinch to zoom).</p>
+        </div>
+        <div class="chart-toolbar">
+          <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compResChart">Reset</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compResChart">PNG</button>
+        </div>
+      </div>
+      <div class="chart-box" id="compResWrap"><canvas id="compResCanvas"></canvas></div>
+      <div id="compResEmpty" class="hidden"></div>
+    </section>
+  </div>
+
+  <!-- Classification / Image Confusion Matrices -->
+  <div id="compCmDiag" class="glass-panel panel-pad hidden">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+      <div>
+        <h3 style="font-size:1.15rem;">Confusion Matrices</h3>
+        <p class="chart-card-sub">Held-out test counts comparing true labels (rows) vs. predicted labels (columns).</p>
+      </div>
+      <span class="badge badge-teal" id="compCmBadge">Test Set</span>
+    </div>
+    <div class="cm-grid" id="compCmGrid"></div>
+    <div id="compCmEmpty" class="hidden"></div>
+  </div>
+
+  <!-- Learning Curves (shown strictly when supplied in charts.json, e.g. A3 training history) -->
+  <section class="glass-panel chart-card mt-3" id="compLearningSection">
+    <div class="chart-card-head">
+      <div>
+        <h3 class="chart-card-title">Learning &amp; Training Curves</h3>
+        <p class="chart-card-sub" id="compLearningSub">Rendered strictly when supplied in <code>charts.json</code>. Accuracy and loss are plotted on separate scales.</p>
+      </div>
+      <div class="chart-toolbar">
+        <select class="select hidden" id="learningModelSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Select model for learning curves"></select>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compLearningAccChart">Reset Acc</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compLearningAccChart">Acc PNG</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compLearningLossChart">Reset Loss</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compLearningLossChart">Loss PNG</button>
+      </div>
+    </div>
+    <div id="compLearningGrid" class="charts-grid-2" style="margin-top:0;">
+      <div id="compLearningAccPanel">
+        <div class="field-unit mb-1" id="compLearningAccTitle">Accuracy / Score</div>
+        <div class="chart-box chart-box--short" id="compLearningAccWrap"><canvas id="compLearningAccCanvas" aria-label="Learning curve accuracy or score chart"></canvas></div>
+      </div>
+      <div id="compLearningLossPanel">
+        <div class="field-unit mb-1" id="compLearningLossTitle">Loss</div>
+        <div class="chart-box chart-box--short" id="compLearningLossWrap"><canvas id="compLearningLossCanvas" aria-label="Learning curve loss chart"></canvas></div>
+      </div>
+    </div>
+    <div id="compLearningEmpty" class="hidden"></div>
+  </section>
+</section>
+
+<!-- Model Descriptions -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Model Descriptions</h2>
+      <p>Summary of all candidate pipelines for the selected track.</p>
+    </div>
+  </div>
+  <div class="model-desc-grid" id="compModelDescs"></div>
+</section>
+
+<script type="application/json" id="comparisonCatalogData">{{ tasks_catalog | tojson }}</script>
+<script type="application/json" id="comparisonInitialTask">{{ initial_task | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/hammer.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-plugin-zoom.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-chart-matrix.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/comparison.js') }}"></script>
+{% endblock %}
