@@ -12,13 +12,22 @@ It checks, in order:
 4. All six classification checkpoints load and report real probabilities.
 5. The A2 artifact hash manifest still matches the committed files.
 6. The tabular report files exist and are valid JSON with the expected schema.
-7. Image-track readiness: the three A3 artifacts and their hashes, if the
-   owner-local handoff has been installed with scripts/install_image_artifacts.py.
+7. Image-track readiness: the three A3 model artifacts and their pinned hashes,
+   their three checkpoint metadata files, the required image reports
+   (metrics/charts/dataset/evaluation/gallery.png/artifact_sha256.json) and the
+   executed image notebook (15 executed code cells, source cells unchanged).
 
 Nothing is written, trained or downloaded; the script only reads local files.
-Exit code 0 means the tabular application is ready. The image track is reported
-as READY or PENDING OWNER HANDOFF without failing the run, because the image
-weights are owner-local artifacts that never ship in Git.
+
+Exit codes:
+  0  the tabular application is ready, and (in --strict mode) the complete
+     fifteen-model picture is ready too.
+  1  something required by the current mode is missing, invalid or changed.
+
+Without --strict a clean checkout with no A3 artifacts still passes, which is
+the correct state for preparation. With --strict the owner-local acceptance run
+fails unless all fifteen models and the executed notebook are installed and
+verified.
 """
 
 from __future__ import annotations
@@ -206,48 +215,268 @@ def check_reports() -> None:
             ok(f"{relative}: {len(data)} chart groups")
 
 
-def check_image_track() -> None:
-    expected_hashes = {
-        "hog_knn.joblib": "53850ba4c82970125f9a7f6655c28cec938a783ebb1759b0ba56e2b5fbc25e87",
-        "hog_svm.joblib": "664677f9fafcf5b0edd4229d7bd6c190ed8d32aef95a4239e706c5d99811b18a",
-        "mobilenetv2.keras": "e0e7611a6010a54867e12018386ccf4076dc0ec4a4eea6d953415674837e7016",
-    }
-    models_dir = ROOT / "models" / "images"
-    present = {name: (models_dir / name) for name in expected_hashes}
-    if not any(path.is_file() for path in present.values()):
-        pending(
-            "A3 image artifacts are not installed yet; run "
-            "python scripts\\install_image_artifacts.py A3-Verified-Handoff.zip"
-        )
-        return
+IMAGE_MODEL_HASHES = {
+    "hog_knn.joblib": "53850ba4c82970125f9a7f6655c28cec938a783ebb1759b0ba56e2b5fbc25e87",
+    "hog_svm.joblib": "664677f9fafcf5b0edd4229d7bd6c190ed8d32aef95a4239e706c5d99811b18a",
+    "mobilenetv2.keras": "e0e7611a6010a54867e12018386ccf4076dc0ec4a4eea6d953415674837e7016",
+}
+IMAGE_CHECKPOINTS = {
+    "hog_knn.checkpoint.json": "hog_knn.joblib",
+    "hog_svm.checkpoint.json": "hog_svm.joblib",
+    "mobilenetv2.checkpoint.json": "mobilenetv2.keras",
+}
+IMAGE_REPORTS = ("metrics.json", "charts.json", "dataset.json", "evaluation.json")
+IMAGE_CHART_KEYS = (
+    "confusion_matrices",
+    "class_distribution",
+    "learning_curves",
+    "tuning_comparison",
+    "gallery",
+    "prediction_examples",
+)
+IMAGE_NOTEBOOK = Path("notebooks") / "03_Image_Classification.ipynb"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
-    for name, expected in expected_hashes.items():
-        path = present[name]
+
+def _load_handoff_module():
+    """Import the installer so verification reuses exactly its pinned identities."""
+    scripts_dir = Path(__file__).resolve().parent
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    import install_image_artifacts
+
+    return install_image_artifacts
+
+
+def _check_image_models(handoff) -> bool:
+    models_dir = ROOT / "models" / "images"
+    complete = True
+    for name, expected in IMAGE_MODEL_HASHES.items():
+        path = models_dir / name
         if not path.is_file():
-            pending(f"image artifact {name} is not installed")
+            pending(f"image model missing: models/images/{name} (install the A3 handoff ZIP)")
+            complete = False
             continue
         actual = sha256(path)
         if actual == expected:
-            ok(f"image artifact {name} matches the owner-verified SHA-256")
+            ok(f"image model {name} matches the owner-verified SHA-256")
         else:
-            fail(f"image artifact {name} hash mismatch (found {actual})")
+            fail(f"image model {name} hash mismatch (found {actual})")
+            complete = False
+    return complete
 
-    for report in ("metrics.json", "charts.json"):
-        path = ROOT / "reports" / "images" / report
-        if path.is_file():
-            ok(f"image report present: reports/images/{report}")
+
+def _check_image_checkpoints(handoff) -> bool:
+    models_dir = ROOT / "models" / "images"
+    complete = True
+    for checkpoint, model in IMAGE_CHECKPOINTS.items():
+        path = models_dir / checkpoint
+        model_path = models_dir / model
+        if not path.is_file():
+            pending(f"image checkpoint missing: models/images/{checkpoint}")
+            complete = False
+            continue
+        try:
+            metadata = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            fail(f"{checkpoint} is not valid JSON ({exc})")
+            complete = False
+            continue
+        if not isinstance(metadata, dict):
+            fail(f"{checkpoint} must contain a JSON object")
+            complete = False
+            continue
+        if model_path.is_file() and metadata.get("sha256") != sha256(model_path):
+            fail(f"{checkpoint} does not match the digest of {model}")
+            complete = False
+            continue
+        if not isinstance(metadata.get("fingerprint"), str) or not metadata["fingerprint"].strip():
+            fail(f"{checkpoint} has no checkpoint fingerprint")
+            complete = False
+            continue
+        if model.endswith(".keras"):
+            if not isinstance(metadata.get("learning_curves"), list):
+                fail(f"{checkpoint} has no learning_curves")
+                complete = False
+                continue
         else:
-            pending(f"image report missing: reports/images/{report}")
+            if not isinstance(metadata.get("tuning"), list) or not metadata["tuning"]:
+                fail(f"{checkpoint} has no tuning results")
+                complete = False
+                continue
+            if not isinstance(metadata.get("best_parameters"), dict):
+                fail(f"{checkpoint} has no best_parameters")
+                complete = False
+                continue
+        ok(f"checkpoint {checkpoint} matches {model} and carries the expected metadata")
+    return complete
 
-    notebook = ROOT / "notebooks" / "03_Image_Classification.ipynb"
-    (ok if notebook.is_file() else pending)(
-        "executed image notebook present" if notebook.is_file() else "executed image notebook missing"
+
+def _check_image_reports(handoff) -> bool:
+    reports_dir = ROOT / "reports" / "images"
+    complete = True
+    for name in IMAGE_REPORTS:
+        path = reports_dir / name
+        if not path.is_file():
+            pending(f"image report missing: reports/images/{name}")
+            complete = False
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            fail(f"reports/images/{name} is not valid JSON ({exc})")
+            complete = False
+            continue
+        if name == "metrics.json":
+            if not isinstance(data, dict) or data.get("task") != "images":
+                fail("reports/images/metrics.json does not describe the images task")
+                complete = False
+                continue
+            ids = sorted(
+                str(entry.get("id")) for entry in data.get("models", []) if isinstance(entry, dict)
+            )
+            if ids != ["hog_knn", "hog_svm", "mobilenetv2"]:
+                fail(f"reports/images/metrics.json model list is unexpected: {ids}")
+                complete = False
+                continue
+            ok(
+                "reports/images/metrics.json: best={} test_count={} "
+                "(owner-local held-out evaluation)".format(
+                    data.get("best_model_id"), data.get("test_count")
+                )
+            )
+        elif name == "charts.json":
+            if not isinstance(data, dict):
+                fail("reports/images/charts.json must contain a JSON object")
+                complete = False
+                continue
+            missing = [key for key in IMAGE_CHART_KEYS if key not in data]
+            if missing:
+                fail(f"reports/images/charts.json is missing: {', '.join(missing)}")
+                complete = False
+                continue
+            curve = (data.get("learning_curves") or {}).get("mobilenetv2") or []
+            if curve and not {"epoch", "train_accuracy", "val_accuracy"} <= set(curve[0]):
+                fail("reports/images/charts.json learning curves lack the expected fields")
+                complete = False
+                continue
+            ok(f"reports/images/charts.json: {len(data)} chart groups, {len(curve)} MobileNetV2 epochs")
+        else:
+            ok(f"reports/images/{name}: valid JSON")
+
+    gallery = reports_dir / "gallery.png"
+    if not gallery.is_file():
+        pending("image report missing: reports/images/gallery.png")
+        complete = False
+    elif gallery.open("rb").read(8) != PNG_MAGIC:
+        fail("reports/images/gallery.png is not a valid PNG image")
+        complete = False
+    else:
+        ok("reports/images/gallery.png: valid PNG")
+
+    manifest_path = reports_dir / "artifact_sha256.json"
+    if not manifest_path.is_file():
+        pending("image manifest missing: reports/images/artifact_sha256.json")
+        complete = False
+    else:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            fail(f"reports/images/artifact_sha256.json is not valid JSON ({exc})")
+            complete = False
+        else:
+            if manifest == IMAGE_MODEL_HASHES:
+                ok("reports/images/artifact_sha256.json matches the three pinned model digests")
+            else:
+                fail("reports/images/artifact_sha256.json disagrees with the pinned model digests")
+                complete = False
+    return complete
+
+
+def _check_image_notebook(handoff) -> bool:
+    path = ROOT / IMAGE_NOTEBOOK
+    if not path.is_file():
+        pending(f"image notebook missing: {IMAGE_NOTEBOOK.as_posix()}")
+        return False
+    try:
+        notebook = handoff.load_notebook(path)
+    except handoff.InstallError as exc:
+        fail(str(exc))
+        return False
+    code_cells = handoff.notebook_code_cells(notebook)
+    if len(code_cells) != handoff.ACCEPTED_NOTEBOOK_CODE_CELLS:
+        pending(
+            f"{IMAGE_NOTEBOOK.as_posix()} has {len(code_cells)} code cells; the executed "
+            f"handoff notebook has {handoff.ACCEPTED_NOTEBOOK_CODE_CELLS}"
+        )
+        return False
+    if handoff.notebook_signature(notebook) != handoff.ACCEPTED_SOURCE_NOTEBOOK_SIGNATURE:
+        fail(f"{IMAGE_NOTEBOOK.as_posix()} code differs from the accepted source notebook")
+        return False
+    try:
+        details = handoff.validate_executed_notebook(notebook, handoff.EXPECTED.notebook)
+    except handoff.InstallError as exc:
+        pending(f"executed image notebook not verified: {exc}")
+        return False
+    ok(
+        "executed image notebook verified: "
+        f"{details['code_cells']} code cells executed, source cells unchanged"
     )
+    return True
 
 
-def main() -> int:
+def check_image_track(strict: bool = False) -> bool:
+    """Verify the owner-local image handoff; returns True when it is fully ready."""
+    models_dir = ROOT / "models" / "images"
+    reports_dir = ROOT / "reports" / "images"
+    if not any(models_dir.glob("*.joblib")) and not any(models_dir.glob("*.keras")):
+        if strict:
+            fail(
+                "STRICT MODE: the owner-local A3 image artifacts are not installed. "
+                "Run: python scripts\\install_image_artifacts.py <A3-Verified-Handoff.zip>"
+            )
+        else:
+            pending(
+                "A3 image artifacts are not installed yet; run "
+                "python scripts\\install_image_artifacts.py <A3-Verified-Handoff.zip>"
+            )
+        pending("image reports and the executed notebook arrive with the same handoff ZIP")
+        return False
+
+    handoff = _load_handoff_module()
+    models_ok = _check_image_models(handoff)
+    checkpoints_ok = _check_image_checkpoints(handoff)
+    reports_ok = _check_image_reports(handoff)
+    notebook_ok = _check_image_notebook(handoff)
+    ready = models_ok and checkpoints_ok and reports_ok and notebook_ok
+    if ready:
+        ok("image track ready: three verified models, reports and the executed notebook")
+    elif strict:
+        fail("STRICT MODE: the image handoff is installed but incomplete or invalid (see above)")
+    else:
+        pending("image handoff installed but not fully verified yet (see above)")
+    return ready
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "Verify an installed ML Studio checkout. Use --strict for the owner-local "
+            "acceptance run, which requires all fifteen models and the executed notebook."
+        )
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail unless the verified A3 image handoff is installed and fully valid.",
+    )
+    args = parser.parse_args(argv)
+
     print("ML Studio — installation verification")
     print(f"Repository: {ROOT}")
+    print(f"Mode      : {'STRICT owner-local acceptance' if args.strict else 'preparation (image track optional)'}")
     print("-" * 70)
     print("Environment")
     check_python()
@@ -267,16 +496,21 @@ def main() -> int:
     check_reports()
     print("-" * 70)
     print("Image track (owner-local handoff)")
-    check_image_track()
+    image_ready = check_image_track(args.strict)
     print("-" * 70)
+    models_ready = 12 + (3 if image_ready else 0)
+    print(f"Models ready      : {models_ready}/15")
     if PENDING:
-        print("Pending (not counted as failures):")
+        print("Pending (not counted as failures in preparation mode):")
         for item in PENDING:
             print(f"  - {item}")
     if FAILURES:
         print(f"VERIFICATION FAILED: {len(FAILURES)} problem(s)")
         return 1
-    print("VERIFICATION PASSED: tabular application is ready to run.")
+    if args.strict and models_ready != 15:
+        print("STRICT MODE: not all fifteen models are installed and verified.")
+        return 1
+    print("VERIFICATION PASSED: the application is ready to run.")
     print("Start it with:  python app.py   ->  http://127.0.0.1:5000")
     return 0
 

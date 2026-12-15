@@ -238,7 +238,9 @@ checkpoint verification.
 4. Rejects traversal (`..`), absolute paths, drive letters, backslashes, symlinks,
    encrypted members, case-insensitive duplicates, and any member outside the declared
    destination policy (three pinned model paths, `reports/images/*.json|png|md|txt`,
-   `notebooks/03_Image_Classification.ipynb`, root metadata files).
+   `notebooks/03_Image_Classification.ipynb`, root metadata files). **Superseded by
+   §R2.1 (D01):** the production handoff also carries three `.checkpoint.json` metadata
+   files, which are now required, digest-validated members of the fourteen-member layout.
 5. Requires and verifies `SOURCE_COMMIT.txt` against `54120e2a…`.
 6. Validates all three model SHA-256 digests in a private staging directory **before**
    any file reaches the repository.
@@ -573,3 +575,238 @@ published HEAD.
 Final disposition: the integrated candidate is published and awaits owner-local
 acceptance (real handoff ZIP installation, Windows test run and browser acceptance).
 No deployment, merge or project-level acceptance is claimed.
+
+---
+
+# A5-R2 — Bounded local installation acceptance corrections
+
+Central review accepted the source integration but identified three installation
+defects found by independent inspection and reproduction. All three are corrected on the
+same execution branch and draft PR #5. No model was retrained, no model binary, metric or
+dependency changed, and `src/image_classification.py` was not touched.
+
+## R2.0 Entry identity
+
+| Item | Value |
+| --- | --- |
+| Entry HEAD | `45c27b860aa47fa58684d756a53381230cb6d09b` (verified) |
+| Entry tree | `22f27d97927155e7ef7a43f677b1820ab96aacc5` (verified) |
+| Branch | `arena/afc806eb-machine-learning-project`, clean worktree |
+| Protected refs | `main` = `central/integration` = `deefee667…` (unchanged throughout) |
+
+## R2.1 D01 — the fourteen-member production archive is now accepted
+
+**Reproduced defect.** The destination policy accepted the three model binaries but
+raised `InstallError: Unexpected archive member 'models/images/hog_knn.checkpoint.json'`,
+so the real owner archive could not be installed at all.
+
+**Correction.** `scripts/install_image_artifacts.py` now models the actual handoff:
+
+- `REQUIRED_MEMBERS` lists the thirteen installed members (three models, three
+  checkpoints, six reports, the notebook); `SOURCE_COMMIT.txt` remains the fourteenth,
+  required member.
+- `EXPECTED.checkpoints` maps each checkpoint metadata file to its model file and
+  `_destination_for()` accepts exactly those six paths under `models/images/` — any other
+  member there is still rejected (`Unexpected model member`).
+- New staged validations run **before any copy**:
+  - `validate_staged_checkpoints()` — each checkpoint must be a JSON object whose
+    `sha256` equals its own model file's digest, with a non-empty `fingerprint`, plus
+    `tuning` (non-empty list) and `best_parameters` (object) for the classical models or
+    `learning_curves` (list) for MobileNetV2 — exactly the keys `_checkpoint()` writes and
+    `_restore()` reads;
+  - `validate_staged_report_manifest()` — `reports/images/artifact_sha256.json` must list
+    exactly the three model filenames and its values must equal both the pinned digests
+    and the archive's own model digests;
+  - `validate_staged_reports()` — every report JSON parses and `gallery.png` starts with
+    the PNG signature.
+- The production identity is unchanged and still enforced: archive size `198151566`,
+  archive SHA-256 `08da343c…fb952b`, source commit `54120e2a…`, member count 14, and the
+  three pinned model digests.
+
+**Regression fixture.** `tests/test_install_image_artifacts.py` now builds the **exact
+fourteen entry names**, including `dataset.json`, `evaluation.json`, `gallery.png` and the
+three checkpoints. `test_d01_old_policy_rejection_is_reproduced_and_now_accepted()`
+re-implements the old binary-only rule, shows it raising the reported
+`Unexpected archive member` error for `models/images/hog_knn.checkpoint.json`, and then
+shows `check_members()` and `install()` accepting it. Additional D01 tests cover a
+checkpoint digest mismatch, missing `sha256`/`fingerprint`, empty classical `tuning`,
+missing MobileNetV2 `learning_curves`, a missing checkpoint member, an unknown extra
+`checkpoint.json`, a manifest with only two models, and a manifest digest that disagrees
+with the pinned value.
+
+## R2.2 D02 — the executed notebook safely replaces the source notebook
+
+**Defect.** A clean checkout ships the unexecuted
+`notebooks/03_Image_Classification.ipynb`; the archive ships the executed file at the same
+path, and the default installation refused the conflict (or forced a broad `--force`).
+
+**Correction** (narrow and verified, in the installer only):
+
+1. The accepted source notebook identity is pinned as constants:
+   `ACCEPTED_SOURCE_NOTEBOOK_SHA256` (whole file,
+   `3bf6e252…f98617`) and `ACCEPTED_SOURCE_NOTEBOOK_SIGNATURE`
+   (`c8e37729…3c9a`, a digest of cell types + cell sources in order, which ignores
+   outputs, execution counts and normal execution metadata). A test asserts both still
+   match the committed notebook.
+2. `validate_staged_notebook()` validates the incoming notebook **before copying**:
+   nbformat 4, exactly 15 code cells, signature equal to the accepted source, every code
+   cell with an integer `execution_count`, and no `output_type: "error"` outputs.
+3. Replacement is allowed only for that one destination and only when the existing file
+   is the accepted source notebook or an executed copy of it (signature match). The
+   original is copied to `notebooks/.notebook-backups/<name>.<UTC stamp>.<sha8>.ipynb`
+   (git-ignored) before the atomic replace; it also remains in Git history.
+4. A locally edited notebook stops the run with a message naming the file; only the
+   explicit `--replace-notebook` flag allows replacing it (and then the local version is
+   backed up first). `--force` is **not** required for a clean accepted checkout.
+5. Every other conflicting file keeps the previous behaviour: refuse unless `--force`.
+6. Repeated installation with the executed notebook already in place is a no-op.
+
+**Tests.** `test_d02_clean_checkout_notebook_is_replaced_and_preserved`,
+`test_d02_install_into_a_checkout_without_a_notebook`,
+`test_d02_repeated_installation_keeps_the_executed_notebook`,
+`test_d02_locally_modified_notebook_is_refused_without_authorization`,
+`test_d02_authorized_replacement_of_a_modified_notebook`,
+`test_d02_incoming_notebook_with_modified_code_is_refused`,
+`test_d02_incoming_notebook_with_unexecuted_cell_is_refused` (three cell positions),
+`test_d02_incoming_notebook_with_error_output_is_refused`,
+`test_d02_incoming_notebook_with_wrong_cell_count_is_refused`,
+`test_d02_unrelated_other_conflicts_still_require_force`, and the CLI flag test.
+
+**Demonstrated end to end** (synthetic fourteen-member archive, temporary checkout, real
+accepted source notebook seeded at the destination):
+
+```text
+=== DEMO RUN 1 (clean checkout, original notebook present) ===
+A3 IMAGE ARTIFACT INSTALLATION RECEIPT
+Installed files:
+  + models/images/hog_knn.joblib / hog_knn.checkpoint.json
+  + models/images/hog_svm.joblib / hog_svm.checkpoint.json
+  + models/images/mobilenetv2.keras / mobilenetv2.checkpoint.json
+  + reports/images/{artifact_sha256,charts,dataset,evaluation,metrics}.json + gallery.png
+  + notebooks/03_Image_Classification.ipynb
+Verified model hashes:           OK x3
+Verified checkpoint metadata:    OK x3 (fingerprint recorded)
+Verified artifact_sha256.json against pinned model digests.
+Notebook          : 15 code cells executed, source cells match the accepted notebook
+                    (replace_source_notebook)
+report test_count : 17   best model: mobilenetv2
+exit code run 1 = 0
+=== DEMO RUN 2 (repeat) ===
+Already identical (skipped): all 13 files, notebook included
+exit code run 2 = 0
+backup: notebooks/.notebook-backups/03_Image_Classification.<stamp>.3bf6e252.ipynb
+        (byte-identical to the original source notebook)
+```
+
+## R2.3 D03 — tests now pass in both installation states
+
+**Defect.** `test_image_artifacts_are_absent_so_the_task_stays_not_ready` and
+`test_image_prediction_without_artifacts_is_not_ready` (three parameters) asserted that
+the **real** checkout has no image artifacts, so they would fail for a healthy
+application after the owner installs the handoff.
+
+**Correction.**
+
+- Both scenarios now run against isolated temporary roots
+  (`test_isolated_image_task_is_not_ready_without_artifacts`,
+  `test_isolated_image_prediction_without_artifacts_is_not_ready`) with
+  `src.image_classification.MODELS` monkeypatched to an empty directory. All negative
+  assertions are preserved: `not_ready`, `artifact_ready_count == 0`, `predictor_ready`
+  false, missing model list, `metrics`/`charts` not ready, `503` with no
+  `prediction`/`probabilities`, and RGB upload metadata.
+- `test_repository_image_readiness_matches_artifact_presence` replaces the old
+  absence-only assumption and passes in STATE_A, STATE_B and a half-installed checkout.
+- STATE_B acceptance tests were added and are gated by the `owner_image_artifacts`
+  fixture, which **skips with the concrete missing items** while the handoff is absent:
+  pinned model hashes, checkpoint metadata, the report manifest, loading all three
+  models, predictions on the two committed demo samples, HTTP-vs-direct parity with
+  probability equality, report schemas plus readiness, gallery/class counts, and a
+  no-`fit()`/no-network/hashes-unchanged guard.
+- Review of remaining tests found one more real-state assumption in track A4:
+  `tests/test_web_routes.py::test_not_ready_baseline_shows_no_fake_metrics` asserted
+  `"0/3"` and `"Not ready"` on the real checkout. It now runs against an isolated empty
+  root (same assertions), and a new
+  `test_home_page_reflects_real_artifact_state` asserts the rendered readiness labels and
+  `artifact_ready_count/model_count` match `/api/status` in every state, while keeping the
+  "no fabricated accuracy" assertion. No assertion was deleted or weakened.
+- Validation of both states in Arena: the full suite was executed
+  (a) against the real checkout (STATE_A) and (b) with placeholder files created at
+  exactly the production image paths plus A3-shaped reports (a STATE_B-shaped checkout,
+  without the real weights). Both runs passed; the five real-image acceptance tests
+  correctly skipped in (b) because placeholder digests cannot match the pinned ones, and
+  the STATE_A/STATE_B gate was unit-tested in both directions
+  (`test_image_state_gate_detects_missing_and_installed_artifacts`). The placeholders were
+  deleted afterwards; `models/images/` and `reports/images/` contain only README.md.
+
+## R2.4 Verification scripts and documentation
+
+`scripts/verify_install.py`:
+
+- image readiness now includes artifact identity (three pinned SHA-256 digests), the three
+  checkpoint metadata files (digest correspondence + required keys), the required reports
+  (`metrics`, `charts` with the eight chart groups and MobileNetV2 curve fields, `dataset`,
+  `evaluation`, `gallery.png` PNG signature, `artifact_sha256.json` equality with pinned
+  digests) and the executed notebook (15 code cells, all executed, sources unchanged);
+- prints `Models ready: 12/15` on a clean checkout and `15/15` when the handoff verifies;
+- adds `--strict`, the owner-local acceptance mode, which turns any missing or invalid
+  image artifact into a failure and exits non-zero.
+
+Observed in Arena on the clean checkout:
+
+```text
+$ python scripts\verify_install.py                  -> exit 0, "Models ready      : 12/15", image items [WAIT]
+$ python scripts/verify_install.py --strict -> exit 1, "[FAIL] STRICT MODE: the owner-local A3 image artifacts are not installed."
+```
+
+`tests/test_verify_install.py` (7 tests) exercises the same logic against a synthetic
+installed handoff, including a tampered model, an unexecuted notebook and missing
+learning curves.
+
+## R2.5 Corrected owner-local sequence (example paths, not application defaults)
+
+```cmd
+cd /d C:\path\to\Machine_Learning_Project
+scripts\setup_windows.bat
+
+REM 1) audit, then install the fourteen-member handoff
+python scripts\install_image_artifacts.py --list E:\ML-Studio-Local\A3-Verified-Handoff.zip
+python scripts\install_image_artifacts.py E:\ML-Studio-Local\A3-Verified-Handoff.zip
+
+REM 2) owner acceptance (fails unless all fifteen models verify)
+python scripts\verify_install.py --strict
+
+REM 3) full suite + self-check
+scripts\verify_windows.bat
+
+REM 4) reuse the existing extraction, no re-download
+robocopy "E:\ML-Studio-Local\A3-Training\data\images\extracted" "data\images\extracted" /E
+copy "E:\ML-Studio-Local\A3-Training\data\images\extraction_manifest.json" "data\images\"
+python -m src.image_classification verify
+
+REM 5) run
+scripts\start_app.bat
+```
+
+Gallery thumbnails resolve because the app maps report paths (`data/images/extracted/...`)
+relative to the repository root and accepts both separators; place the dataset inside
+`data\images\extracted` (copy or `mklink /J`) rather than leaving it on another drive with
+absolute paths.
+
+## R2.6 Results
+
+| Check | Result |
+| --- | --- |
+| Combined suite (STATE_A, clean checkout) | **250 passed, 5 skipped** |
+| Combined suite (STATE_B-shaped placeholder checkout) | **243 passed, 5 skipped** |
+| Installer tests | 65 passed |
+| Exact fourteen-member fixture | built and installed in tests + CLI demonstration |
+| Idempotence | second run copies nothing; executed notebook preserved; no extra backup |
+| `verify_install.py` / `--strict` | 12/15 + exit 0 / exit 1 as designed |
+| `src/image_classification.py` | unchanged (digest still participates in checkpoint verification) |
+| Model binaries / metrics | unchanged (12 tabular checkpoints and all reports byte-identical; A2 manifest 35/35) |
+| Owner ZIP installation | **still pending** — the ZIP is not available inside Arena |
+
+Outstanding for the owner: install the real fourteen-member ZIP on Windows, confirm the
+receipt (three model hashes + three checkpoints + notebook replacement), run
+`verify_install.py --strict` for 15/15, run `scripts\verify_windows.bat`, and complete the
+browser acceptance procedure in §9.

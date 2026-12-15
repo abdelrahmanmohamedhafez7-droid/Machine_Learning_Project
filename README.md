@@ -244,33 +244,64 @@ pytest) is recorded in `requirements.txt` and `docs/A5/HANDOFF.md`.
 ## 7. Installing the verified image handoff ZIP
 
 The three image models are **not** in Git. They travel as
-`A3-Verified-Handoff.zip` from the owner's machine. The installer verifies it and copies
-the files, without retraining.
+`A3-Verified-Handoff.zip` from the owner's Windows machine. The installer verifies it and
+copies the files, without retraining. The archive contains exactly fourteen members:
+
+```
+models/images/hog_knn.joblib                 models/images/hog_knn.checkpoint.json
+models/images/hog_svm.joblib                 models/images/hog_svm.checkpoint.json
+models/images/mobilenetv2.keras              models/images/mobilenetv2.checkpoint.json
+reports/images/artifact_sha256.json          reports/images/charts.json
+reports/images/dataset.json                  reports/images/evaluation.json
+reports/images/gallery.png                   reports/images/metrics.json
+notebooks/03_Image_Classification.ipynb      SOURCE_COMMIT.txt
+```
+
+Example owner-local location (use your own path):
 
 ```cmd
-REM optional: inspect the archive before installing anything
-python scripts\install_image_artifacts.py --list C:\downloads\A3-Verified-Handoff.zip
+REM optional: audit the archive before installing anything
+python scripts\install_image_artifacts.py --list E:\ML-Studio-Local\A3-Verified-Handoff.zip
 
 REM verify + install
-python scripts\install_image_artifacts.py C:\downloads\A3-Verified-Handoff.zip
+python scripts\install_image_artifacts.py E:\ML-Studio-Local\A3-Verified-Handoff.zip
+
+REM owner-local acceptance: fails unless all fifteen models and the notebook verify
+python scripts\verify_install.py --strict
 ```
 
-The installer checks: exact archive size (198 151 566 bytes) and SHA-256
-(`08da343c…fb952b`), ZIP integrity, allowed member paths, no traversal/duplicate/symlink
-members, the embedded `SOURCE_COMMIT.txt` (must name `54120e2a…`), and the SHA-256 of
-each of the three model files *before* copying. Files are staged first, copied
-atomically, re-verified afterwards, and a receipt is printed. An existing file with
-different content stops the run unless you pass `--force`; re-running with everything
-already installed is a no-op. After installation:
+The installer checks the exact archive size (198 151 566 bytes) and SHA-256
+(`08da343c…fb952b`), ZIP integrity, the member-path policy, no traversal/duplicate
+members, symlink members, the embedded `SOURCE_COMMIT.txt` (must name `54120e2a…`), and
+the SHA-256 of each of the three model files. It also validates, **before anything is
+copied**:
 
-```cmd
-python scripts\verify_install.py
-python app.py
-```
+- each `.checkpoint.json` against its own model digest plus the metadata the training
+  code writes (`fingerprint`, and `tuning`/`best_parameters` or `learning_curves`);
+- `reports/images/artifact_sha256.json` against the three pinned model digests;
+- every report JSON (parse) and `gallery.png` (PNG signature);
+- the executed notebook: 15 code cells, all executed without error, and cell sources and
+  order identical to the accepted source notebook.
+
+Files are staged first, then copied atomically and re-verified, and a receipt is printed.
+
+### The notebook is safely upgraded, not blindly overwritten
+
+A clean checkout ships the **unexecuted** source notebook. The handoff carries the
+**executed** one at the same path. The installer recognises this single expected
+replacement:
+
+- if the local notebook is the accepted source notebook (or a previously installed
+  executed copy), it is replaced, and the original is first copied to
+  `notebooks\.notebook-backups\<name>.<timestamp>.<sha8>.ipynb` (git-ignored) — it also
+  stays in Git history;
+- if the local notebook was edited by hand, the run stops and names the file. Pass
+  `--replace-notebook` only if you really intend to overwrite that local work;
+- every other file with different content still requires an explicit `--force`;
+- re-running the installer when everything is already installed is a no-op (verified
+  identical, nothing copied, no extra backup).
 
 Then open <http://127.0.0.1:5000/images> and classify one of the four demo samples.
-
----
 
 ## 8. Reusing an existing local Oxford dataset (no re-download)
 
@@ -278,32 +309,39 @@ Installing the ZIP gives you the trained models and reports, so **prediction wor
 without the dataset**. The raw images are only needed for the Dataset Explorer gallery
 thumbnails and for re-running training.
 
-If the owner already has `data\images\extracted\` (and
-`data\images\extraction_manifest.json`) from the earlier training run, copy that folder
-into the checkout instead of downloading again:
+If the dataset was already extracted during the earlier training run (for example at
+`E:\ML-Studio-Local\A3-Training\data\images\extracted` with
+`extraction_manifest.json` beside it), reuse it instead of downloading ~800 MB again:
 
 ```cmd
-REM copy the already-extracted dataset from the old location
-robocopy "D:\old_checkout\data\images\extracted" "C:\path\to\Machine_Learning_Project\data\images\extracted" /E
-copy "D:\old_checkout\data\images\extraction_manifest.json" "data\images\"
+REM copy the already-extracted dataset into this checkout
+robocopy "E:\ML-Studio-Local\A3-Training\data\images\extracted" "data\images\extracted" /E
+copy "E:\ML-Studio-Local\A3-Training\data\images\extraction_manifest.json" "data\images\"
 ```
 
-or, to avoid duplicating roughly 800 MB, create a directory junction instead of copying:
+or, to avoid duplicating the files, create a directory junction:
 
 ```cmd
-mklink /J "C:\path\to\Machine_Learning_Project\data\images\extracted" "D:\old_checkout\data\images\extracted"
+mklink /J "data\images\extracted" "E:\ML-Studio-Local\A3-Training\data\images\extracted"
+copy "E:\ML-Studio-Local\A3-Training\data\images\extraction_manifest.json" "data\images\"
 ```
 
 `python -m src.image_classification verify` re-checks the extraction against
 `extraction_manifest.json` and reuses it when the hashes still match. The official
 archives `images.tar.gz` / `annotations.tar.gz` can likewise be placed in
 `data\images\raw\` (or passed with `--archive-dir`) and are then used without any
-download. **The handoff ZIP does not contain the raw images.**
+download.
 
-Missing gallery images are not an error: the explorer shows an empty state and the rest
-of the application keeps working.
+**Gallery paths stay valid on Windows** because the application always resolves gallery
+entries relative to the repository root: the reports store paths such as
+`data/images/extracted/images/Abyssinian_1.jpg`, and `/api/image-asset/...` accepts both
+`/` and `\` separators while refusing anything outside `data/images/` and
+`reports/images/`. Never copy the dataset to another drive and expect absolute `E:\...`
+paths to render — either copy it to `data\images\extracted` or create the junction shown
+above, so the relative path still resolves inside the checkout.
 
----
+**The handoff ZIP does not contain the raw images.** Missing gallery images are not an
+error: the explorer shows an empty state and the rest of the application keeps working.
 
 ## 9. Notebooks
 
@@ -338,12 +376,25 @@ python scripts\verify_install.py
 ```
 
 The suite covers the A1/A2/A3 track tests, the A4 web tests, the A5 combined
-integration tests (`tests/test_integration.py`) and the artifact-installer security
-tests (`tests/test_install_image_artifacts.py`). Integration tests use the **real**
-committed models; synthetic fixtures appear only where a real artifact cannot exist
-inside the sandbox (image models, mock image files) and are labelled as such in the
-test names and docstrings. If Node.js is present, the front-end adapters and every
-shipped script are also executed/syntax-checked.
+integration tests (`tests/test_integration.py`), the artifact-installer security tests
+(`tests/test_install_image_artifacts.py`) and the verification-script tests
+(`tests/test_verify_install.py`). Integration tests use the **real** committed models;
+synthetic fixtures appear only where a real artifact cannot exist inside the sandbox
+(image models, mock image files) and are labelled as such in the test names and
+docstrings. If Node.js is present, the front-end adapters and every shipped script are
+also executed/syntax-checked.
+
+The suite is written to pass in **both** installation states:
+
+| State | Meaning | What happens |
+| --- | --- | --- |
+| STATE_A | clean integrated checkout, no A3 artifacts | absence scenarios run against isolated temporary roots; the five real-image acceptance tests are reported as **skipped/pending** |
+| STATE_B | verified A3 handoff installed | the real-image acceptance tests run for real (pinned hashes, model loading, HTTP-vs-direct parity, report schemas, no training/network); absence scenarios still pass because they are isolated |
+
+`python scripts\verify_install.py` reports `Models ready: 12/15` on a clean checkout and
+`15/15` once the handoff is installed and verified. `--strict` turns any missing or
+invalid image artifact into a failure, which is what the owner-local acceptance run
+should use.
 
 ---
 
@@ -374,7 +425,10 @@ only. Starting the app performs **no training and no downloads**.
 | `tensorflow` import error on Python 3.12 | use Python 3.11 64-bit; TensorFlow 2.19.1 is pinned for it |
 | Image Lab shows "not ready" | the A3 ZIP is not installed — see §7; this is expected and honest |
 | `metrics_ready` false for images after installing | `reports/images/metrics.json` was not installed; re-run the installer with `--list` to audit the archive |
-| Installer refuses the archive | size/SHA mismatch, missing `SOURCE_COMMIT.txt`, or an unexpected member — read the message; never bypass it by copying files by hand |
+| Installer refuses the archive | size/SHA mismatch, missing `SOURCE_COMMIT.txt`, a missing checkpoint/report member, or an unexpected member — read the message; never bypass it by copying files by hand |
+| Installer says the notebook has "local modifications" | you edited `notebooks/03_Image_Classification.ipynb`; keep your work (commit or copy it) and re-run with `--replace-notebook`, or restore the notebook with `git checkout -- notebooks/03_Image_Classification.ipynb` |
+| `metrics_ready` false for images after installing | `reports/images/metrics.json` was not installed; re-run the installer with `--list` to audit the archive |
+| Strict verification fails with 12/15 models | the A3 handoff ZIP is not installed yet (or a model hash differs); see §7 |
 | `OSError: [Errno 98] Address already in use` | another server holds the port; set `FLASK_PORT=5001` |
 | Charts blank but metrics fine | a browser extension blocked local assets; the vendor bundle is in `static/vendor/` and needs no internet |
 | `zipfile.BadZipFile` when installing | the download was truncated; copy the ZIP again and check its SHA-256 |

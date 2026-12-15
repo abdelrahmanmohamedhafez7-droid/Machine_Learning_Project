@@ -53,8 +53,18 @@ def test_comparison_and_explorer_task_query_param(client):
         assert client.get(f"/explorer?task={task}").status_code == 200
 
 
-def test_not_ready_baseline_shows_no_fake_metrics(client):
-    html = client.get("/").get_data(as_text=True)
+def test_not_ready_baseline_shows_no_fake_metrics(tmp_path):
+    """A5-R2/D03: the not-ready baseline is asserted against an isolated empty root.
+
+    The real checkout legitimately stops being "0/3 Not ready" once the owner installs
+    the verified image handoff, so this negative test must not depend on the actual
+    repository state. The real-repository variant is covered by
+    test_home_page_reflects_real_artifact_state below.
+    """
+    app = create_app({"TESTING": True, "ML_STUDIO_ROOT": tmp_path})
+    with app.test_client() as isolated:
+        html = isolated.get("/").get_data(as_text=True)
+
     assert "0/3" in html
     assert "Not ready" in html
     assert "TRACK A1" in html
@@ -62,6 +72,27 @@ def test_not_ready_baseline_shows_no_fake_metrics(client):
     assert "TRACK A3" in html
     # Never display fabricated accuracy claims like "98.5%"
     assert not re.search(r"\b9[0-9]\.[0-9]+%\s*(accuracy|f1)", html, re.I)
+
+
+def test_home_page_reflects_real_artifact_state(client):
+    """Rendered readiness must match the API for this checkout, in every install state."""
+    status = client.get("/api/status").get_json()["tasks"]
+
+    home = client.get("/").get_data(as_text=True)
+    for task in ("regression", "classification", "images"):
+        assert status[task]["readiness_label"] in home, task
+    assert not re.search(r"\b9[0-9]\.[0-9]+%\s*(accuracy|f1)", home, re.I)
+
+    for path, task in (
+        ("/regression", "regression"),
+        ("/classification", "classification"),
+        ("/images", "images"),
+    ):
+        info = status[task]
+        page = client.get(path).get_data(as_text=True)
+        assert info["readiness_label"] in page, task
+        assert f'{info["artifact_ready_count"]}/{info["model_count"]}' in page, task
+        assert not re.search(r"\b9[0-9]\.[0-9]+%\s*(accuracy|f1)", page, re.I)
 
 
 def test_about_page_has_no_invented_team_names(client):

@@ -411,31 +411,136 @@ def test_demo_samples_are_listed_and_served(real_client):
 
 
 # ===========================================================================
-# 6. Image track: real state is honestly not ready
+# 6. Image track — STATE_A (nothing installed) and STATE_B (owner artifacts)
 # ===========================================================================
+# The absence scenarios below use isolated temporary repositories, so they stay
+# true whether or not the verified owner artifacts are installed in this
+# checkout. The acceptance scenarios are skipped explicitly while the owner
+# handoff is unavailable and run for real once it is installed.
+
+PINNED_IMAGE_MODELS = {
+    "models/images/hog_knn.joblib": (
+        "53850ba4c82970125f9a7f6655c28cec938a783ebb1759b0ba56e2b5fbc25e87"
+    ),
+    "models/images/hog_svm.joblib": (
+        "664677f9fafcf5b0edd4229d7bd6c190ed8d32aef95a4239e706c5d99811b18a"
+    ),
+    "models/images/mobilenetv2.keras": (
+        "e0e7611a6010a54867e12018386ccf4076dc0ec4a4eea6d953415674837e7016"
+    ),
+}
+IMAGE_CHECKPOINTS = {
+    "models/images/hog_knn.checkpoint.json": "models/images/hog_knn.joblib",
+    "models/images/hog_svm.checkpoint.json": "models/images/hog_svm.joblib",
+    "models/images/mobilenetv2.checkpoint.json": "models/images/mobilenetv2.keras",
+}
+IMAGE_REQUIRED_REPORTS = (
+    "metrics.json",
+    "charts.json",
+    "dataset.json",
+    "evaluation.json",
+    "gallery.png",
+    "artifact_sha256.json",
+)
+DEMO_SAMPLES = (
+    ROOT / "static" / "assets" / "samples" / "demo-cat-1.jpg",
+    ROOT / "static" / "assets" / "samples" / "demo-dog-1.jpg",
+)
 
 
-def test_image_artifacts_are_absent_so_the_task_stays_not_ready(real_client):
-    status = real_client.get("/api/status").get_json()["tasks"]["images"]
+def _sha256_path(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _image_artifact_problems(
+    root: Path | None = None,
+    pinned: dict[str, str] | None = None,
+    checkpoints: dict[str, str] | None = None,
+    reports: tuple[str, ...] | None = None,
+) -> list[str]:
+    """Return every reason the verified owner image artifacts are not installed."""
+    root = root or ROOT
+    pinned = PINNED_IMAGE_MODELS if pinned is None else pinned
+    checkpoints = IMAGE_CHECKPOINTS if checkpoints is None else checkpoints
+    reports = IMAGE_REQUIRED_REPORTS if reports is None else reports
+    problems: list[str] = []
+    for relative, expected in pinned.items():
+        path = root / relative
+        if not path.is_file():
+            problems.append(f"missing {relative}")
+        elif _sha256_path(path) != expected:
+            problems.append(f"hash mismatch {relative}")
+    for checkpoint in checkpoints:
+        if not (root / checkpoint).is_file():
+            problems.append(f"missing {checkpoint}")
+    for name in reports:
+        if not (root / "reports" / "images" / name).is_file():
+            problems.append(f"missing reports/images/{name}")
+    return problems
+
+
+IMAGE_ARTIFACT_PROBLEMS = _image_artifact_problems()
+IMAGE_ARTIFACTS_INSTALLED = not IMAGE_ARTIFACT_PROBLEMS
+
+
+@pytest.fixture()
+def owner_image_artifacts():
+    """Skip explicitly while the owner-local image handoff is not installed."""
+    if not IMAGE_ARTIFACTS_INSTALLED:
+        pytest.skip(
+            "Real A3 image acceptance pending: the verified owner handoff is not installed "
+            "in this checkout (" + "; ".join(IMAGE_ARTIFACT_PROBLEMS[:3]) + "). "
+            "Install it with scripts/install_image_artifacts.py and re-run."
+        )
+    return True
+
+
+@pytest.fixture()
+def empty_models_root(tmp_path):
+    """Isolated repository root with an empty models/images directory and no image reports."""
+    (tmp_path / "models" / "images").mkdir(parents=True)
+    (tmp_path / "models" / "images" / "README.md").write_text("models arrive with the handoff\n")
+    client = create_app({"TESTING": True, "ML_STUDIO_ROOT": tmp_path}).test_client()
+    return client, tmp_path
+
+
+def test_isolated_image_task_is_not_ready_without_artifacts(empty_models_root):
+    """STATE_A equivalent in an isolated root: a directory alone never means ready."""
+    client, root = empty_models_root
+    status = client.get("/api/status").get_json()["tasks"]["images"]
     assert status["module_present"] is True
     assert status["artifact_ready_count"] == 0
     assert status["readiness_state"] == "not_ready"
     assert status["predictor_ready"] is False
+    assert status["metrics_ready"] is False
     assert status["missing_models"] == IMG_MODEL_IDS
-    # Readiness must reflect missing model artifacts, not the presence of a folder.
-    assert (ROOT / "models" / "images").is_dir()
+    assert status["ignored_non_artifact_files"] == ["README.md"]
 
-    metrics = real_client.get("/api/metrics/images").get_json()
+    metrics = client.get("/api/metrics/images").get_json()
     assert metrics["ready"] is False and metrics["status"] == "not_ready"
     assert metrics["models"] == []
 
-    charts = real_client.get("/api/charts/images").get_json()
+    charts = client.get("/api/charts/images").get_json()
     assert charts["ready"] is False and charts["charts"] == {}
 
 
 @pytest.mark.parametrize("model_id", IMG_MODEL_IDS)
-def test_image_prediction_without_artifacts_is_not_ready(real_client, model_id):
-    response = real_client.post(
+def test_isolated_image_prediction_without_artifacts_is_not_ready(
+    empty_models_root, model_id, monkeypatch, tmp_path
+):
+    """STATE_A equivalent: the prediction path is pointed at an empty models directory."""
+    client, _ = empty_models_root
+    empty_dir = tmp_path / "empty-image-models"
+    empty_dir.mkdir()
+    monkeypatch.setattr(img_mod, "MODELS", empty_dir)
+
+    response = client.post(
         "/api/predict/images",
         data={"model_id": model_id, "image": (io.BytesIO(_png_bytes()), "sample.png")},
         content_type="multipart/form-data",
@@ -445,6 +550,149 @@ def test_image_prediction_without_artifacts_is_not_ready(real_client, model_id):
     assert payload["status"] == "not_ready"
     assert "prediction" not in payload and "probabilities" not in payload
     assert payload["image_meta"]["mode_converted"] == "RGB"
+
+
+def test_repository_image_readiness_matches_artifact_presence(real_client):
+    """STATE_A, STATE_B and a half-installed checkout must all report honestly."""
+    status = real_client.get("/api/status").get_json()["tasks"]["images"]
+    missing_models = [
+        problem for problem in IMAGE_ARTIFACT_PROBLEMS if problem.startswith("missing models")
+    ]
+    if missing_models:
+        # STATE_A: nothing installed.
+        assert status["artifact_ready_count"] == 0
+        assert status["readiness_state"] == "not_ready"
+        assert status["predictor_ready"] is False
+    elif IMAGE_ARTIFACTS_INSTALLED:
+        # STATE_B: the verified owner handoff is installed.
+        assert status["artifact_ready_count"] == 3
+        assert status["all_artifacts_present"] is True
+        assert status["predictor_ready"] is True
+        assert status["readiness_state"] in {"artifacts_present", "verified_ready"}
+    else:
+        # Files are present but are not the verified artifacts: never call it verified.
+        assert status["artifact_ready_count"] >= 1
+        assert status["readiness_state"] != "verified_ready"
+
+
+# --- STATE_B: real owner artifacts installed --------------------------------
+
+
+def test_real_image_artifact_identity(owner_image_artifacts):
+    for relative, expected in PINNED_IMAGE_MODELS.items():
+        path = ROOT / relative
+        assert path.is_file(), relative
+        assert _sha256_path(path) == expected, relative
+
+    for checkpoint, model in IMAGE_CHECKPOINTS.items():
+        metadata = json.loads((ROOT / checkpoint).read_text(encoding="utf-8"))
+        assert metadata["sha256"] == _sha256_path(ROOT / model)
+        assert isinstance(metadata["fingerprint"], str) and metadata["fingerprint"]
+        if model.endswith(".keras"):
+            assert isinstance(metadata["learning_curves"], list)
+        else:
+            assert isinstance(metadata["tuning"], list) and metadata["tuning"]
+            assert isinstance(metadata["best_parameters"], dict)
+
+    manifest = json.loads(
+        (ROOT / "reports" / "images" / "artifact_sha256.json").read_text(encoding="utf-8")
+    )
+    assert manifest == {Path(name).name: digest for name, digest in PINNED_IMAGE_MODELS.items()}
+
+
+def test_real_image_models_load_and_predict_local_samples(owner_image_artifacts):
+    assert DEMO_SAMPLES[0].is_file() and DEMO_SAMPLES[1].is_file()
+    for model_id in IMG_MODEL_IDS:
+        with Image.open(DEMO_SAMPLES[0]) as image:
+            result = img_mod.predict(image, model_id)
+        assert result["model_id"] == model_id
+        assert result["prediction"] in {"Cat", "Dog"}
+        probabilities = result["probabilities"]
+        assert set(probabilities) == {"Cat", "Dog"}
+        assert sum(probabilities.values()) == pytest.approx(1.0, abs=1e-6)
+        assert probabilities[result["prediction"]] == pytest.approx(max(probabilities.values()))
+
+
+def test_real_image_http_matches_direct_inference(owner_image_artifacts, real_client):
+    payload_bytes = DEMO_SAMPLES[1].read_bytes()
+    for model_id in IMG_MODEL_IDS:
+        with Image.open(DEMO_SAMPLES[1]) as image:
+            direct = img_mod.predict(image, model_id)
+        response = real_client.post(
+            "/api/predict/images",
+            data={"model_id": model_id, "image": (io.BytesIO(payload_bytes), "demo-dog-1.jpg")},
+            content_type="multipart/form-data",
+        )
+        assert response.status_code == 200, response.get_json()
+        payload = response.get_json()
+        assert payload["prediction"] == direct["prediction"]
+        assert payload["probabilities"] == pytest.approx(direct["probabilities"], abs=1e-9)
+        assert payload["scope_note"].startswith("Binary Cat vs. Dog model only")
+
+
+def test_real_image_reports_and_readiness(owner_image_artifacts, real_client):
+    metrics = real_client.get("/api/metrics/images").get_json()
+    assert metrics["ready"] is True
+    assert metrics["test_count"] == 3668
+    assert metrics["best_model_id"] == "mobilenetv2"
+    assert [model["id"] for model in metrics["models"]] == IMG_MODEL_IDS
+    assert {model["id"] for model in metrics["models"]} == set(IMG_MODEL_IDS)
+
+    charts = real_client.get("/api/charts/images").get_json()
+    assert charts["ready"] is True
+    assert {
+        "confusion_matrices",
+        "class_distribution",
+        "breed_distribution",
+        "image_dimension_statistics",
+        "learning_curves",
+        "tuning_comparison",
+        "gallery",
+        "prediction_examples",
+    } <= set(charts["charts"])
+    curve = charts["charts"]["learning_curves"]["mobilenetv2"]
+    assert curve and {"epoch", "train_accuracy", "val_accuracy", "train_loss", "val_loss"} <= set(
+        curve[0]
+    )
+
+    status = real_client.get("/api/status").get_json()["tasks"]["images"]
+    assert status["all_artifacts_present"] is True
+    assert status["predictor_ready"] is True
+    assert status["readiness_state"] in {"artifacts_present", "verified_ready"}
+
+    gallery = real_client.get("/api/dataset/images").get_json()
+    assert gallery["status"] == "ready"
+    assert gallery["class_counts"]
+
+
+def test_real_image_prediction_does_not_train_download_or_mutate(owner_image_artifacts, real_client, monkeypatch):
+    from sklearn.pipeline import Pipeline
+
+    def _forbidden(*_args, **_kwargs):
+        raise AssertionError("fit() was called during image inference")
+
+    def _no_network(*_args, **_kwargs):
+        raise AssertionError("network access attempted during image inference")
+
+    import urllib.request
+
+    before = {name: _sha256_path(ROOT / name) for name in PINNED_IMAGE_MODELS}
+    monkeypatch.setattr(Pipeline, "fit", _forbidden)
+    monkeypatch.setattr(socket.socket, "connect", _no_network)
+    monkeypatch.setattr(urllib.request, "urlopen", _no_network)
+    monkeypatch.setattr(urllib.request, "urlretrieve", _no_network)
+
+    payload_bytes = DEMO_SAMPLES[0].read_bytes()
+    for model_id in IMG_MODEL_IDS:
+        response = real_client.post(
+            "/api/predict/images",
+            data={"model_id": model_id, "image": (io.BytesIO(payload_bytes), "demo-cat-1.jpg")},
+            content_type="multipart/form-data",
+        )
+        assert response.status_code == 200, response.get_json()
+
+    after = {name: _sha256_path(ROOT / name) for name in PINNED_IMAGE_MODELS}
+    assert before == after
 
 
 def test_image_upload_validation_rejects_bad_files(real_client):
@@ -873,3 +1121,53 @@ def test_templates_never_reference_external_networks():
         text = template.read_text(encoding="utf-8")
         for banned in ("https://cdn", "http://cdn", "unpkg.com", "jsdelivr", "fonts.googleapis"):
             assert banned not in text, f"{template.name} references {banned}"
+
+
+# ===========================================================================
+# 12. Installed-state gate (STATE_A / STATE_B detection)
+# ===========================================================================
+
+
+def test_image_state_gate_detects_missing_and_installed_artifacts(tmp_path):
+    """The acceptance gate must fail closed on missing/tampered files and open on matches."""
+    import hashlib
+
+    payloads = {
+        "models/images/hog_knn.joblib": b"synthetic-knn",
+        "models/images/hog_svm.joblib": b"synthetic-svm",
+        "models/images/mobilenetv2.keras": b"synthetic-keras",
+    }
+    checkpoints = {
+        "models/images/hog_knn.checkpoint.json": "models/images/hog_knn.joblib",
+        "models/images/hog_svm.checkpoint.json": "models/images/hog_svm.joblib",
+        "models/images/mobilenetv2.checkpoint.json": "models/images/mobilenetv2.keras",
+    }
+    pinned = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+    reports = ("metrics.json", "charts.json")
+
+    # Nothing installed.
+    problems = _image_artifact_problems(tmp_path, pinned, checkpoints, reports)
+    assert any(problem.startswith("missing models/images/hog_knn.joblib") for problem in problems)
+
+    # Partially installed: models only, no checkpoints or reports.
+    for name, data in payloads.items():
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    problems = _image_artifact_problems(tmp_path, pinned, checkpoints, reports)
+    assert all(problem.startswith("missing models/images/") for problem in problems) is False
+    assert any("checkpoint" in problem for problem in problems)
+    assert any(problem.startswith("missing reports/images/metrics.json") for problem in problems)
+
+    # Fully installed with matching digests.
+    for name in checkpoints:
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    (tmp_path / "reports" / "images").mkdir(parents=True)
+    for name in reports:
+        (tmp_path / "reports" / "images" / name).write_text("{}", encoding="utf-8")
+    assert _image_artifact_problems(tmp_path, pinned, checkpoints, reports) == []
+
+    # Tampered model file is detected even when every path exists.
+    (tmp_path / "models/images/hog_svm.joblib").write_bytes(b"tampered")
+    problems = _image_artifact_problems(tmp_path, pinned, checkpoints, reports)
+    assert problems == ["hash mismatch models/images/hog_svm.joblib"]
