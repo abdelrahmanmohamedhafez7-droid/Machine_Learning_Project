@@ -548,3 +548,28 @@ python -m src.image_classification verify-models
   `docs/A5/HANDOFF.md`.
 - Protected refs (`main`, `central/integration`) were never written to; nothing was
   merged into them and no existing PR was merged.
+
+---
+
+## 14. Publication record (final)
+
+Appended by the publication commit so that the identities below are read from `git`
+rather than asserted by hand.
+
+| Item | Value |
+| --- | --- |
+| A5 integration/content commit | `24ae714966628b5f62bc2c68e1c9b3612540f733` (tree `f315d0f024e4a5f4cdb44eeecf514b4a9e43cf92`) |
+| Base / protected refs | `main` = `central/integration` = `deefee66731b6261150770f6f8c74a421268a250` (unchanged) |
+| Executed branch | `arena/afc806eb-machine-learning-project` |
+| Draft PR target | `central/integration` (draft; not merged) |
+| Worktree | clean before the publication commit; no untracked artifacts |
+
+The content commit above contains every integration file listed in §13 plus the
+integration merges from §3, and the combined suite reported 211 passed at that point.
+The commit that publishes this section is one commit later and changes only this
+document; its SHA and tree are reported in the final response and are the branch's
+published HEAD.
+
+Final disposition: the integrated candidate is published and awaits owner-local
+acceptance (real handoff ZIP installation, Windows test run and browser acceptance).
+No deployment, merge or project-level acceptance is claimed.
