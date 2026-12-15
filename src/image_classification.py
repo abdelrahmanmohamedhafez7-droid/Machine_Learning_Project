@@ -8,6 +8,13 @@ import argparse
 import hashlib
 import json
 import random
+import os
+import shutil
+import tempfile
+import time
+import importlib.metadata
+import platform
+import sys
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -33,31 +40,107 @@ def digest(path):
     return h.hexdigest()
 
 
-def download():
-    DATA.joinpath('raw').mkdir(parents=True, exist_ok=True)
-    dest = DATA / 'extracted'
-    dest.mkdir(parents=True, exist_ok=True)
-    for name in ('images.tar.gz', 'annotations.tar.gz'):
-        target = DATA / 'raw' / name
-        if not target.exists():
-            temp = target.with_suffix('.partial')
-            try:
-                urllib.request.urlretrieve(URL + name, temp)
-                temp.replace(target)
-            finally:
-                temp.unlink(missing_ok=True)
-        # Reject links, devices, absolute paths and traversal before extracting anything.
-        with tarfile.open(target, 'r:gz') as archive:
-            members = archive.getmembers()
-            for member in members:
-                p = Path(member.name)
-                if p.is_absolute() or '..' in p.parts or not (member.isfile() or member.isdir()):
-                    raise ValueError(f'Unsafe archive member: {member.name}')
-                if not (dest / p).resolve().is_relative_to(dest.resolve()):
-                    raise ValueError(f'Unsafe archive path: {member.name}')
-            archive.extractall(dest, members=members, filter='data')
-        print(name, digest(target))
+def write_json(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + '.tmp')
+    temp.write_text(json.dumps(obj, indent=2), encoding='utf-8')
+    os.replace(temp, path)
 
+
+def archive_members(archive, dest):
+    members = archive.getmembers()
+    for member in members:
+        p = Path(member.name)
+        # Backslashes and drive letters must also be rejected on POSIX.
+        if (p.is_absolute() or '..' in p.parts or '\\' in member.name or ':' in member.name
+                or not (member.isfile() or member.isdir())
+                or not (dest / p).resolve().is_relative_to(dest.resolve())):
+            raise ValueError(f'Unsafe archive member: {member.name}')
+    return members
+
+
+def extracted_valid(dest, manifest, archives):
+    try:
+        recorded = json.loads(manifest.read_text(encoding='utf-8'))
+        if recorded['archives'] != archives:
+            return False
+        for name, expected in recorded['files'].items():
+            path = (dest / name).resolve()
+            if not path.is_relative_to(dest.resolve()) or not path.is_file() or digest(path) != expected:
+                return False
+        return bool(recorded['files'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def download(archive_dir=None, retries=3):
+    """Download or use manually provided archives; verify before publishing extraction."""
+    raw = Path(archive_dir) if archive_dir else DATA / 'raw'
+    raw.mkdir(parents=True, exist_ok=True)
+    DATA.mkdir(parents=True, exist_ok=True)
+    dest, manifest = DATA / 'extracted', DATA / 'extraction_manifest.json'
+    archives = {}
+    for name in ('images.tar.gz', 'annotations.tar.gz'):
+        target = raw / name
+        if not target.exists():
+            for attempt in range(1, retries + 1):
+                temp = target.with_name(target.name + '.partial')
+                try:
+                    print(f'Downloading {name}, attempt {attempt}/{retries}...', flush=True)
+                    def progress(blocks, block_size, total):
+                        if blocks % 256 == 0:
+                            print(f'  {blocks * block_size // (1024 * 1024)} MiB received' + (f' / {total // (1024 * 1024)} MiB' if total > 0 else ''), flush=True)
+                    urllib.request.urlretrieve(URL + name, temp, reporthook=progress)
+                    os.replace(temp, target)
+                    break
+                except (OSError, ValueError) as exc:
+                    temp.unlink(missing_ok=True)
+                    if attempt == retries:
+                        raise RuntimeError(f'Failed to download {name}; place official archives in {raw}') from exc
+                    time.sleep(attempt)
+        if not tarfile.is_tarfile(target):
+            raise ValueError(f'Invalid gzip tar archive: {target}')
+        # Validate member paths before attempting any later download.
+        with tarfile.open(target, 'r:gz') as archive:
+            archive_members(archive, DATA / 'extracted')
+        archives[name] = digest(target)
+        print(f'{name} SHA-256 {archives[name]}', flush=True)
+    if extracted_valid(dest, manifest, archives):
+        print('Reusing verified extracted files.', flush=True)
+        return
+    # Extract into a fresh directory, never through previously created symlinks.
+    with tempfile.TemporaryDirectory(prefix='pet-extract-', dir=DATA) as staging_name:
+        staging = Path(staging_name)
+        for name in archives:
+            print(f'Validating and extracting {name}...', flush=True)
+            with tarfile.open(raw / name, 'r:gz') as archive:
+                members = archive_members(archive, staging)
+                # Python 3.11 on Windows may lack tarfile's newer filter API.
+                # Copy only previously checked regular files into a private staging tree.
+                for member in members:
+                    target = staging / member.name
+                    if member.isdir():
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        source = archive.extractfile(member)
+                        if source is None:
+                            raise ValueError(f'Cannot read archive member: {member.name}')
+                        with source, target.open('xb') as output:
+                            shutil.copyfileobj(source, output)
+        for required in ('annotations/trainval.txt', 'annotations/test.txt', 'images'):
+            if not (staging / required).exists():
+                raise ValueError(f'Archive missing expected member: {required}')
+        files = {str(p.relative_to(staging).as_posix()): digest(p)
+                 for p in sorted(staging.rglob('*')) if p.is_file()}
+        # An interrupted replacement cannot validate against the old manifest.
+        manifest.unlink(missing_ok=True)
+        if dest.exists():
+            shutil.rmtree(dest)
+        os.replace(staging, dest)
+        write_json(manifest, {'archives': archives, 'files': files})
+    print('Extraction complete; archive and extracted-file hashes recorded.', flush=True)
 
 def read_annotation(path):
     result = []
@@ -180,109 +263,364 @@ def scores(y, pred):
             'f1_macro': float(f1_score(y, pred, average='macro', zero_division=0))}
 
 
-def train():
-    import joblib
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    from collections import Counter
-    from sklearn.model_selection import GridSearchCV, StratifiedKFold
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
-    from sklearn.neighbors import KNeighborsClassifier
-    from sklearn.svm import SVC
-    from sklearn.metrics import confusion_matrix, classification_report
-    # Fail early rather than publishing a partial three-model comparison.
-    import tensorflow as tf
-    random.seed(SEED); np.random.seed(SEED); tf.keras.utils.set_random_seed(SEED)
+MODEL_NAMES = {'hog_knn': 'HOG + KNN', 'hog_svm': 'HOG + SVM', 'mobilenetv2': 'MobileNetV2'}
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def cached_features(rows, split):
+    """Cache immutable features by ordered image content, resize/HOG source and split."""
+    key = fingerprint({'split': split, 'images': [(r['name'], r['file_sha256']) for r in rows],
+                       'algorithm': digest(Path(__file__)),
+                       'versions': {p: importlib.metadata.version(p) for p in ('numpy', 'Pillow', 'scikit-image')}})
+    cache = DATA / 'cache'
+    cache.mkdir(parents=True, exist_ok=True)
+    path = cache / f'hog-{split}-{key}.npy'
+    checksum = path.with_suffix('.sha256')
     try:
-        tf.config.experimental.enable_op_determinism()
-    except (AttributeError, RuntimeError):
-        pass
-    MODELS.mkdir(parents=True, exist_ok=True); REPORTS.mkdir(parents=True, exist_ok=True)
-    splits, exclusions, official = dataset()
-    y = {k: np.array([r['label'] for r in v]) for k, v in splits.items()}
-    info = {'official_annotation_counts': official, 'retained_counts': {k: len(v) for k, v in splits.items()},
-            'class_distribution': {k: dict(Counter(y[k])) for k in splits},
-            'breed_distribution': {k: dict(Counter(str(r['breed_id']) for r in v)) for k, v in splits.items()},
+        if path.exists() and checksum.exists() and digest(path) == checksum.read_text(encoding='ascii').strip():
+            cached = np.load(path, allow_pickle=False)
+            if cached.ndim == 2 and len(cached) == len(rows):
+                print(f'Reusing HOG cache for {split}.', flush=True)
+                return cached
+    except (OSError, ValueError, UnicodeError):
+        print(f'Invalid HOG cache for {split}; recomputing.', flush=True)
+    print(f'Extracting HOG features for {split} ({len(rows)} images)...', flush=True)
+    result = features(rows)
+    tmp = path.with_name(path.name + '.tmp')
+    with open(tmp, 'wb') as f:
+        np.save(f, result, allow_pickle=False)
+    os.replace(tmp, path)
+    checksum.write_text(digest(path), encoding='ascii')
+    return result
+
+
+def image_arrays(rows):
+    # uint8 keeps memory lower; Keras casts to float before normalization.
+    result = []
+    for r in rows:
+        with Image.open(ROOT / r['path']) as image:
+            result.append(pixels(image).astype(np.uint8))
+    return np.stack(result)
+
+
+def model_path(mid):
+    return MODELS / (mid + ('.keras' if mid == 'mobilenetv2' else '.joblib'))
+
+
+def check_hashes():
+    manifest = REPORTS / 'artifact_sha256.json'
+    values = json.loads(manifest.read_text(encoding='utf-8'))
+    expected = {model_path(mid).name for mid in MODEL_NAMES}
+    if set(values) != expected:
+        raise ValueError('Artifact manifest does not contain exactly the three expected models')
+    for name, expected_hash in values.items():
+        path = MODELS / name
+        if not path.is_file() or digest(path) != expected_hash:
+            raise ValueError(f'Missing or incorrect artifact hash: {name}')
+        print(f'OK {name} {expected_hash}')
+    return values
+
+
+def test_predictions(y, predictions, rows):
+    """Evaluate frozen models only; no model selection or fitting happens here."""
+    from sklearn.metrics import confusion_matrix, classification_report
+    metrics, matrices, reports, examples = {}, {}, {}, {}
+    for mid in MODEL_NAMES:
+        pred = np.asarray(predictions[mid])
+        if len(pred) != len(y) or len(rows) != len(y):
+            raise ValueError('All models must predict the same test rows')
+        metrics[mid] = scores(y, pred)
+        matrices[mid] = {'labels': LABELS, 'matrix': confusion_matrix(y, pred, labels=LABELS).tolist()}
+        reports[mid] = classification_report(y, pred, labels=LABELS, output_dict=True, zero_division=0)
+        examples[mid] = [{'name': r['name'], 'image_path': r['path'], 'truth': str(truth),
+                          'prediction': str(guess), 'correct': bool(truth == guess)}
+                         for r, truth, guess in zip(rows, y, pred)]
+    return metrics, matrices, reports, examples
+
+
+class Workflow:
+    """Short explicit stages; notebook and command line use the same implementation."""
+    def __init__(self, resume=False):
+        self.resume = resume
+        self.models, self.tuning, self.val_predictions = {}, {}, {}
+        self.curves = []
+        MODELS.mkdir(parents=True, exist_ok=True)
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        # Do not leave stale production reports visible if a new run fails halfway.
+        for name in ('metrics.json', 'charts.json', 'evaluation.json', 'artifact_sha256.json'):
+            (REPORTS / name).unlink(missing_ok=True)
+
+    def load_data(self):
+        print('[1/8] Verify dataset and official partitions', flush=True)
+        self.splits, self.exclusions, self.official = dataset()
+        self.y = {k: np.array([r['label'] for r in rows]) for k, rows in self.splits.items()}
+        versions = {name: importlib.metadata.version(name) for name in
+                    ('numpy', 'Pillow', 'scikit-learn', 'scikit-image', 'tensorflow', 'joblib')}
+        self.run_key = fingerprint({'splits': self.splits, 'seed': SEED, 'code': digest(Path(__file__)), 'versions': versions})
+        return self.splits
+
+    def explore(self):
+        from collections import Counter
+        self.info = {'official_annotation_counts': self.official,
+            'retained_counts': {k: len(v) for k, v in self.splits.items()},
+            'class_distribution': {k: dict(Counter(self.y[k])) for k in self.splits},
+            'breed_distribution': {k: dict(Counter(str(r['breed_id']) for r in v)) for k, v in self.splits.items()},
             'dimensions': {k: {'width_min': min(r['width'] for r in v), 'width_median': float(np.median([r['width'] for r in v])), 'width_max': max(r['width'] for r in v),
-                               'height_min': min(r['height'] for r in v), 'height_median': float(np.median([r['height'] for r in v])), 'height_max': max(r['height'] for r in v)} for k, v in splits.items()},
-            'exclusions': exclusions, 'splits': splits}
-    (REPORTS / 'dataset.json').write_text(json.dumps(info, indent=2))
-    fig, axes = plt.subplots(2, 4, figsize=(12, 6))
-    for ax, row in zip(axes.flat, splits['train'][:8]):
-        with Image.open(ROOT / row['path']) as im: ax.imshow(rgb(im))
-        ax.set_title(row['label']); ax.axis('off')
-    fig.tight_layout(); fig.savefig(REPORTS / 'gallery.png'); plt.close(fig)
-    Xtrain, Xval = features(splits['train']), features(splits['validation'])
-    cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=SEED)
-    specs = {'hog_knn': (make_pipeline(StandardScaler(), KNeighborsClassifier()), {'kneighborsclassifier__n_neighbors': [3, 5, 9], 'kneighborsclassifier__weights': ['uniform', 'distance']}),
-             'hog_svm': (make_pipeline(StandardScaler(), SVC(probability=True, random_state=SEED)), {'svc__C': [0.1, 1, 10], 'svc__kernel': ['linear', 'rbf']})}
-    models, val_predictions, tuning = {}, {}, {}
-    for mid, (pipe, grid) in specs.items():
-        search = GridSearchCV(pipe, grid, cv=cv, scoring='f1_macro', n_jobs=1, refit=True)
-        search.fit(Xtrain, y['train'])
-        models[mid] = search.best_estimator_
-        val_predictions[mid] = models[mid].predict(Xval)
-        tuning[mid] = [{'parameters': p, 'mean_cv_f1_macro': float(s), 'std_cv_f1_macro': float(sd)} for p, s, sd in zip(search.cv_results_['params'], search.cv_results_['mean_test_score'], search.cv_results_['std_test_score'])]
-        joblib.dump(models[mid], MODELS / (mid + '.joblib'))
-    def arrays(rows):
-        images = []
-        for r in rows:
-            with Image.open(ROOT / r['path']) as im: images.append(pixels(im).astype(np.uint8))
-        return np.stack(images)
-    train_x, val_x = arrays(splits['train']), arrays(splits['validation'])
-    train_y = (y['train'] == 'Dog').astype('float32'); val_y = (y['validation'] == 'Dog').astype('float32')
-    aug = tf.keras.Sequential([tf.keras.layers.RandomFlip('horizontal', seed=SEED), tf.keras.layers.RandomRotation(.08, seed=SEED), tf.keras.layers.RandomZoom(.1, seed=SEED)])
-    base = tf.keras.applications.MobileNetV2(input_shape=(*SIZE, 3), include_top=False, weights='imagenet')
-    base.trainable = False
-    inputs = tf.keras.Input(shape=(*SIZE, 3)); z = aug(inputs); z = tf.keras.applications.mobilenet_v2.preprocess_input(z)
-    z = base(z, training=False); z = tf.keras.layers.GlobalAveragePooling2D()(z); z = tf.keras.layers.Dropout(.2)(z)
-    outputs = tf.keras.layers.Dense(1, activation='sigmoid')(z)
-    net = tf.keras.Model(inputs, outputs)
-    net.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss='binary_crossentropy', metrics=['accuracy'])
-    history = net.fit(train_x, train_y, validation_data=(val_x, val_y), epochs=20, batch_size=32, callbacks=[tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=3, restore_best_weights=True), tf.keras.callbacks.ModelCheckpoint(str(MODELS / 'mobilenetv2.keras'), monitor='val_loss', save_best_only=True)], verbose=2)
-    net = tf.keras.models.load_model(MODELS / 'mobilenetv2.keras')
-    val_predictions['mobilenetv2'] = np.where(net.predict(val_x, verbose=0).ravel() >= .5, 'Dog', 'Cat')
-    val_scores = {mid: scores(y['validation'], pred) for mid, pred in val_predictions.items()}
-    best = max(val_scores, key=lambda mid: val_scores[mid]['f1_macro'])
-    if best == 'mobilenetv2':
-        test_pred = np.where(net.predict(arrays(splits['test']), verbose=0).ravel() >= .5, 'Dog', 'Cat')
-    else:
-        test_pred = models[best].predict(features(splits['test']))
-    test_scores = scores(y['test'], test_pred)
-    names = {'hog_knn': 'HOG + KNN', 'hog_svm': 'HOG + SVM', 'mobilenetv2': 'MobileNetV2'}
-    metrics = {'task': 'images', 'test_count': len(y['test']), 'best_model_id': best, 'selection_basis': 'maximum validation macro F1; ties follow model order',
-               'models': [{'id': mid, 'name': name, 'metrics': test_scores if mid == best else {k: None for k in test_scores}, 'validation_metrics': val_scores[mid]} for mid, name in names.items()]}
-    curves = [{'epoch': i + 1, 'train_loss': float(history.history['loss'][i]), 'validation_loss': float(history.history['val_loss'][i]), 'train_accuracy': float(history.history['accuracy'][i]), 'validation_accuracy': float(history.history['val_accuracy'][i])} for i in range(len(history.history['loss']))]
-    charts = {'confusion_matrices': {best: {'labels': LABELS, 'matrix': confusion_matrix(y['test'], test_pred, labels=LABELS).tolist()}},
-              'class_distribution': dict(Counter(y['train'])), 'learning_curves': {'mobilenetv2': curves}, 'tuning_comparison': tuning}
-    report = {'test_classification_report': classification_report(y['test'], test_pred, labels=LABELS, output_dict=True, zero_division=0),
-              'test_predictions': [{'name': r['name'], 'truth': truth, 'prediction': pred, 'correct': bool(truth == pred)} for r, truth, pred in zip(splits['test'], y['test'].tolist(), test_pred.tolist())]}
-    for name, obj in [('metrics.json', metrics), ('charts.json', charts), ('evaluation.json', report)]:
-        (REPORTS / name).write_text(json.dumps(obj, indent=2))
-    # Check that each saved artifact reloads and reproduces its in-memory result.
-    for mid in ('hog_knn', 'hog_svm'):
-        restored = joblib.load(MODELS / (mid + '.joblib'))
-        if not np.array_equal(restored.predict(Xval[:5]), models[mid].predict(Xval[:5])):
-            raise RuntimeError(f'Artifact reload mismatch: {mid}')
-    restored_net = tf.keras.models.load_model(MODELS / 'mobilenetv2.keras', compile=False)
-    if not np.allclose(restored_net.predict(val_x[:5], verbose=0), net.predict(val_x[:5], verbose=0), rtol=1e-5, atol=1e-6):
-        raise RuntimeError('Artifact reload mismatch: mobilenetv2')
-    hashes = {p.name: digest(p) for p in sorted(MODELS.glob('*')) if p.is_file() and p.suffix in ('.joblib', '.keras')}
-    (REPORTS / 'artifact_sha256.json').write_text(json.dumps(hashes, indent=2))
-    print(json.dumps(metrics, indent=2))
+                               'height_min': min(r['height'] for r in v), 'height_median': float(np.median([r['height'] for r in v])), 'height_max': max(r['height'] for r in v)} for k, v in self.splits.items()},
+            'exclusions': self.exclusions, 'splits': self.splits, 'run_fingerprint': self.run_key}
+        write_json(REPORTS / 'dataset.json', self.info)
+        return self.info
+
+    def visualize(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        self.gallery = [{'name': r['name'], 'image_path': r['path'], 'label': r['label'],
+                         'breed_id': r['breed_id'], 'partition': 'train'} for r in self.splits['train'][:8]]
+        fig, axes = plt.subplots(2, 4, figsize=(12, 6))
+        for ax, row in zip(axes.flat, self.splits['train'][:8]):
+            with Image.open(ROOT / row['path']) as im: ax.imshow(rgb(im))
+            ax.set_title(row['label']); ax.axis('off')
+        fig.tight_layout(); fig.savefig(REPORTS / 'gallery.png'); plt.close(fig)
+        return self.gallery
+
+    def prepare_hog(self):
+        print('[2/8] Prepare training and validation HOG features', flush=True)
+        self.xtrain = cached_features(self.splits['train'], 'train')
+        self.xval = cached_features(self.splits['validation'], 'validation')
+
+    def _restore(self, mid):
+        import joblib
+        path = model_path(mid)
+        meta = MODELS / (mid + '.checkpoint.json')
+        if not self.resume or not path.is_file() or not meta.is_file():
+            return None
+        try:
+            info = json.loads(meta.read_text(encoding='utf-8'))
+            if info['fingerprint'] != self.run_key or info['sha256'] != digest(path):
+                print(f'Checkpoint {mid} differs from current data/code; retraining.', flush=True)
+                return None
+            if mid == 'mobilenetv2':
+                import tensorflow as tf
+                model = tf.keras.models.load_model(path, compile=False)
+                self.curves = info['learning_curves']
+            else:
+                model = joblib.load(path)
+                self.tuning[mid] = info['tuning']
+            print(f'Restored verified {mid} checkpoint.', flush=True)
+            return model
+        except (OSError, ValueError, KeyError, TypeError, EOFError):
+            print(f'Could not restore {mid}; retraining.', flush=True)
+            return None
+
+    def _checkpoint(self, mid, model, metadata):
+        import joblib
+        path = model_path(mid)
+        # Never advertise a partial model as complete.
+        temp = path.with_name(mid + '.tmp' + path.suffix)
+        if mid == 'mobilenetv2': model.save(temp)
+        else: joblib.dump(model, temp)
+        os.replace(temp, path)
+        write_json(MODELS / (mid + '.checkpoint.json'),
+                   {'fingerprint': self.run_key, 'sha256': digest(path), **metadata})
+        print(f'Saved completed {mid} checkpoint.', flush=True)
+
+    def fit_classical(self, mid):
+        from sklearn.model_selection import GridSearchCV, StratifiedKFold
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        from sklearn.neighbors import KNeighborsClassifier
+        from sklearn.svm import SVC
+        from sklearn.calibration import CalibratedClassifierCV
+        if mid not in ('hog_knn', 'hog_svm'):
+            raise ValueError('Expected a classical model ID')
+        print(f'[3/8] Tune and fit {mid}', flush=True)
+        model = self._restore(mid)
+        if model is None:
+            cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=SEED)
+            if mid == 'hog_knn':
+                pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_jobs=1))
+                grid = {'kneighborsclassifier__n_neighbors': [3, 5, 9], 'kneighborsclassifier__weights': ['uniform', 'distance']}
+            else:
+                # No expensive internal probability calibration for CV candidates.
+                pipe = make_pipeline(StandardScaler(), SVC(probability=False, random_state=SEED, cache_size=256))
+                grid = {'svc__C': [0.1, 1, 10], 'svc__kernel': ['linear', 'rbf']}
+            search = GridSearchCV(pipe, grid, cv=cv, scoring='f1_macro', n_jobs=1, refit=False, verbose=1, error_score='raise')
+            search.fit(self.xtrain, self.y['train'])
+            self.tuning[mid] = [{'parameters': p, 'mean_cv_f1_macro': float(s), 'std_cv_f1_macro': float(sd)}
+                for p, s, sd in zip(search.cv_results_['params'], search.cv_results_['mean_test_score'], search.cv_results_['std_test_score'])]
+            pipe.set_params(**search.best_params_)
+            # Calibration is fitted AFTER tuning, using training folds only.
+            model = CalibratedClassifierCV(pipe, cv=cv, method='sigmoid', ensemble=False, n_jobs=1) if mid == 'hog_svm' else pipe
+            model.fit(self.xtrain, self.y['train'])
+            self._checkpoint(mid, model, {'tuning': self.tuning[mid], 'best_parameters': search.best_params_})
+        self.models[mid] = model
+        self.val_predictions[mid] = model.predict(self.xval)
+        return model
+
+    def fit_mobilenet(self):
+        print('[4/8] Fit MobileNetV2 (or restore verified checkpoint)', flush=True)
+        import tensorflow as tf
+        random.seed(SEED); np.random.seed(SEED); tf.keras.utils.set_random_seed(SEED)
+        try: tf.config.experimental.enable_op_determinism()
+        except (AttributeError, RuntimeError): pass
+        net = self._restore('mobilenetv2')
+        train_x, val_x = None, image_arrays(self.splits['validation'])
+        if net is None:
+            train_x = image_arrays(self.splits['train'])
+            train_y = (self.y['train'] == 'Dog').astype('float32')
+            val_y = (self.y['validation'] == 'Dog').astype('float32')
+            augmentation = tf.keras.Sequential([tf.keras.layers.RandomFlip('horizontal', seed=SEED),
+                tf.keras.layers.RandomRotation(.08, seed=SEED), tf.keras.layers.RandomZoom(.1, seed=SEED)])
+            base = tf.keras.applications.MobileNetV2(input_shape=(*SIZE, 3), include_top=False, weights='imagenet')
+            base.trainable = False
+            inputs = tf.keras.Input(shape=(*SIZE, 3))
+            z = augmentation(inputs)
+            z = tf.keras.applications.mobilenet_v2.preprocess_input(z)
+            z = base(z, training=False)
+            z = tf.keras.layers.GlobalAveragePooling2D()(z)
+            z = tf.keras.layers.Dropout(.2)(z)
+            net = tf.keras.Model(inputs, tf.keras.layers.Dense(1, activation='sigmoid')(z))
+            net.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss='binary_crossentropy', metrics=['accuracy'])
+            best_path = MODELS / 'mobilenetv2.training-best.keras'
+            history = net.fit(train_x, train_y, validation_data=(val_x, val_y), epochs=20, batch_size=32,
+                callbacks=[tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=3, restore_best_weights=True),
+                           tf.keras.callbacks.ModelCheckpoint(str(best_path), monitor='val_loss', save_best_only=True)], verbose=2)
+            self.curves = [{'epoch': i + 1, 'train_loss': float(history.history['loss'][i]),
+                            'validation_loss': float(history.history['val_loss'][i]),
+                            'train_accuracy': float(history.history['accuracy'][i]),
+                            'validation_accuracy': float(history.history['val_accuracy'][i])}
+                           for i in range(len(history.history['loss']))]
+            net = tf.keras.models.load_model(best_path, compile=False)
+            self._checkpoint('mobilenetv2', net, {'learning_curves': self.curves})
+            best_path.unlink(missing_ok=True)
+        self.models['mobilenetv2'] = net
+        self.val_predictions['mobilenetv2'] = np.where(net.predict(val_x, batch_size=32, verbose=0).ravel() >= .5, 'Dog', 'Cat')
+        return net
+
+    def select(self):
+        print('[5/8] Freeze models and select using validation macro F1', flush=True)
+        if set(self.models) != set(MODEL_NAMES) or set(self.val_predictions) != set(MODEL_NAMES):
+            raise RuntimeError('Train or restore all three models before selection')
+        self.val_scores = {mid: scores(self.y['validation'], self.val_predictions[mid]) for mid in MODEL_NAMES}
+        self.best = max(MODEL_NAMES, key=lambda mid: self.val_scores[mid]['f1_macro'])
+        self.frozen_hashes = {model_path(mid).name: digest(model_path(mid)) for mid in MODEL_NAMES}
+        print(f'Validation choice: {self.best}', flush=True)
+        return self.val_scores
+
+    def evaluate(self):
+        if not hasattr(self, 'frozen_hashes'):
+            raise RuntimeError('Select and freeze using validation before test evaluation')
+        if any(digest(MODELS / name) != value for name, value in self.frozen_hashes.items()):
+            raise RuntimeError('A frozen model changed after selection')
+        print('[6/8] Evaluate all frozen models on identical untouched test rows', flush=True)
+        x = cached_features(self.splits['test'], 'test')
+        preds = {mid: self.models[mid].predict(x) for mid in ('hog_knn', 'hog_svm')}
+        del x
+        test_x = image_arrays(self.splits['test'])
+        preds['mobilenetv2'] = np.where(self.models['mobilenetv2'].predict(test_x, batch_size=32, verbose=0).ravel() >= .5, 'Dog', 'Cat')
+        self.test_metrics, self.matrices, self.reports, self.examples = test_predictions(self.y['test'], preds, self.splits['test'])
+        return self.test_metrics
+
+    def save_reports(self):
+        print('[7/8] Verify saved checkpoints and publish reports', flush=True)
+        import joblib
+        import tensorflow as tf
+        for mid in MODEL_NAMES:
+            path = model_path(mid)
+            if digest(path) != self.frozen_hashes[path.name]: raise RuntimeError(f'Model changed: {mid}')
+            if mid == 'mobilenetv2':
+                restored = tf.keras.models.load_model(path, compile=False)
+                x = image_arrays(self.splits['validation'][:3])
+                if not np.allclose(restored.predict(x, verbose=0), self.models[mid].predict(x, verbose=0), rtol=1e-5, atol=1e-6):
+                    raise RuntimeError(f'Reload mismatch: {mid}')
+            elif not np.array_equal(joblib.load(path).predict(self.xval[:3]), self.val_predictions[mid][:3]):
+                raise RuntimeError(f'Reload mismatch: {mid}')
+        metrics = {'task': 'images', 'test_count': len(self.y['test']), 'best_model_id': self.best,
+                   'selection_basis': 'maximum validation macro F1; ties follow model order',
+                   'models': [{'id': mid, 'name': name, 'metrics': self.test_metrics[mid], 'validation_metrics': self.val_scores[mid]} for mid, name in MODEL_NAMES.items()]}
+        charts = {'confusion_matrices': self.matrices, 'class_distribution': self.info['class_distribution']['train'],
+                  'breed_distribution': self.info['breed_distribution'], 'image_dimension_statistics': self.info['dimensions'],
+                  'learning_curves': {'mobilenetv2': self.curves}, 'tuning_comparison': self.tuning,
+                  'gallery': self.gallery, 'prediction_examples': {mid: {'correct': [e for e in rows if e['correct']][:10],
+                      'incorrect': [e for e in rows if not e['correct']][:10]} for mid, rows in self.examples.items()}}
+        write_json(REPORTS / 'artifact_sha256.json', self.frozen_hashes)
+        write_json(REPORTS / 'evaluation.json', {'classification_reports': self.reports, 'test_predictions': self.examples})
+        write_json(REPORTS / 'charts.json', charts)
+        write_json(REPORTS / 'metrics.json', metrics)
+        print('[8/8] Finished; reports and hashes written.', flush=True)
+        return metrics
+
+
+def train(resume=False):
+    w = Workflow(resume=resume)
+    w.load_data(); w.explore(); w.visualize(); w.prepare_hog()
+    w.fit_classical('hog_knn'); w.fit_classical('hog_svm'); w.fit_mobilenet()
+    w.select(); w.evaluate(); return w.save_reports()
+
+
+def external(paths, output, truths=None, source=None, license_name=None):
+    """External photographs stay separate from official test metrics."""
+    if truths is not None and len(truths) != len(paths):
+        raise ValueError('Provide one truth label per image')
+    check_hashes()
+    records = []
+    for i, path in enumerate(paths):
+        with Image.open(path) as image:
+            results = [predict(image, mid) for mid in MODEL_NAMES]
+        truth = truths[i] if truths else None
+        for result in results:
+            result['correct'] = (result['prediction'] == truth) if truth else None
+        records.append({'path': str(path), 'sha256': digest(path), 'truth': truth,
+                        'source': source, 'license': license_name, 'predictions': results})
+    write_json(output, {'purpose': 'external images; not official test results', 'images': records})
+    print(f'External predictions saved to {output}; record source, license, truth and failures separately.')
+
+
+def environment():
+    """Check the pinned Windows/local environment without loading data or models."""
+    expected = {'numpy': '2.0.2', 'Pillow': '11.3.0', 'scikit-image': '0.25.2',
+                'scikit-learn': '1.7.2', 'joblib': '1.6.0', 'matplotlib': '3.11.2',
+                'tensorflow': '2.19.1', 'pytest': '9.2.0', 'nbformat': '5.11.1',
+                'nbclient': '0.10.2', 'ipykernel': '6.29.5'}
+    print(f'Python {platform.python_version()} ({sys.executable})')
+    problems = []
+    if sys.version_info[:2] != (3, 11): problems.append('Python 3.11 is required')
+    for package, version in expected.items():
+        try: actual = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError: actual = 'missing'
+        print(f'{package}: {actual} (expected {version})')
+        if actual != version: problems.append(f'{package}: expected {version}, got {actual}')
+    import tensorflow as tf
+    print(f'TensorFlow devices: {[d.name for d in tf.config.list_physical_devices()]}')
+    if problems: raise RuntimeError('Environment verification failed: ' + '; '.join(problems))
+    print('Environment verification passed.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['download', 'verify', 'train'])
+    sub = parser.add_subparsers(dest='command', required=True)
+    p = sub.add_parser('download'); p.add_argument('--archive-dir', type=Path)
+    sub.add_parser('verify')
+    p = sub.add_parser('train'); p.add_argument('--resume', action='store_true')
+    sub.add_parser('verify-models')
+    sub.add_parser('environment')
+    p = sub.add_parser('external'); p.add_argument('images', nargs='+', type=Path); p.add_argument('--output', type=Path, default=REPORTS / 'external_predictions.json')
+    p.add_argument('--truth', nargs='+', choices=LABELS, help='One true label per image, in order')
+    p.add_argument('--source', help='Source or attribution shared by these images')
+    p.add_argument('--license', dest='license_name', help='License shared by these images')
     args = parser.parse_args()
-    if args.command == 'download': download()
+    if args.command == 'download': download(args.archive_dir)
     elif args.command == 'verify':
         splits, exclusions, official = dataset()
         print(json.dumps({'official_annotation_counts': official, 'retained_counts': {k: len(v) for k, v in splits.items()}, 'exclusions': exclusions}, indent=2))
-    else: train()
+    elif args.command == 'train': train(resume=args.resume)
+    elif args.command == 'verify-models': check_hashes()
+    elif args.command == 'environment': environment()
+    else: external(args.images, args.output, args.truth, args.source, args.license_name)
 
 if __name__ == '__main__':
     main()

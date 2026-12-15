@@ -1,20 +1,52 @@
-# A3 image track handoff
+# A3 image track — handoff and Windows CPU runbook
 
-## Status and blocker
-The Oxford host is not reachable from this Arena sandbox: outbound networking is restricted to GitHub and Python/npm registries; `curl` to the official host fails during TLS connection. No official files were available and no model has been trained. No dataset counts, metrics, learning curves, independent-photo predictions, model hashes, or accuracy claims are asserted. TensorFlow 2.19.1 was installed for synthetic tests; no CUDA driver/GPU was detected. The official dataset and ImageNet weights must be obtained on a machine with access. No replacement dataset was used.
+## Status and blockers
+This is a development checkpoint, not a trained classifier. Oxford's host is outside this Arena environment's permitted outbound hosts; no official dataset was acquired. ImageNet weights are also not cached here and TensorFlow's usual weights host is outside the allowlist. No actual dataset counts, trained artifacts, test metrics, learning curves, licensed external-image predictions, or model hashes exist. The notebook was schema-validated, not executed. TensorFlow runs on the sandbox CPU; no CUDA GPU was detected. No dataset replacement was used. Do not report synthetic test outcomes as real model performance.
 
-## Run
-Python 3.11: `python -m venv .venv`, activate it, then `pip install -r docs/A3/requirements.txt`. Follow `data/images/README.md`, then execute `notebooks/03_Image_Classification.ipynb` from the repository root with a Jupyter kernel using that environment. Training is resource intensive, especially SVC probability calibration and GridSearchCV. It needs storage for the original archive, extracted images, feature matrices, three artifacts, and TensorFlow weights. Tune only if resources allow; do not silently change model definitions. Training may also download ImageNet weights; no inference download occurs.
+## Full Windows CMD procedure
+Run from a clean checkout on a Windows machine with **64-bit Python 3.11**, sufficient RAM/disk space, Internet access to Oxford and TensorFlow's pretrained weights, and permissions to use the data. Allow substantial CPU time (SVM grid and MobileNetV2 training can be slow). These are CMD, not PowerShell, commands. Replace example paths. Do not type the `REM` comments as commands if copying individual lines.
 
-## Design
-The command checks official trainval/test, decoded JPEGs, exact decoded-pixel duplicates and metadata; logs the complete split and exclusions. RGB (red, green and blue channels) is resized deterministically to 128×128. For HOG, intensity is scaled to [0,1], converted to grayscale and summarized as local gradient orientation histograms (9 orientations, 8×8 cells, 2×2 blocks, L2-Hys). StandardScaler is inside the sklearn pipeline so each CV fold fits only its own training data. Three-fold stratified CV optimizes macro F1 for a bounded KNN and SVM grid. SVM probabilities use sklearn's calibrated `SVC(probability=True)`; they are estimates, not guarantees. MobileNetV2 uses ImageNet weights, a frozen backbone, a pooling/dropout/sigmoid head, internal [-1,1] preprocessing, training-only random flip/rotation/zoom, validation early stopping and best validation-loss checkpoint. No fine-tuning is attempted. Validation macro F1 selects one model; only that model sees the untouched test set. Train/validation curves are actual history when run. Validation and test receive no augmentation.
+```cmd
+cd /d C:\path\to\Machine_Learning_Project
+py -3.11 -m venv .venv
+call .venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+python -m pip install -r docs\A3\requirements.txt
+python -m pip check
+python -m src.image_classification environment
 
-Artifacts: `models/images/{hog_knn,hog_svm}.joblib`, `models/images/mobilenetv2.keras`; `reports/images/{dataset,metrics,charts,evaluation,artifact_sha256}.json`, `gallery.png`. Classical joblib files contain both scaler and classifier; image-to-HOG parameters are in source. Model loading must only use trusted artifacts. `metrics.json` reports test metrics only for selected model (other entries are null), plus validation metrics for all three. `charts.json` contains the chosen model's test confusion matrix, training distribution, MobileNetV2 epoch records and CV scores. `evaluation.json` contains test report and per-image correct/incorrect predictions. Dataset splits are sensitive to changed upstream content; preserve archive digests and dataset report with any submission. Test exact hashes, but note this does not detect near duplicates. Generated artifacts are not currently present; no hashes can be verified until training is performed. The training command checks reload predictions before recording model hashes; independently verify the manifest before submission.
+REM Either use the official automatic download:
+python -m src.image_classification download
+REM Or put the two official archives in one directory and use instead:
+REM python -m src.image_classification download --archive-dir "C:\path\to\official-archives"
+python -m src.image_classification verify
+python -m pytest -q tests\test_image_classification.py
 
-`predict(image: PIL.Image.Image, model_id: str)` returns model_id, Cat/Dog prediction and model-derived probabilities. ImageNet preprocessing is part of the Keras model; use RGB resize before it. Input types and missing artifacts raise clear exceptions. This is a binary in-distribution classifier, not an arbitrary-animal or out-of-distribution detector.
+REM Full training and all-model evaluation (pretrained weights may download):
+python -m src.image_classification train
+REM After interruption, or for a safe rerun, use instead:
+REM python -m src.image_classification train --resume
+python -m src.image_classification verify-models
 
-## Still required before completion
-Run download, verification, full training, notebook and reload checks on real data; check all measured exclusions and licenses; independently source photographs with licenses and attribution, run and record each prediction including failures separately, and check SHA-256 hashes of produced models. Review actual metrics, curves and confusion matrix. This handoff does not report independent-photo outcomes because none were available. No model was shipped and no external prediction is fabricated.
+REM Execute the notebook without retraining completed verified models:
+python -c "import nbformat; from nbclient import NotebookClient; p='notebooks/03_Image_Classification.ipynb'; n=nbformat.read(p,as_version=4); NotebookClient(n,timeout=None,kernel_name='python3').execute(); nbformat.write(n,'data/images/cache/03_executed.ipynb')"
+python -m src.image_classification verify-models
 
-## Verification in this sandbox
-`TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_image_classification.py`: 7 passed, one Keras/NumPy deprecation warning. Tests use synthetic inputs, including a toy saved Keras model, not real pet predictions. The notebook passes nbformat schema validation but was not executed because acquisition is blocked. A MobileNetV2 graph with `weights=None` built successfully; this does not validate pretrained training. Versions tested: Python 3.11, TensorFlow 2.19.1, NumPy 2.0.2, Pillow 11.3.0, scikit-image 0.25.2, scikit-learn 1.7.2, joblib 1.6.0, matplotlib 3.11.2, pytest 9.2.0, nbformat 5.11.1.
+REM Test separately licensed local images; supply their true labels and attribution:
+python -m src.image_classification external "C:\photos\cat.jpg" "C:\photos\dog.jpg" --truth Cat Dog --source "Photographer and source URL" --license "Applicable license" --output reports\images\external_predictions.json
+```
+
+Automatic or manual archives are in `data/images/raw/` by default; manual archives may be elsewhere. Extracted originals are in `data/images/extracted/`; extraction hashes in `data/images/extraction_manifest.json`; HOG and executed notebook in `data/images/cache/`. Trained models and completed checkpoint metadata are in `models/images/`. Reports, gallery and model hash manifest are in `reports/images/`. `external` overwrites its output file; choose a new `--output` to keep multiple batches, include truth labels to mark failures, and record individual source/license details if they differ. Never include arbitrary private photos in Git. External outputs are not official test results.
+
+Resume verifies the dataset/split, full source hash, pinned package versions and artifact SHA-256 before loading each completed model. HOG cache keys include ordered image hashes and source, and cached files have checksums. An interrupted **incomplete** model is restarted from scratch; the remaining completed models are reused. MobileNet's interim best file is not treated as a completed checkpoint. `train` without `--resume` deliberately retrains; any new workflow clears old final metrics/charts/manifest before work, so an interrupted run cannot present old reports as current. The notebook uses the same stages and `resume=True`; it re-evaluates but does not retrain verified complete checkpoints. If source, data or dependencies change, checkpoints are intentionally invalidated. Training may differ across hardware despite seed 42 and deterministic-op request.
+
+## Design and reports
+The official test partition is held aside; trainval is stratified 80/20. Exact decoded RGB-pixel duplicates are removed, with test taking priority. Near-duplicate detection is not provided. RGB is resized to 128×128. HOG scales intensity to [0,1], converts to grayscale and computes 9 orientation bins, 8×8 cells and 2×2 blocks with L2-Hys. Scaling is inside each CV fold. KNN and an uncalibrated SVM use bounded three-fold training-only macro-F1 search. After SVM hyperparameters are selected, probability calibration uses training folds only. MobileNetV2 uses an ImageNet frozen backbone, training-only augmentation, a simple binary head, correct internal normalization, early stopping and a best validation-loss checkpoint. No backbone fine-tuning is done.
+
+The three finished models are frozen and SHA-256 recorded; validation macro F1 chooses the best before **all three** are evaluated on the same official test rows. Test scores never select hyperparameters. `metrics.json` contains all three test and validation metrics. `charts.json` contains all three test confusion matrices, training class distribution, per-partition breed counts/dimensions, measured MobileNet epoch records, classical CV tuning results, training gallery metadata and correct/incorrect test examples. `evaluation.json` contains all test classification reports and per-image predictions. Dataset-local `image_path` values are filesystem-relative metadata, not publicly served URLs; A4 must explicitly and safely serve permitted images or show a not-ready state. The model IDs and `predict(PIL.Image.Image, model_id)` contract remain unchanged. Joblib/Keras files must only be loaded from trusted sources. The model is a binary in-distribution classifier, not an arbitrary-animal detector.
+
+## Artifact delivery
+Do not commit raw archives, original images, HOG cache, `.keras` or `.joblib` binaries to normal Git. After training, run `verify-models`, then separately deliver the three `models/images/` binaries, their `.checkpoint.json` metadata, `reports/images/artifact_sha256.json`, reports, dataset/exclusion report, archive hash manifest, and applicable attribution/license notices through an approved artifact store or physical submission. Preserve the directory layout and original source code and pinned dependencies. On the receiving machine restore files into the same paths, install the pinned requirements, then run `python -m src.image_classification verify-models` and a local inference smoke test. Hashes check integrity, not trust or authenticity. Check license/photograph rights before including data or external examples. Do not put an external predictions file containing private paths or unlicensed images into a public repo.
+
+## Arena verification
+`TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q` passed 17 synthetic tests with one Keras/NumPy deprecation warning. The pinned environment check and `pip check` passed on Linux CPU. Notebook schema and all 15 section headings were validated; the notebook was not executed. These tests and an untrained MobileNetV2 serialization check do not establish dataset quality or classifier accuracy. Dataset acquisition, actual training and evaluation, notebook execution, independent licensed photo tests, Windows execution and artifact delivery remain to be performed locally.
