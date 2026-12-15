@@ -74,8 +74,8 @@ data only, and keeps one untouched held-out test partition that is reported once
   scaling, one-hot encoding of `origin`, polynomial expansion) lives inside each
   scikit-learn `Pipeline`, so no test information leaks into fitting. Reported metrics:
   MAE, MSE, RMSE, R².
-- **A2 classification.** Stratified 80/20 split of 344 rows (after two rows with missing
-  feature values are documented and excluded), giving 275 training rows and 69 test rows.
+- **A2 classification.** Stratified 80/20 split of 342 usable rows (two of the original 344 rows with missing
+  feature values are documented and excluded), giving 273 training rows and 69 test rows.
   The model is chosen by **mean stratified 5-fold CV macro F1 on the training split**.
   Reported metrics: accuracy, macro precision/recall/F1 and confusion matrices.
   Tuning comparisons are CV-vs-CV only; they are never mixed with test scores.
@@ -477,3 +477,35 @@ only. Starting the app performs **no training and no downloads**.
   `docs/A4/HANDOFF.md` — per-track evidence, commands and limitations.
 - `docs/A5/HANDOFF.md` — integration record: source commits, ancestry, environment,
   tests actually executed, browser status and the remaining owner-local acceptance steps.
+
+## 15. Final owner-local acceptance (A5-R3)
+
+**Accepted executable revision:** `43854f99be7180b3e8d48af480827142491024eb`  
+**Tree:** `b283c71672c5c9b1d93bd532ae3a5357a27047e9`
+
+The owner-provided Windows execution log records Python 3.11.9, 269 passed,
+zero failed and zero skipped (22 warnings, 41.02 seconds), strict installation
+verification with 15/15 models ready, all three pinned image-model digests
+matching, and 15 executed image notebook code cells with unchanged source.
+Owner-provided browser screenshots show all seven pages, predictions from
+the three tracks, model comparisons, training-CV tuning charts, confusion
+matrices, MobileNetV2 epoch curves, and the Oxford dataset explorer with real
+gallery and prediction examples. This is owner-local test and visual evidence
+reviewed by the central reviewer, not a fresh Arena or reviewer execution.
+
+The owner-local `reports/images/dataset.json` records 2,941 training,
+736 validation and 3,668 test images (7,345 retained). All four exclusions
+have reason `invalid image` and detail `Unexpected format PNG`:
+Abyssinian_5 (test), Egyptian_Mau_14, Egyptian_Mau_156 and Egyptian_Mau_186
+(trainval). Earlier synthetic-fixture exclusion breakdowns are not production
+dataset facts. No model, metric, dataset, notebook source or application code
+is changed by this documentation clarification.
+
+The verified local A3 handoff remains a separate 198,151,566-byte archive
+(SHA-256 `08da343c0dca2b0a2a2d092c7ba18f8eb5111698c80156b71890456815fb952b`).
+It is not included in the ordinary Git repository. Preserve the immutable
+source history (the notebook identity tests use it), obtain image artifacts
+through an approved channel, and obtain the Oxford images from the official
+source subject to applicable rights. A source checkout alone is not a fully
+installed 15-model runtime. Final source merge and distribution are separate
+release actions.
