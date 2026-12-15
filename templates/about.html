@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}About & Methodology{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Documentation &amp; Academic Integrity</span>
+    <h1>About <span class="gradient-text">ML Studio</span></h1>
+    <p class="page-lead">
+      Project objectives, dataset citations and licenses, technology stack, evaluation methodology,
+      known educational limitations, and an editable team roster.
+    </p>
+  </div>
+</div>
+
+<!-- Objectives & Methodology -->
+<section class="about-grid-2">
+  <article class="glass-panel panel-pad">
+    <span class="badge badge-violet">Objectives</span>
+    <h2 class="mt-1" style="font-size:1.3rem;">Why ML Studio Exists</h2>
+    <ul class="clean-list">
+      <li>Provide an intuitive, undergraduate-readable laboratory demonstrating regression, structured classification, and computer vision side by side.</li>
+      <li>Separate model training tracks (A1, A2, A3) from the interactive web interface (A4) via strict JSON reporting and lazy Python prediction contracts.</li>
+      <li>Guarantee transparency: missing models, probabilities, or metrics display explicit <em>not-ready</em> states rather than synthetic stand-ins.</li>
+      <li>Run offline locally without external CDNs, unnecessary build chains, or cloud databases.</li>
+    </ul>
+  </article>
+
+  <article class="glass-panel panel-pad">
+    <span class="badge badge-teal">Methodology</span>
+    <h2 class="mt-1" style="font-size:1.3rem;">Shared Contract Standards</h2>
+    <ul class="clean-list">
+      <li><strong>Deterministic seed 42</strong> across data splits, cross-validation, and stochastic learners.</li>
+      <li><strong>Training-only preprocessing &amp; tuning:</strong> scalers, encoders, imputers, and hyperparameter searches fit strictly on training partitions.</li>
+      <li><strong>Untouched held-out test sets:</strong> final leaderboard scores come from held-out evaluations reported in <code>reports/*/metrics.json</code>.</li>
+      <li><strong>No hidden downloads at inference:</strong> uploaded images are validated and converted to RGB in memory only and never stored on disk.</li>
+    </ul>
+  </article>
+</section>
+
+<!-- Datasets & Licenses -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Official Datasets &amp; Licenses</h2>
+      <p>Raw bulk image archives remain outside Git; each dataset retains its official attribution and license.</p>
+    </div>
+  </div>
+  <div class="about-grid-3">
+    {% for key in ['regression', 'classification', 'images'] %}
+      {% set t = tasks_catalog[key] %}
+      <article class="glass-panel panel-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="mono text-muted" style="font-size:0.75rem;">TRACK {{ t.track }}</span>
+          <span class="badge badge-teal">{{ t.license }}</span>
+        </div>
+        <h3 class="mt-1" style="font-size:1.15rem;">{{ t.dataset_name }}</h3>
+        <p class="text-secondary mt-1" style="font-size:0.86rem;">{{ t.summary }}</p>
+        <div class="mt-2" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a class="btn btn-ghost btn-sm" href="{{ t.dataset_url }}" target="_blank" rel="noopener noreferrer">Official Source ↗</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('page_explorer', task=t.id) }}">Explore</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Technologies & Architecture -->
+<section class="section-block">
+  <div class="about-grid-2">
+    <article class="glass-panel panel-pad">
+      <span class="badge badge-violet">Stack</span>
+      <h2 class="mt-1" style="font-size:1.3rem;">Technology Architecture</h2>
+      <ul class="clean-list">
+        <li><strong>Backend:</strong> Python 3.11 + Flask (zero database, zero ORM, stateless REST APIs).</li>
+        <li><strong>Image Validation:</strong> Pillow in-memory verification, EXIF orientation normalization, RGB conversion, 8 MB &amp; pixel bounds guards.</li>
+        <li><strong>Frontend:</strong> Semantic HTML5, modular CSS3 (custom design tokens, dark/light themes, glass panels, reduced motion), and readable Vanilla JavaScript.</li>
+        <li><strong>Visualization:</strong> Locally vendored Chart.js 4 with Zoom, BoxPlot, and Matrix heatmap plugins — zero external CDN dependency.</li>
+        <li><strong>Typography:</strong> Locally bundled Space Grotesk, Inter, and JetBrains Mono (WOFF2).</li>
+      </ul>
+    </article>
+
+    <article class="glass-panel panel-pad">
+      <span class="badge badge-amber">Limitations</span>
+      <h2 class="mt-1" style="font-size:1.3rem;">Educational Limitations &amp; Asset Notes</h2>
+      <ul class="clean-list">
+        <li><strong>Historical automotive data:</strong> Auto MPG reflects 1970–1982 vehicles and should not be applied directly to modern hybrids, EVs, or current EPA ratings.</li>
+        <li><strong>Small tabular sample sizes:</strong> Palmer Penguins and Auto MPG are teaching datasets; small shifts in test splits can move headline metrics.</li>
+        <li><strong>Closed-set image classifier:</strong> The Oxford-IIIT Pet pipeline classifies Cat vs. Dog only — it cannot reject arbitrary out-of-domain photos or perform general object detection.</li>
+        <li><strong>External demo samples:</strong> The four studio pet thumbnails in the Image Lab are original AI-generated demo images, strictly separated from the Oxford-IIIT Pet test set.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- Editable Team Section (Zero Invented Names) -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Project Team Roster</h2>
+      <p>No names are pre-populated or invented. Edit locally in your browser to customize your presentation roster, or export JSON for the repository.</p>
+    </div>
+    <div class="controls-group">
+      <button type="button" class="btn btn-secondary btn-sm" id="teamAddBtn">+ Add Member</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="teamExportBtn">Export JSON</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="teamResetBtn">Reset Slots</button>
+    </div>
+  </div>
+
+  <div class="team-grid" id="teamGrid"></div>
+</section>
+
+<!-- Team Edit Modal -->
+<div class="modal-backdrop hidden" id="teamModal" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="teamModalTitle">Edit Team Slot</h3>
+      <button type="button" class="icon-btn" id="teamModalClose" aria-label="Close modal">✕</button>
+    </div>
+    <form id="teamEditForm" style="display:grid; gap:14px;">
+      <input type="hidden" id="teamSlotId" />
+      <div>
+        <label class="field-label" for="teamMemberName"><span>Member Name</span></label>
+        <input type="text" class="input" id="teamMemberName" placeholder="Leave blank if unassigned" maxlength="80" />
+      </div>
+      <div>
+        <label class="field-label" for="teamMemberTrack"><span>Track / Code</span></label>
+        <input type="text" class="input" id="teamMemberTrack" placeholder="e.g., A4" maxlength="24" />
+      </div>
+      <div>
+        <label class="field-label" for="teamMemberRole"><span>Role</span></label>
+        <input type="text" class="input" id="teamMemberRole" required maxlength="80" />
+      </div>
+      <div>
+        <label class="field-label" for="teamMemberNotes"><span>Scope Notes</span></label>
+        <input type="text" class="input" id="teamMemberNotes" maxlength="140" />
+      </div>
+      <div class="lab-actions" style="justify-content:space-between;">
+        <button type="button" class="btn btn-ghost btn-sm" id="teamDeleteBtn" style="color:var(--accent-rose);">Remove Slot</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="teamCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Slot</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="application/json" id="teamSlotsDefault">{{ team_slots | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/pages/about.js') }}"></script>
+{% endblock %}
