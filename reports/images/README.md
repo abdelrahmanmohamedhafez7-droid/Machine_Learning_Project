@@ -1,0 +1,1 @@
+Real dataset and training reports are generated here by `python -m src.image_classification train`. There are no measured reports in this checkout; missing files indicate not ready, not zero performance.

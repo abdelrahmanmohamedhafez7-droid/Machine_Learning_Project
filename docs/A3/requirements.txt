@@ -1,0 +1,10 @@
+# Python 3.11; TensorFlow CPU or a platform-compatible GPU installation.
+numpy>=1.26,<2.1
+Pillow>=10,<12
+scikit-image>=0.22,<0.26
+scikit-learn>=1.4,<1.8
+joblib>=1.3,<2
+matplotlib>=3.8,<4
+tensorflow>=2.16,<2.20
+pytest>=8,<10
+nbformat>=5.10,<6
