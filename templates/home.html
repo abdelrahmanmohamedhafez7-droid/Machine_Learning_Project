@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-grid">
+  <div>
+    <span class="eyebrow">
+      <span class="eyebrow-dot" aria-hidden="true"></span>
+      Interactive Machine Learning Lab · Flask + Chart.js
+    </span>
+    <h1 class="hero-title">
+      Explore real models.<br />
+      <span class="gradient-text">Inspect real evidence.</span>
+    </h1>
+    <p class="hero-copy">
+      ML Studio brings three classic machine learning domains into one interactive workspace:
+      vehicle fuel-economy regression, Antarctic penguin classification, and Cat-vs-Dog computer vision.
+      Every prediction, leaderboard score, and diagnostic plot reflects genuine saved artifacts — never invented numbers.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('page_regression') }}">
+        Launch Regression Lab
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('page_comparison') }}">Model Comparison</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('page_explorer') }}">Explore Datasets</a>
+    </div>
+
+    <div class="hero-stats" aria-label="Platform overview metrics">
+      <div class="stat-tile">
+        <span class="stat-value gradient-text" data-count-to="3">3</span>
+        <span class="stat-label">ML Domains</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" data-count-to="15">15</span>
+        <span class="stat-label">Model Pipelines</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" data-count-to="7">7</span>
+        <span class="stat-label">Interactive Pages</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="homeReadyCount">0/3</span>
+        <span class="stat-label">Tracks Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geometric Animated Orbital Core -->
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-ring hero-ring--outer"></div>
+    <div class="hero-ring hero-ring--mid"></div>
+    <div class="hero-orbit"><span class="orbit-node"></span></div>
+    <div class="hero-orbit hero-orbit--rev"><span class="orbit-node"></span></div>
+
+    <div class="hero-core">
+      <div class="core-header">
+        <span class="mono">CONTRACT v1</span>
+        <span class="badge badge-teal">Zero Mock Data</span>
+      </div>
+      <h3 style="font-size: 1.05rem;">Multi-Track Architecture</h3>
+      <div class="core-bars">
+        <div class="core-bar-row">
+          <span class="text-secondary">A1 · Reg.</span>
+          <div class="core-bar-track"><div class="core-bar-fill" style="width: 100%; background: linear-gradient(90deg, #8b6cff, #5b6bff);"></div></div>
+          <span class="mono text-muted">6 mdl</span>
+        </div>
+        <div class="core-bar-row">
+          <span class="text-secondary">A2 · Cls.</span>
+          <div class="core-bar-track"><div class="core-bar-fill" style="width: 100%; background: linear-gradient(90deg, #5b6bff, #14d8ce);"></div></div>
+          <span class="mono text-muted">6 mdl</span>
+        </div>
+        <div class="core-bar-row">
+          <span class="text-secondary">A3 · Img.</span>
+          <div class="core-bar-track"><div class="core-bar-fill" style="width: 50%; background: linear-gradient(90deg, #f5b041, #fb7185);"></div></div>
+          <span class="mono text-muted">3 mdl</span>
+        </div>
+      </div>
+      <p style="font-size: 0.76rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+        Lazy Python imports call <code>src.*.predict()</code> &amp; read live JSON artifacts from <code>reports/*/</code>.
+      </p>
+    </div>
+
+    <div class="hero-float-chip hero-float-chip--top">
+      <span class="status-dot is-partial"></span>
+      <span><strong style="display:block;font-size:0.74rem;">Offline Chart.js</strong><span class="text-muted">Zoom · Box · Matrix</span></span>
+    </div>
+    <div class="hero-float-chip hero-float-chip--bottom">
+      <span class="status-dot is-ready"></span>
+      <span><strong style="display:block;font-size:0.74rem;">Seed 42 Contract</strong><span class="text-muted">Untouched Test Splits</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- Three Project Cards -->
+<section class="section-block reveal">
+  <div class="section-head">
+    <div>
+      <h2>Three Machine Learning Laboratories</h2>
+      <p>Each track is isolated by scope and exposes a strict prediction and reporting contract so models integrate cleanly.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('page_about') }}">Read Methodology →</a>
+  </div>
+
+  <div class="project-cards">
+    <!-- Regression -->
+    {% set reg = tasks_catalog.regression %}
+    {% set reg_s = statuses.regression %}
+    <a class="glass-panel glass-panel--interactive project-card" href="{{ url_for('page_regression') }}">
+      <div class="project-card-top">
+        <span class="project-icon project-icon--violet" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        </span>
+        <span class="badge {% if reg_s.predictor_ready %}badge-emerald{% else %}badge-amber{% endif %}" id="homeBadge-regression">
+          {% if reg_s.predictor_ready %}Model Ready{% else %}Awaiting A1{% endif %}
+        </span>
+      </div>
+      <div>
+        <span class="mono text-muted" style="font-size: 0.72rem;">TRACK A1 · {{ reg.dataset_name }}</span>
+        <h3 class="mt-1">{{ reg.title }}</h3>
+      </div>
+      <p>{{ reg.summary }}</p>
+      <div class="project-meta-list">
+        <span class="badge badge-neutral">7 Features</span>
+        <span class="badge badge-neutral">6 Models</span>
+        <span class="badge badge-violet">{{ reg.license }}</span>
+      </div>
+      <div class="project-card-footer">
+        <span>Open Regression Lab</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <!-- Classification -->
+    {% set cls = tasks_catalog.classification %}
+    {% set cls_s = statuses.classification %}
+    <a class="glass-panel glass-panel--interactive project-card" href="{{ url_for('page_classification') }}">
+      <div class="project-card-top">
+        <span class="project-icon project-icon--teal" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="17" r="3"/><path d="M10.5 9.8 11.4 14"/><path d="M14.8 11.2 13.4 14.3"/></svg>
+        </span>
+        <span class="badge {% if cls_s.predictor_ready %}badge-emerald{% else %}badge-amber{% endif %}" id="homeBadge-classification">
+          {% if cls_s.predictor_ready %}Model Ready{% else %}Awaiting A2{% endif %}
+        </span>
+      </div>
+      <div>
+        <span class="mono text-muted" style="font-size: 0.72rem;">TRACK A2 · {{ cls.dataset_name }}</span>
+        <h3 class="mt-1">{{ cls.title }}</h3>
+      </div>
+      <p>{{ cls.summary }}</p>
+      <div class="project-meta-list">
+        <span class="badge badge-neutral">4 Features</span>
+        <span class="badge badge-neutral">6 Classifiers</span>
+        <span class="badge badge-teal">{{ cls.license }}</span>
+      </div>
+      <div class="project-card-footer">
+        <span>Open Classification Lab</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <!-- Image Lab -->
+    {% set img = tasks_catalog.images %}
+    {% set img_s = statuses.images %}
+    <a class="glass-panel glass-panel--interactive project-card" href="{{ url_for('page_images') }}">
+      <div class="project-card-top">
+        <span class="project-icon project-icon--amber" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </span>
+        <span class="badge {% if img_s.predictor_ready %}badge-emerald{% else %}badge-amber{% endif %}" id="homeBadge-images">
+          {% if img_s.predictor_ready %}Model Ready{% else %}Awaiting A3{% endif %}
+        </span>
+      </div>
+      <div>
+        <span class="mono text-muted" style="font-size: 0.72rem;">TRACK A3 · {{ img.dataset_name }}</span>
+        <h3 class="mt-1">{{ img.title }}</h3>
+      </div>
+      <p>{{ img.summary }}</p>
+      <div class="project-meta-list">
+        <span class="badge badge-neutral">Cat / Dog</span>
+        <span class="badge badge-neutral">3 Models</span>
+        <span class="badge badge-amber">{{ img.license }}</span>
+      </div>
+      <div class="project-card-footer">
+        <span>Open Image Lab</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Quick Navigation to Analytical Tools -->
+<section class="section-block reveal">
+  <div class="section-head">
+    <div>
+      <h2>Evaluation &amp; Data Exploration Tools</h2>
+      <p>Inspect held-out metrics, confusion matrices, residuals, correlations, and distributions directly from verified artifacts.</p>
+    </div>
+  </div>
+  <div class="quick-nav-grid">
+    <a class="glass-panel glass-panel--interactive quick-link-card" href="{{ url_for('page_comparison') }}">
+      <div>
+        <h4>Model Comparison</h4>
+        <p>Leaderboards, metric toggles, tuning deltas, residuals, confusion matrices &amp; learning curves.</p>
+      </div>
+      <span class="badge badge-violet">Analytics</span>
+    </a>
+    <a class="glass-panel glass-panel--interactive quick-link-card" href="{{ url_for('page_explorer') }}">
+      <div>
+        <h4>Dataset Explorer</h4>
+        <p>Searchable CSV tables, scatter, histograms, box plots, correlation heatmaps &amp; PNG export.</p>
+      </div>
+      <span class="badge badge-teal">EDA</span>
+    </a>
+    <a class="glass-panel glass-panel--interactive quick-link-card" href="{{ url_for('page_about') }}">
+      <div>
+        <h4>About &amp; Team</h4>
+        <p>Objectives, licenses, methodology, limitations, and editable team track roster.</p>
+      </div>
+      <span class="badge badge-neutral">Docs</span>
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+{% endblock %}

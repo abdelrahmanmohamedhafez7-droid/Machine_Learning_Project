@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Dataset Explorer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Normalized Datasets &amp; EDA</span>
+    <h1>Dataset <span class="gradient-text">Explorer</span></h1>
+    <p class="page-lead">
+      Inspect normalized CSV datasets with search, column filtering, sorting, interactive scatter plots,
+      histograms, box plots, correlation heatmaps, class distributions, zoom/reset, and PNG chart exports.
+    </p>
+  </div>
+  <div class="controls-group">
+    <div class="tab-bar" role="tablist" aria-label="Select dataset">
+      <button type="button" class="tab-btn {% if initial_task == 'regression' %}is-active{% endif %}" data-ds-tab="regression" role="tab">Auto MPG</button>
+      <button type="button" class="tab-btn {% if initial_task == 'classification' %}is-active{% endif %}" data-ds-tab="classification" role="tab">Palmer Penguins</button>
+      <button type="button" class="tab-btn {% if initial_task == 'images' %}is-active{% endif %}" data-ds-tab="images" role="tab">Oxford-IIIT Pet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dataset Meta Row -->
+<section class="dataset-meta-grid" aria-label="Dataset summary">
+  <div class="stat-tile">
+    <span class="stat-value" id="dsName" style="font-size:1.2rem;">—</span>
+    <span class="stat-label"><a id="dsSourceLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--accent-teal);">Official source ↗</a></span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value gradient-text" id="dsLicense" style="font-size:1.2rem;">—</span>
+    <span class="stat-label">Dataset License</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value" id="dsRowCount">—</span>
+    <span class="stat-label" id="dsRowLabel">Records</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-value" id="dsColCount">—</span>
+    <span class="stat-label" id="dsColLabel">Columns / Splits</span>
+  </div>
+</section>
+
+<div id="dsStatusBanner" class="mb-3"></div>
+
+<!-- TABULAR EXPLORER -->
+<div id="tabularExplorerWrap">
+  <!-- Filter & Search Controls -->
+  <section class="glass-panel panel-pad mb-3" aria-label="Dataset chart and table controls">
+    <div class="explorer-toolbar">
+      <div>
+        <label class="field-label" for="dsSearchInput"><span>Search Table</span></label>
+        <input type="search" class="input" id="dsSearchInput" placeholder="Type to filter rows…" />
+      </div>
+      <div>
+        <label class="field-label" for="dsFilterCol"><span>Filter Column</span></label>
+        <select class="select" id="dsFilterCol"></select>
+      </div>
+      <div>
+        <label class="field-label" for="dsFilterVal"><span>Filter Value</span></label>
+        <select class="select" id="dsFilterVal"><option value="">All values</option></select>
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary btn-block" id="dsResetFiltersBtn">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Interactive Charts Grid -->
+  <div class="charts-grid-2" style="margin-top:0;">
+    <!-- Scatter Plot -->
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Relationship Explorer</h2>
+          <p class="chart-card-sub">Scroll/pinch to zoom, drag to pan, hover for exact row values.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select class="select" id="dsChartTypeSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Primary chart type">
+            <option value="scatter">Scatter</option>
+            <option value="line">Sorted Line</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="dsScatterChart">Reset Zoom</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsScatterChart">PNG</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+        <div>
+          <label class="field-unit" for="dsXAxis">X-Axis</label>
+          <select class="select" id="dsXAxis" style="min-height:34px; font-size:0.8rem;"></select>
+        </div>
+        <div>
+          <label class="field-unit" for="dsYAxis">Y-Axis</label>
+          <select class="select" id="dsYAxis" style="min-height:34px; font-size:0.8rem;"></select>
+        </div>
+        <div>
+          <label class="field-unit" for="dsColorCol">Color Group</label>
+          <select class="select" id="dsColorCol" style="min-height:34px; font-size:0.8rem;"></select>
+        </div>
+      </div>
+      <div class="chart-box" id="dsScatterWrap"><canvas id="dsScatterCanvas"></canvas></div>
+    </section>
+
+    <!-- Histogram -->
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Feature Histogram</h2>
+          <p class="chart-card-sub">Adjust bin count and switch active numeric feature.</p>
+        </div>
+        <div class="chart-toolbar">
+          <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="dsHistChart">Reset Zoom</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsHistChart">PNG</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
+        <div>
+          <label class="field-unit" for="dsFeatureSelect">Feature</label>
+          <select class="select" id="dsFeatureSelect" style="min-height:34px; font-size:0.8rem;"></select>
+        </div>
+        <div>
+          <label class="field-unit" for="dsBinSlider">Bins: <strong id="dsBinValue" class="mono">12</strong></label>
+          <input type="range" class="range-slider" id="dsBinSlider" min="5" max="30" step="1" value="12" style="margin-top:8px;" />
+        </div>
+      </div>
+      <div class="chart-box" id="dsHistWrap"><canvas id="dsHistCanvas"></canvas></div>
+    </section>
+
+    <!-- Box Plot -->
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Grouped Box Plot</h2>
+          <p class="chart-card-sub">Quartiles, median, whiskers, and outliers by category.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select class="select" id="dsBoxGroupSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Box plot grouping column"></select>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsBoxChart">PNG</button>
+        </div>
+      </div>
+      <div class="chart-box" id="dsBoxWrap"><canvas id="dsBoxCanvas"></canvas></div>
+    </section>
+
+    <!-- Class / Category Distribution -->
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Distribution Breakdown</h2>
+          <p class="chart-card-sub">Class balance and discrete feature frequencies.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select class="select" id="dsDistColSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Distribution column"></select>
+          <select class="select" id="dsDistChartType" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Distribution chart type">
+            <option value="bar">Bar</option>
+            <option value="doughnut">Doughnut</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsDistChart">PNG</button>
+        </div>
+      </div>
+      <div class="chart-box" id="dsDistWrap"><canvas id="dsDistCanvas"></canvas></div>
+    </section>
+  </div>
+
+  <!-- Correlation Heatmap -->
+  <section class="glass-panel chart-card mt-3">
+    <div class="chart-card-head">
+      <div>
+        <h2 class="chart-card-title">Correlation Heatmap (Pearson r)</h2>
+        <p class="chart-card-sub">Computed dynamically across filtered numeric columns (-1 inverse, +1 direct).</p>
+      </div>
+      <div class="chart-toolbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsCorrChart">PNG</button>
+      </div>
+    </div>
+    <div class="chart-box chart-box--tall" id="dsCorrWrap"><canvas id="dsCorrCanvas"></canvas></div>
+  </section>
+
+  <!-- Data Table -->
+  <section class="glass-panel panel-pad mt-3">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+      <h2 style="font-size:1.2rem;">Normalized CSV Records</h2>
+      <span class="badge badge-neutral" id="dsTableMeta">0 rows</span>
+    </div>
+    <div class="table-scroll" style="max-height:480px;">
+      <table class="data-table" id="dsDataTable">
+        <thead><tr id="dsTableHead"></tr></thead>
+        <tbody id="dsTableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="dsPageInfo">Showing 0–0 of 0</span>
+      <div class="pagination-btns">
+        <button type="button" class="btn btn-ghost btn-sm" id="dsPrevPageBtn">← Previous</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="dsNextPageBtn">Next →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- IMAGE DATASET EXPLORER -->
+<div id="imageExplorerWrap" class="hidden">
+  <div class="charts-grid-2" style="margin-top:0;">
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Cat vs. Dog Class Distribution</h2>
+          <p class="chart-card-sub">Official Oxford-IIIT Pet annotation counts from <code>reports/images/charts.json</code>.</p>
+        </div>
+        <div class="chart-toolbar">
+          <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsImgDistChart">PNG</button>
+        </div>
+      </div>
+      <div class="chart-box chart-box--short" id="dsImgDistWrap"><canvas id="dsImgDistCanvas"></canvas></div>
+      <div id="dsImgDistEmpty" class="hidden"></div>
+    </section>
+
+    <section class="glass-panel chart-card">
+      <div class="chart-card-head">
+        <div>
+          <h2 class="chart-card-title">Dataset Splits &amp; Notes</h2>
+          <p class="chart-card-sub">Official trainval/test split counts reported by A3.</p>
+        </div>
+      </div>
+      <div id="dsImgSplitSummary"></div>
+    </section>
+  </div>
+
+  <section class="glass-panel panel-pad mt-3">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+      <div>
+        <h2 style="font-size:1.25rem;">Dataset Sample Gallery</h2>
+        <p class="text-muted" style="font-size:0.84rem;">Filter verified Oxford-IIIT Pet dataset samples supplied by track A3.</p>
+      </div>
+      <div class="controls-group" id="imgGalleryFilters">
+        <button type="button" class="chip-btn is-active" data-img-filter="">All</button>
+        <button type="button" class="chip-btn" data-img-filter="cat">Cat</button>
+        <button type="button" class="chip-btn" data-img-filter="dog">Dog</button>
+      </div>
+    </div>
+    <div id="dsImgGalleryGrid" class="gallery-grid"></div>
+    <div id="dsImgGalleryEmpty" class="hidden"></div>
+  </section>
+
+  <section class="glass-panel panel-pad mt-3" id="dsImgMistakesSection">
+    <h2 style="font-size:1.2rem; margin-bottom:12px;">Sample Model Mistakes (Error Analysis)</h2>
+    <div id="dsImgMistakesGrid" class="gallery-grid"></div>
+    <div id="dsImgMistakesEmpty" class="hidden"></div>
+  </section>
+</div>
+
+<script type="application/json" id="explorerCatalogData">{{ tasks_catalog | tojson }}</script>
+<script type="application/json" id="explorerInitialTask">{{ initial_task | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/hammer.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-plugin-zoom.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-chart-boxplot.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-chart-matrix.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/explorer.js') }}"></script>
+{% endblock %}

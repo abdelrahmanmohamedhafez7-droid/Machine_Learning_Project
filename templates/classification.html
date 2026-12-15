@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Classification Lab{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Track A2 · {{ task.dataset_name }}</span>
+    <h1>Penguin Species <span class="gradient-text">Classification Lab</span></h1>
+    <p class="page-lead">{{ task.summary }}</p>
+  </div>
+  <div class="controls-group">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('page_comparison', task='classification') }}">View Metrics →</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('page_explorer', task='classification') }}">Explore CSV →</a>
+  </div>
+</div>
+
+{% if not status.predictor_ready %}
+<div class="callout callout--warn mb-3" role="status">
+  <div class="callout-icon" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  </div>
+  <div>
+    <strong>A2 Classification models are not yet integrated</strong>
+    <span>
+      Submitting sends validated measurements to <code>POST /api/predict/classification</code>
+      (lazy-importing <code>src.classification.predict</code>). Class probabilities are rendered strictly
+      when provided by the real model — never fabricated.
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<div class="lab-layout">
+  <!-- Left: Measurement Controls -->
+  <section class="glass-panel panel-pad" aria-labelledby="cls-inputs-heading">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+      <h2 id="cls-inputs-heading" style="font-size:1.25rem;">Morphological Measurements</h2>
+      <span class="badge badge-teal">3 Species · 6 Classifiers</span>
+    </div>
+
+    <div class="mt-2">
+      <div class="field-label"><span>Species Profile Presets</span></div>
+      <div class="preset-list" id="clsPresets">
+        {% for preset in task.presets %}
+        <button type="button" class="chip-btn" data-preset-id="{{ preset.id }}" title="{{ preset.description }}">
+          {{ preset.label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form id="classificationForm" novalidate class="mt-2">
+      <div class="feature-control">
+        <label class="field-label" for="clsModelSelect">
+          <span>Classification Model</span>
+          <span class="field-unit" id="clsModelFamily">Linear Classifier</span>
+        </label>
+        <select class="select" id="clsModelSelect" name="model_id">
+          {% for model in task.models %}
+          <option value="{{ model.id }}" {% if model.id == 'logistic' %}selected{% endif %}>{{ model.name }} ({{ model.id }})</option>
+          {% endfor %}
+        </select>
+        <p class="field-help" id="clsModelDesc"></p>
+      </div>
+
+      <div class="features-grid">
+        {% for feat in task.features %}
+        <div class="feature-control">
+          <label class="field-label" for="cnum_{{ feat.key }}">
+            <span>{{ feat.label }}</span>
+            <span class="field-unit">{{ feat.unit }}</span>
+          </label>
+          <div class="feature-slider-row">
+            <input type="range" class="range-slider" id="crng_{{ feat.key }}"
+                   min="{{ feat.min }}" max="{{ feat.max }}" step="{{ feat.step }}"
+                   value="{{ feat.default }}" aria-label="{{ feat.label }} slider" />
+            <input type="number" class="input input--num" id="cnum_{{ feat.key }}"
+                   name="{{ feat.key }}" min="{{ feat.min }}" max="{{ feat.max }}" step="{{ feat.step }}"
+                   value="{{ feat.default }}" required />
+          </div>
+          <p class="field-help">{{ feat.help }}</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="callout callout--info mt-2">
+        <div class="callout-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        </div>
+        <div>
+          <strong>Understanding the measurements</strong>
+          <span>
+            <strong>Adelie</strong> typically have shorter, deeper bills; <strong>Chinstrap</strong> combine longer
+            bills with similar depth; <strong>Gentoo</strong> are heavier with noticeably longer flippers and shallower bills.
+          </span>
+        </div>
+      </div>
+
+      <div class="lab-actions">
+        <button type="submit" class="btn btn-primary" id="clsPredictBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Classify Species
+        </button>
+        <button type="button" class="btn btn-secondary" id="clsCompareBtn">Compare All 6 Classifiers</button>
+        <button type="button" class="btn btn-ghost" id="clsResetBtn">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: Species Result & Probability Bars -->
+  <div class="lab-sticky">
+    <section class="glass-panel panel-pad" aria-labelledby="cls-result-heading" aria-live="polite">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 id="cls-result-heading" style="font-size:1.2rem;">Predicted Species</h2>
+        <span class="badge badge-neutral" id="clsResultModelBadge">No prediction yet</span>
+      </div>
+
+      <div style="text-align:center; padding: 24px 10px 12px;">
+        <span class="result-badge-lg" id="clsSpeciesBadge">Awaiting Model</span>
+        <p class="text-muted mt-1" id="clsSpeciesSub" style="font-size:0.84rem;">
+          Run a prediction to query the trained classifier pipeline.
+        </p>
+      </div>
+
+      <div id="clsProbSection" class="mt-2">
+        <div class="field-label">
+          <span>Class Probabilities</span>
+          <span class="field-unit" id="clsProbNote">Shown only when supplied by model</span>
+        </div>
+        <div class="prob-list" id="clsProbList">
+          {% for sp in task.classes %}
+          <div class="prob-row" data-prob-species="{{ sp }}">
+            <div class="prob-header">
+              <span class="prob-label">{{ sp }}</span>
+              <span class="prob-pct">—</span>
+            </div>
+            <div class="prob-track">
+              <div class="prob-fill {% if sp == 'Adelie' %}prob-fill--violet{% elif sp == 'Chinstrap' %}prob-fill--amber{% else %}prob-fill--teal{% endif %}" style="width: 0%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div id="clsFeedback" class="mt-2"></div>
+    </section>
+
+    <section class="glass-panel panel-pad" aria-labelledby="cls-compare-heading">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <h3 id="cls-compare-heading" style="font-size:1.05rem;">All 6 Classifiers Comparison</h3>
+        <span class="badge badge-neutral" id="clsCompareStatus">Idle</span>
+      </div>
+      <div class="compare-grid" id="clsCompareGrid">
+        {% for model in task.models %}
+        <div class="compare-item" data-model-card="{{ model.id }}">
+          <span class="compare-item-name">{{ model.name }}</span>
+          <span class="compare-item-val text-muted">—</span>
+          <span class="compare-item-sub">{{ model.family }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="application/json" id="classificationTaskData">{{ task | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/pages/classification.js') }}"></script>
+{% endblock %}
