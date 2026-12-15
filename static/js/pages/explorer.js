@@ -6,6 +6,69 @@
     window.MLStudio;
   const { PALETTE, baseOptions, zoomPluginConfig, mount, destroy, corrColor } = window.MLCharts;
 
+  // -------------------------------------------------------------------------
+  // Pure adapters for the Oxford-IIIT Pet explorer (exported for adapter tests)
+  // -------------------------------------------------------------------------
+  const IMAGE_SPLIT_ORDER = [
+    ["train", "Training"],
+    ["validation", "Validation"],
+    ["test", "Testing"],
+  ];
+
+  function imageSplitsAvailable(data) {
+    const classBySplit = (data && data.class_distribution_by_split) || {};
+    const breedBySplit = (data && data.breed_distribution_by_split) || {};
+    const ids = new Set([...Object.keys(classBySplit), ...Object.keys(breedBySplit)]);
+    const ordered = IMAGE_SPLIT_ORDER.filter(([id]) => ids.has(id)).map(([id, label]) => ({ id, label }));
+    ids.forEach((id) => {
+      if (!IMAGE_SPLIT_ORDER.some(([known]) => known === id)) {
+        ordered.push({ id, label: id.replace(/_/g, " ") });
+      }
+    });
+    return ordered;
+  }
+
+  function combineSplitCounts(bySplit) {
+    const totals = new Map();
+    Object.values(bySplit || {}).forEach((counts) => {
+      Object.entries(counts || {}).forEach(([key, value]) => {
+        const num = toFiniteNumber(value);
+        if (num === null) return;
+        totals.set(key, (totals.get(key) || 0) + num);
+      });
+    });
+    return Object.fromEntries(totals);
+  }
+
+  function countsForScope(bySplit, scope) {
+    if (!bySplit || !Object.keys(bySplit).length) return null;
+    if (scope === "all") return combineSplitCounts(bySplit);
+    return bySplit[scope] && Object.keys(bySplit[scope]).length ? bySplit[scope] : null;
+  }
+
+  function scopeLabelFor(splits, scope) {
+    const match = splits.find((split) => split.id === scope);
+    return match ? match.label : scope === "all" ? "All retained splits" : scope;
+  }
+
+  function sumCounts(counts) {
+    return Object.values(counts || {}).reduce((total, value) => total + (toFiniteNumber(value) || 0), 0);
+  }
+
+  if (typeof window !== "undefined") {
+    window.MLExplorerAdapters = {
+      imageSplitsAvailable,
+      combineSplitCounts,
+      countsForScope,
+      scopeLabelFor,
+      sumCounts,
+    };
+  }
+
+  if (typeof document === "undefined") {
+    return;
+  }
+
   function init() {
     const catalog = readJsonScript("explorerCatalogData");
     const initialTask = readJsonScript("explorerInitialTask", "regression");
@@ -30,8 +93,11 @@
       distType: "bar",
       primaryChartType: "scatter",
       imgLabel: "",
+      imgClassSplit: "all",
+      imgBreedSplit: "all",
     };
     let lastDataset = null;
+    let lastImageDataset = null;
     let searchTimer = null;
 
     // Elements
@@ -80,7 +146,13 @@
         dsRowLabelEl.textContent = "Sample Items";
         dsColLabelEl.textContent = "Total Dataset Images";
         dsRowCountEl.textContent = data && data.ready ? String((data.items || []).length) : "—";
-        dsColCountEl.textContent = data && data.total_images != null ? String(data.total_images) : "—";
+        const totalImages =
+          data && data.total_images != null
+            ? data.total_images
+            : data && data.dataset_summary
+            ? data.dataset_summary.total_retained
+            : null;
+        dsColCountEl.textContent = totalImages != null ? String(totalImages) : "—";
       } else {
         dsRowLabelEl.textContent = "Filtered / Total Rows";
         dsColLabelEl.textContent = "Columns";
@@ -435,23 +507,195 @@
       renderTable(data);
     }
 
+    function setImageSplitOptions(el, splits, selected, allLabel) {
+      const parts = [`<option value="all" ${selected === "all" ? "selected" : ""}>${escapeHtml(allLabel)}</option>`];
+      splits.forEach((split) => {
+        parts.push(
+          `<option value="${escapeHtml(split.id)}" ${String(split.id) === String(selected) ? "selected" : ""}>${escapeHtml(split.label)}</option>`
+        );
+      });
+      el.innerHTML = parts.join("");
+    }
+
+    function exampleCard(it) {
+      return `
+        <article class="gallery-card">
+          ${it.url ? `<img src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" loading="lazy" />` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;color:var(--text-muted);font-size:0.76rem;">No preview path</div>`}
+          <div class="gallery-card-body">
+            <strong>${escapeHtml(it.title)}</strong>
+            <span class="text-muted">True: ${escapeHtml(it.label)}${it.predicted_label ? ` → Predicted: ${escapeHtml(it.predicted_label)}` : ""}</span>
+            ${it.model_id ? `<span class="badge badge-rose">${escapeHtml(it.model_id)}</span>` : ""}
+          </div>
+        </article>`;
+    }
+
+    function renderImageExamples(data) {
+      const grid = document.getElementById("dsImgMistakesGrid");
+      const empty = document.getElementById("dsImgMistakesEmpty");
+      const correctGrid = document.getElementById("dsImgCorrectGrid");
+      const correctEmpty = document.getElementById("dsImgCorrectEmpty");
+      const select = document.getElementById("dsImgExampleModel");
+      const sub = document.getElementById("dsImgExampleSub");
+      const models = data.example_models || [];
+
+      if (models.length) {
+        const previous = select.value || data.example_default_model || models[0].id;
+        select.innerHTML = models
+          .map(
+            (m) =>
+              `<option value="${escapeHtml(m.id)}" ${m.id === previous ? "selected" : ""}>${escapeHtml(m.id)}</option>`
+          )
+          .join("");
+        select.classList.remove("hidden");
+        const chosen = models.find((m) => m.id === select.value) || models[0];
+        const incorrect = chosen.incorrect || [];
+        const correct = chosen.correct || [];
+        grid.innerHTML = incorrect.map(exampleCard).join("");
+        empty.classList.toggle("hidden", incorrect.length > 0);
+        if (!incorrect.length) {
+          renderEmptyState(empty, {
+            title: "No incorrect predictions recorded",
+            message: `Every recorded test prediction from '${chosen.id}' was correct.`,
+            icon: "image",
+          });
+        }
+        correctGrid.innerHTML = correct.map(exampleCard).join("");
+        correctEmpty.classList.toggle("hidden", correct.length > 0);
+        if (!correct.length) {
+          renderEmptyState(correctEmpty, {
+            title: "No correct predictions recorded",
+            message: `Track A3 did not include correct examples for '${chosen.id}'.`,
+            icon: "image",
+          });
+        }
+        sub.textContent = `Genuine held-out test predictions for '${chosen.id}' recorded in reports/images/charts.json.`;
+        return;
+      }
+
+      select.classList.add("hidden");
+      select.innerHTML = "";
+      correctGrid.innerHTML = "";
+      correctEmpty.classList.add("hidden");
+      const mistakes = data.mistakes || [];
+      grid.innerHTML = mistakes.map(exampleCard).join("");
+      empty.classList.toggle("hidden", mistakes.length > 0);
+      if (!mistakes.length) {
+        renderEmptyState(empty, {
+          title: "No sample mistakes supplied",
+          message: "Misclassified evaluation samples will display here if provided by A3.",
+          icon: "image",
+        });
+      }
+      sub.textContent = "Genuine held-out test predictions recorded in reports/images/charts.json.";
+    }
+
+    function renderImageSplitSummary(data) {
+      const box = document.getElementById("dsImgSplitSummary");
+      const empty = document.getElementById("dsImgSplitEmpty");
+      const summary = data.dataset_summary || null;
+      const rows = [];
+
+      if (summary && summary.splits && summary.splits.length) {
+        summary.splits.forEach((split) => {
+          const retained = split.retained !== null && split.retained !== undefined ? split.retained : "—";
+          const official = split.official !== null && split.official !== undefined ? ` (official ${split.official})` : "";
+          rows.push(
+            `<div class="status-row"><span>${escapeHtml(split.label)}</span><strong class="mono">${escapeHtml(retained)}${escapeHtml(official)}</strong></div>`
+          );
+        });
+        if (summary.total_retained !== null && summary.total_retained !== undefined) {
+          rows.push(
+            `<div class="status-row"><span><strong>Total retained</strong></span><strong class="mono">${escapeHtml(summary.total_retained)}</strong></div>`
+          );
+        }
+        const splitIds = new Set((summary.splits || []).map((split) => split.id));
+        Object.entries(summary.official_annotation_counts || {}).forEach(([key, value]) => {
+          if (splitIds.has(key)) return;
+          rows.push(
+            `<div class="status-row"><span>Official ${escapeHtml(key)} annotations</span><strong class="mono">${escapeHtml(value)}</strong></div>`
+          );
+        });
+        if (summary.exclusion_count !== null && summary.exclusion_count !== undefined) {
+          const reasons = Object.entries(summary.exclusions_by_reason || {})
+            .map(([reason, count]) => `${count} ${reason}`)
+            .join(", ");
+          rows.push(
+            `<div class="status-row"><span>Excluded images</span><strong class="mono">${escapeHtml(summary.exclusion_count)}${reasons ? ` · ${escapeHtml(reasons)}` : ""}</strong></div>`
+          );
+        }
+      } else if (data.split_counts && typeof data.split_counts === "object") {
+        Object.entries(data.split_counts).forEach(([key, value]) => {
+          rows.push(`<div class="status-row"><span>${escapeHtml(key)}</span><strong class="mono">${escapeHtml(value)}</strong></div>`);
+        });
+      }
+
+      box.innerHTML = rows.join("") || '<p class="text-muted" style="font-size:0.86rem;">No split counts supplied by track A3.</p>';
+      empty.classList.add("hidden");
+
+      const exclusions = (summary && summary.exclusions) || [];
+      if (exclusions.length) {
+        const preview = exclusions
+          .slice(0, 5)
+          .map((item) => `${escapeHtml(item.name || "unknown")} (${escapeHtml(item.partition || "?")}: ${escapeHtml(item.reason || "unspecified")})`)
+          .join(" · ");
+        box.insertAdjacentHTML(
+          "beforeend",
+          `<p class="text-muted" style="font-size:0.8rem; margin-top:10px;">Excluded before splitting: ${preview}${exclusions.length > 5 ? " …" : ""}</p>`
+        );
+      }
+    }
+
+    function renderImageDimensions(data) {
+      const head = document.getElementById("dsImgDimensionsHead");
+      const body = document.getElementById("dsImgDimensionsBody");
+      const empty = document.getElementById("dsImgDimensionsEmpty");
+      const dims = data.image_dimensions || {};
+      const keys = Object.keys(dims);
+      if (!keys.length) {
+        head.innerHTML = "";
+        body.innerHTML = "";
+        empty.classList.remove("hidden");
+        renderEmptyState(empty, {
+          title: "Dimension statistics not supplied",
+          message: "reports/images/dataset.json must include per-split width and height statistics.",
+          icon: "image",
+        });
+        return;
+      }
+      empty.classList.add("hidden");
+      head.innerHTML = `<th>Split</th><th>Width min</th><th>Width median</th><th>Width max</th><th>Height min</th><th>Height median</th><th>Height max</th>`;
+      body.innerHTML = keys
+        .map((key) => {
+          const stats = dims[key] || {};
+          const cell = (field) => {
+            const value = toFiniteNumber(stats[field]);
+            return `<td class="num">${value === null ? "—" : value.toFixed(1)}</td>`;
+          };
+          const label = (IMAGE_SPLIT_ORDER.find(([id]) => id === key) || [key, key])[1];
+          return `<tr><td><strong>${escapeHtml(label)}</strong></td>${cell("width_min")}${cell("width_median")}${cell("width_max")}${cell("height_min")}${cell("height_median")}${cell("height_max")}</tr>`;
+        })
+        .join("");
+    }
+
     async function loadImageDataset() {
       tabularWrap.classList.add("hidden");
       imageWrap.classList.remove("hidden");
 
       const qs = state.imgLabel ? `?label=${encodeURIComponent(state.imgLabel)}` : "";
       const { data } = await apiFetch(`/api/dataset/images${qs}`);
+      lastImageDataset = data;
       updateMetaHeader("images", data);
 
       const distWrap = document.getElementById("dsImgDistWrap");
       const distEmpty = document.getElementById("dsImgDistEmpty");
+      const distSub = document.getElementById("dsImgDistSub");
+      const distSplitSel = document.getElementById("dsImgClassSplit");
       const breedWrap = document.getElementById("dsImgBreedWrap");
       const breedEmpty = document.getElementById("dsImgBreedEmpty");
-      const splitBox = document.getElementById("dsImgSplitSummary");
+      const breedSub = document.getElementById("dsImgBreedSub");
+      const breedSplitSel = document.getElementById("dsImgBreedSplit");
       const galleryGrid = document.getElementById("dsImgGalleryGrid");
       const galleryEmpty = document.getElementById("dsImgGalleryEmpty");
-      const mistakesGrid = document.getElementById("dsImgMistakesGrid");
-      const mistakesEmpty = document.getElementById("dsImgMistakesEmpty");
 
       if (!data || !data.ready) {
         renderCallout(statusBanner, {
@@ -459,7 +703,7 @@
           title: "Oxford-IIIT Pet metadata not yet integrated",
           message:
             (data && data.message) ||
-            "Waiting for track A3 to generate reports/images/charts.json with official annotation counts and sample galleries.",
+            "Waiting for track A3 to generate reports/images/charts.json and reports/images/dataset.json.",
         });
         destroy("dsImgDistChart");
         destroy("dsImgBreedChart");
@@ -467,17 +711,19 @@
         distEmpty.classList.remove("hidden");
         renderEmptyState(distEmpty, {
           title: "Class counts unavailable",
-          message: "Will appear once A3 supplies class_distribution in reports/images/charts.json.",
+          message: "Will appear once A3 supplies class_distribution in reports/images/dataset.json.",
           icon: "image",
         });
         breedWrap.classList.add("hidden");
         breedEmpty.classList.remove("hidden");
         renderEmptyState(breedEmpty, {
           title: "Breed counts unavailable",
-          message: "Will appear once A3 supplies breed_distribution in reports/images/charts.json.",
+          message: "Will appear once A3 supplies breed_distribution in reports/images/dataset.json.",
           icon: "image",
         });
-        splitBox.innerHTML = '<p class="text-muted" style="font-size:0.86rem;">No split summary available yet.</p>';
+        document.getElementById("dsImgSplitSummary").innerHTML =
+          '<p class="text-muted" style="font-size:0.86rem;">No split summary available yet.</p>';
+        renderImageDimensions({});
         galleryGrid.innerHTML = "";
         galleryEmpty.classList.remove("hidden");
         renderEmptyState(galleryEmpty, {
@@ -485,36 +731,60 @@
           message: "To try interactive uploads now, visit Image Lab for external demo samples.",
           icon: "image",
         });
-        mistakesGrid.innerHTML = "";
-        mistakesEmpty.classList.remove("hidden");
-        renderEmptyState(mistakesEmpty, {
-          title: "No error-analysis mistakes yet",
-          message: "Sample misclassifications appear here once A3 completes evaluation.",
+        document.getElementById("dsImgMistakesGrid").innerHTML = "";
+        document.getElementById("dsImgCorrectGrid").innerHTML = "";
+        document.getElementById("dsImgMistakesEmpty").classList.remove("hidden");
+        renderEmptyState(document.getElementById("dsImgMistakesEmpty"), {
+          title: "No error-analysis examples yet",
+          message: "Prediction examples appear here once A3 completes evaluation.",
           icon: "image",
         });
+        document.getElementById("dsImgExampleModel").classList.add("hidden");
         return;
       }
 
+      const summary = data.dataset_summary || null;
       renderCallout(statusBanner, {
         tone: "ok",
         title: "Loaded Oxford-IIIT Pet artifacts",
-        message: "Displaying verified class counts and gallery entries from reports/images/charts.json.",
+        message: summary
+          ? `Displaying ${summary.total_retained ?? "—"} retained images across ${(summary.splits || []).length} splits, ${summary.exclusion_count ?? 0} exclusions, and verified gallery entries from reports/images/.`
+          : "Displaying verified class counts and gallery entries from reports/images/charts.json.",
       });
 
-      // Class distribution chart
-      if (data.class_counts && typeof data.class_counts === "object" && Object.keys(data.class_counts).length) {
+      const splits = imageSplitsAvailable(data);
+
+      // Class distribution with an explicit, selectable scope
+      const classBySplit = data.class_distribution_by_split || {};
+      const legacyClass = data.class_counts && typeof data.class_counts === "object" ? { train: data.class_counts } : {};
+      const effectiveClassBySplit = Object.keys(classBySplit).length ? classBySplit : legacyClass;
+      if (!effectiveClassBySplit[state.imgClassSplit] && state.imgClassSplit !== "all") {
+        state.imgClassSplit = "all";
+      }
+      setImageSplitOptions(distSplitSel, splits, state.imgClassSplit, "All retained");
+      const classCounts = countsForScope(effectiveClassBySplit, state.imgClassSplit);
+      if (classCounts && Object.keys(classCounts).length) {
         distWrap.classList.remove("hidden");
         distEmpty.classList.add("hidden");
-        const labels = Object.keys(data.class_counts);
-        const vals = Object.values(data.class_counts).map(toFiniteNumber);
+        const labels = Object.keys(classCounts);
+        const vals = Object.values(classCounts).map(toFiniteNumber);
+        const scopeLabel = scopeLabelFor(splits, state.imgClassSplit);
+        distSub.textContent = `Scope: ${scopeLabel} · ${sumCounts(classCounts)} images. Counts read from reports/images/dataset.json.`;
         mount("dsImgDistChart", "dsImgDistCanvas", (t) => ({
           type: "bar",
           data: {
             labels,
-            datasets: [{ label: "Images", data: vals, backgroundColor: [t.violet, t.teal], borderRadius: 10, maxBarThickness: 72 }],
+            datasets: [{ label: `Images (${scopeLabel})`, data: vals, backgroundColor: [t.violet, t.teal], borderRadius: 10, maxBarThickness: 72 }],
           },
           options: baseOptions({
-            plugins: { legend: { display: false } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${scopeLabel}: ${ctx.raw} images`,
+                },
+              },
+            },
             scales: {
               x: { grid: { display: false }, ticks: { color: t.tick } },
               y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.tick } },
@@ -525,62 +795,74 @@
         destroy("dsImgDistChart");
         distWrap.classList.add("hidden");
         distEmpty.classList.remove("hidden");
-        renderEmptyState(distEmpty, { title: "Class counts not provided", message: "No class_distribution key found.", icon: "image" });
+        distSub.textContent = "Class counts are not supplied for this scope.";
+        renderEmptyState(distEmpty, { title: "Class counts not provided", message: "No class_distribution key found for this split.", icon: "image" });
       }
 
-      // Breed distribution chart
-      if (data.breed_counts && typeof data.breed_counts === "object" && Object.keys(data.breed_counts).length) {
+      renderImageSplitSummary(data);
+      renderImageDimensions(data);
+
+      // Breed distribution per split; breed IDs are shown honestly when names are absent
+      const breedBySplit = data.breed_distribution_by_split || {};
+      const legacyBreed = data.breed_counts && typeof data.breed_counts === "object" ? { train: data.breed_counts } : {};
+      const effectiveBreedBySplit = Object.keys(breedBySplit).length ? breedBySplit : legacyBreed;
+      const breedOptions = splits.filter((split) => effectiveBreedBySplit[split.id]);
+      if (state.imgBreedSplit !== "all" && !effectiveBreedBySplit[state.imgBreedSplit]) {
+        state.imgBreedSplit = breedOptions.length > 1 ? "all" : breedOptions.length ? breedOptions[0].id : "all";
+      }
+      setImageSplitOptions(breedSplitSel, breedOptions, state.imgBreedSplit, "All retained");
+      const breedCounts = countsForScope(effectiveBreedBySplit, state.imgBreedSplit);
+      const breedEntries = Object.entries(breedCounts || {})
+        .map(([key, value]) => [key, toFiniteNumber(value)])
+        .filter(([, value]) => value !== null)
+        .sort((a, b) => b[1] - a[1]);
+      if (breedEntries.length) {
+        const top = breedEntries.slice(0, 20);
+        const scopeLabel = scopeLabelFor(splits, state.imgBreedSplit);
         breedWrap.classList.remove("hidden");
         breedEmpty.classList.add("hidden");
-        const entries = Object.entries(data.breed_counts)
-          .map(([k, v]) => [k, toFiniteNumber(v)])
-          .filter(([, v]) => v !== null)
-          .sort((a, b) => b[1] - a[1]);
-        if (entries.length) {
-          mount("dsImgBreedChart", "dsImgBreedCanvas", (t) => ({
-            type: "bar",
-            data: {
-              labels: entries.map(([k]) => k),
-              datasets: [
-                {
-                  label: "Images per breed",
-                  data: entries.map(([, v]) => v),
-                  backgroundColor: entries.map((_, i) => PALETTE[i % PALETTE.length]),
-                  borderRadius: 6,
-                },
-              ],
-            },
-            options: baseOptions({
-              plugins: { legend: { display: false }, zoom: zoomPluginConfig("x") },
-              scales: {
-                x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 55, autoSkip: false, font: { size: 10 } } },
-                y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.tick } },
+        breedSub.textContent =
+          `Scope: ${scopeLabel} · ${breedEntries.length} breed IDs, top ${top.length} shown. ` +
+          "Breed IDs are the official Oxford-IIIT Pet annotation IDs; verified breed names are not recorded in the A3 reports.";
+        mount("dsImgBreedChart", "dsImgBreedCanvas", (t) => ({
+          type: "bar",
+          data: {
+            labels: top.map(([k]) => `Breed #${k}`),
+            datasets: [
+              {
+                label: `Images per breed (${scopeLabel})`,
+                data: top.map(([, v]) => v),
+                backgroundColor: top.map((_, i) => PALETTE[i % PALETTE.length]),
+                borderRadius: 6,
               },
-            }),
-          }));
-        } else {
-          destroy("dsImgBreedChart");
-          breedWrap.classList.add("hidden");
-          breedEmpty.classList.remove("hidden");
-          renderEmptyState(breedEmpty, { title: "Breed counts unavailable", message: "No valid numeric breed counts found.", icon: "image" });
-        }
+            ],
+          },
+          options: baseOptions({
+            plugins: {
+              legend: { display: false },
+              zoom: zoomPluginConfig("x"),
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items.length ? `Breed ID ${top[items[0].dataIndex][0]}` : ""),
+                  label: (ctx) => `${scopeLabel}: ${ctx.raw} images`,
+                },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 55, autoSkip: false, font: { size: 10 } } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.tick } },
+            },
+          }),
+        }));
       } else {
         destroy("dsImgBreedChart");
         breedWrap.classList.add("hidden");
         breedEmpty.classList.remove("hidden");
-        renderEmptyState(breedEmpty, { title: "Breed counts not supplied", message: "Will render when A3 provides breed_distribution in reports/images/charts.json.", icon: "image" });
-      }
-
-      // Split counts
-      if (data.split_counts && typeof data.split_counts === "object") {
-        splitBox.innerHTML = Object.entries(data.split_counts)
-          .map(
-            ([k, v]) =>
-              `<div class="status-row"><span>${escapeHtml(k)}</span><strong class="mono">${escapeHtml(v)}</strong></div>`
-          )
-          .join("");
-      } else {
-        splitBox.innerHTML = '<p class="text-muted" style="font-size:0.86rem;">No split counts supplied in charts.json.</p>';
+        renderEmptyState(breedEmpty, {
+          title: "Breed counts not supplied",
+          message: "Will render when A3 provides breed_distribution in reports/images/dataset.json.",
+          icon: "image",
+        });
       }
 
       // Gallery
@@ -612,32 +894,7 @@
           .join("");
       }
 
-      // Mistakes
-      const mistakes = data.mistakes || [];
-      if (!mistakes.length) {
-        mistakesGrid.innerHTML = "";
-        mistakesEmpty.classList.remove("hidden");
-        renderEmptyState(mistakesEmpty, {
-          title: "No sample mistakes supplied",
-          message: "Misclassified evaluation samples will display here if provided by A3.",
-          icon: "image",
-        });
-      } else {
-        mistakesEmpty.classList.add("hidden");
-        mistakesGrid.innerHTML = mistakes
-          .map(
-            (it) => `
-            <article class="gallery-card">
-              ${it.url ? `<img src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" loading="lazy" />` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;color:var(--text-muted);font-size:0.76rem;">No preview path</div>`}
-              <div class="gallery-card-body">
-                <strong>${escapeHtml(it.title)}</strong>
-                <span class="text-muted">True: ${escapeHtml(it.label)}${it.predicted_label ? ` → Pred: ${escapeHtml(it.predicted_label)}` : ""}</span>
-                ${it.model_id ? `<span class="badge badge-rose">${escapeHtml(it.model_id)}</span>` : ""}
-              </div>
-            </article>`
-          )
-          .join("");
-      }
+      renderImageExamples(data);
     }
 
     function switchTask(taskId) {
@@ -655,6 +912,8 @@
       state.colorCol = "";
       state.distCol = "";
       state.imgLabel = "";
+      state.imgClassSplit = "all";
+      state.imgBreedSplit = "all";
       searchInput.value = "";
       document.querySelectorAll("[data-ds-tab]").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.dsTab === currentTask);
@@ -753,6 +1012,18 @@
         b.classList.toggle("is-active", b === btn);
       });
       loadImageDataset();
+    });
+
+    document.getElementById("dsImgClassSplit").addEventListener("change", (e) => {
+      state.imgClassSplit = e.target.value;
+      loadImageDataset();
+    });
+    document.getElementById("dsImgBreedSplit").addEventListener("change", (e) => {
+      state.imgBreedSplit = e.target.value;
+      loadImageDataset();
+    });
+    document.getElementById("dsImgExampleModel").addEventListener("change", () => {
+      if (lastImageDataset) renderImageExamples(lastImageDataset);
     });
 
     switchTask(currentTask);

@@ -115,6 +115,11 @@
       return { features, invalid };
     }
 
+    // A preset chip only describes the values it loaded: any manual edit clears the marker.
+    function clearPresetIndicators() {
+      document.querySelectorAll("#regPresets .chip-btn").forEach((c) => c.classList.remove("is-active"));
+    }
+
     // Bind sliders <-> numeric inputs
     task.features.forEach((f) => {
       if (f.type === "enum") return;
@@ -125,6 +130,7 @@
         num.value = rng.value;
         num.classList.remove("is-invalid");
         setSliderFill(rng);
+        clearPresetIndicators();
       });
       num.addEventListener("input", () => {
         const v = Number(num.value);
@@ -135,12 +141,16 @@
         const bad =
           num.value.trim() === "" || !Number.isFinite(v) || v < f.min || v > f.max || (f.type === "int" && !Number.isInteger(v));
         num.classList.toggle("is-invalid", bad);
+        clearPresetIndicators();
       });
     });
 
     // Origin segmented radio
     document.querySelectorAll("#originSegmented .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setOriginValue(btn.dataset.originVal));
+      btn.addEventListener("click", () => {
+        setOriginValue(btn.dataset.originVal);
+        clearPresetIndicators();
+      });
     });
 
     // Presets

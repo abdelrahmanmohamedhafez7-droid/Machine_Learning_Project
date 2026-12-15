@@ -487,7 +487,9 @@ TASKS_CATALOG: dict[str, dict[str, Any]] = {
             {"id": "precision_macro", "label": "Macro Precision", "higher_is_better": True, "format": "percent"},
             {"id": "recall_macro", "label": "Macro Recall", "higher_is_better": True, "format": "percent"},
         ],
-        "default_metric": "accuracy",
+        # A3 freezes its best model on validation macro F1, so macro F1 is the primary metric
+        # (and the only one its tuning candidate records carry).
+        "default_metric": "f1_macro",
         "models": [
             {
                 "id": "hog_knn",
@@ -820,7 +822,16 @@ def _compute_histogram(values: list[float], bins: int = 12) -> dict[str, Any]:
             idx = bins - 1
         counts[idx] += 1
     edges = [round(lo + i * width, 4) for i in range(bins + 1)]
-    labels = [f"{edges[i]:g}–{edges[i + 1]:g}" for i in range(bins)]
+    # Keep bin labels readable: decimals follow the bin width instead of full float repr.
+    if width >= 10:
+        decimals = 0
+    elif width >= 1:
+        decimals = 1
+    elif width >= 0.1:
+        decimals = 2
+    else:
+        decimals = 3
+    labels = [f"{edges[i]:.{decimals}f}–{edges[i + 1]:.{decimals}f}" for i in range(bins)]
     return {"labels": labels, "counts": counts, "edges": edges}
 
 
@@ -960,10 +971,130 @@ def _validate_and_decode_image(file_storage) -> tuple[Image.Image, dict[str, Any
     return rgb_copy, meta
 
 
+IMAGE_SPLIT_LABELS: tuple[tuple[str, str], ...] = (
+    ("train", "Training"),
+    ("validation", "Validation"),
+    ("test", "Testing"),
+)
+
+
+def _int_map(raw: Any) -> dict[str, int]:
+    """Return {key: int} for a report mapping, dropping anything that is not a count."""
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        str(key): int(value)
+        for key, value in raw.items()
+        if isinstance(value, (int, float)) and not isinstance(value, bool)
+    }
+
+
+def _split_maps(raw: Any) -> dict[str, dict[str, int]]:
+    """Normalise a per-split mapping ({'train': {...}, 'validation': {...}}) from a report."""
+    if not isinstance(raw, dict):
+        return {}
+    alias = {"val": "validation"}
+    out: dict[str, dict[str, int]] = {}
+    for key, value in raw.items():
+        counts = _int_map(value)
+        if counts:
+            out[alias.get(str(key).lower(), str(key).lower())] = counts
+    return out
+
+
+def _image_dataset_summary(root: Path) -> dict[str, Any]:
+    """Read the A3 ``reports/images/dataset.json`` exploration summary.
+
+    Every number is read from the report; nothing about the owner's dataset is hardcoded.
+    When the artifact is missing the caller still gets a stable, honest ``ready: False``
+    shape so the explorer can explain what is missing instead of inventing statistics.
+    """
+    path = root / "reports" / "images" / "dataset.json"
+    status, data, message = _read_json_artifact(path)
+    summary: dict[str, Any] = {
+        "ready": False,
+        "status": status,
+        "message": message or "Image dataset statistics are waiting for reports/images/dataset.json.",
+        "source": "reports/images/dataset.json",
+        "splits": [],
+        "retained_counts": {},
+        "official_annotation_counts": {},
+        "total_retained": None,
+        "total_official": None,
+        "exclusions": [],
+        "exclusion_count": None,
+        "exclusions_by_reason": {},
+        "class_distribution_by_split": {},
+        "breed_distribution_by_split": {},
+        "dimensions": {},
+    }
+    if status != "ready" or not isinstance(data, dict):
+        return summary
+
+    retained = _int_map(data.get("retained_counts"))
+    official = _int_map(data.get("official_annotation_counts"))
+    exclusions = [item for item in data.get("exclusions") or [] if isinstance(item, dict)]
+    by_reason: dict[str, int] = {}
+    for item in exclusions:
+        reason = str(item.get("reason") or "unspecified")
+        by_reason[reason] = by_reason.get(reason, 0) + 1
+
+    # "Splits" means the retained model partitions. The official annotation counts use different
+    # names (trainval/test) and are reported separately so the two never get mixed up.
+    known = {key for key, _ in IMAGE_SPLIT_LABELS}
+    split_source = retained or official
+    splits: list[dict[str, Any]] = []
+    for key, label in IMAGE_SPLIT_LABELS:
+        if key in split_source:
+            splits.append(
+                {
+                    "id": key,
+                    "label": label,
+                    "retained": retained.get(key),
+                    "official": official.get(key),
+                }
+            )
+    for key in split_source:
+        if key not in known:
+            splits.append(
+                {
+                    "id": key,
+                    "label": key.replace("_", " ").title(),
+                    "retained": retained.get(key),
+                    "official": official.get(key),
+                }
+            )
+
+    dimensions = {
+        str(key): {str(k): v for k, v in value.items() if isinstance(v, (int, float))}
+        for key, value in (data.get("dimensions") or {}).items()
+        if isinstance(value, dict)
+    }
+    summary.update(
+        {
+            "ready": True,
+            "message": None,
+            "splits": splits,
+            "retained_counts": retained,
+            "official_annotation_counts": official,
+            "total_retained": sum(retained.values()) if retained else None,
+            "total_official": sum(official.values()) if official else None,
+            "exclusions": exclusions,
+            "exclusion_count": len(exclusions) if isinstance(data.get("exclusions"), list) else None,
+            "exclusions_by_reason": dict(sorted(by_reason.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "class_distribution_by_split": _split_maps(data.get("class_distribution")),
+            "breed_distribution_by_split": _split_maps(data.get("breed_distribution")),
+            "dimensions": dimensions,
+        }
+    )
+    return summary
+
+
 def _extract_image_gallery(root: Path) -> dict[str, Any]:
-    """Read real dataset image gallery metadata from reports/images/charts.json if present."""
+    """Read the real A3 dataset metadata (reports/images/charts.json + dataset.json)."""
     charts_path = root / "reports" / "images" / "charts.json"
     status, data, message = _read_json_artifact(charts_path)
+    summary = _image_dataset_summary(root)
     if status != "ready" or not isinstance(data, dict):
         return {
             "status": status,
@@ -972,7 +1103,17 @@ def _extract_image_gallery(root: Path) -> dict[str, Any]:
             or "Image dataset gallery metadata is waiting for A3 reports/images/charts.json.",
             "items": [],
             "class_counts": None,
+            "class_distribution_by_split": summary["class_distribution_by_split"],
+            "breed_counts": None,
+            "breed_distribution_by_split": summary["breed_distribution_by_split"],
             "mistakes": [],
+            "correct_examples": [],
+            "example_models": [],
+            "example_default_model": None,
+            "dataset_summary": summary,
+            "total_images": summary["total_retained"],
+            "split_counts": None,
+            "image_dimensions": summary["dimensions"],
         }
 
     raw_items = data.get("sample_gallery") or data.get("gallery") or data.get("samples") or []
@@ -983,22 +1124,31 @@ def _extract_image_gallery(root: Path) -> dict[str, Any]:
     def normalize_entry(entry: Any, idx: int, default_kind: str) -> dict[str, Any] | None:
         if not isinstance(entry, dict):
             return None
-        label = entry.get("label") or entry.get("true_label") or entry.get("species") or entry.get("class")
+        label = (
+            entry.get("truth")
+            or entry.get("label")
+            or entry.get("true_label")
+            or entry.get("species")
+            or entry.get("class")
+        )
         rel_path = entry.get("path") or entry.get("image_path") or entry.get("file") or ""
         url = None
         if isinstance(rel_path, str) and rel_path:
+            # A3 stores repository-relative paths; Windows runs contain backslashes.
             cleaned = rel_path.replace("\\", "/").lstrip("/")
             if cleaned.startswith("data/images/") or cleaned.startswith("reports/images/"):
                 url = f"/api/image-asset/{cleaned}"
+        title = entry.get("title") or entry.get("filename") or entry.get("name") or entry.get("breed")
         return {
             "id": str(entry.get("id") or f"{default_kind}-{idx}"),
-            "title": str(entry.get("title") or entry.get("filename") or entry.get("breed") or f"Sample {idx + 1}"),
+            "title": str(title or f"Sample {idx + 1}"),
             "label": str(label) if label is not None else "Unknown",
-            "predicted_label": str(entry["predicted_label"]) if entry.get("predicted_label") else None,
-            "split": str(entry.get("split")) if entry.get("split") else None,
+            "predicted_label": str(entry.get("prediction") or entry.get("predicted_label") or "") or None,
+            "split": str(entry.get("split") or entry.get("partition")) if (entry.get("split") or entry.get("partition")) else None,
             "model_id": str(entry.get("model_id")) if entry.get("model_id") else None,
             "confidence": entry.get("confidence"),
-            "breed": str(entry.get("breed")) if entry.get("breed") else None,
+            "breed": str(entry.get("breed") or entry.get("breed_id")) if (entry.get("breed") or entry.get("breed_id")) else None,
+            "correct": entry.get("correct"),
             "url": url,
             "source": "oxford_iiit_pet",
         }
@@ -1006,16 +1156,72 @@ def _extract_image_gallery(root: Path) -> dict[str, Any]:
     items = [x for i, e in enumerate(raw_items) if (x := normalize_entry(e, i, "sample"))]
     mistakes = [x for i, e in enumerate(raw_mistakes) if (x := normalize_entry(e, i, "mistake"))]
 
+    # A3 writes charts.json -> prediction_examples: {model_id: {correct: [...], incorrect: [...]}}
+    example_models: list[dict[str, Any]] = []
+    raw_examples = data.get("prediction_examples")
+    if isinstance(raw_examples, dict):
+        for model_id, groups in raw_examples.items():
+            if not isinstance(groups, dict):
+                continue
+            correct = [
+                entry
+                for i, raw in enumerate(groups.get("correct") or [])
+                if (entry := normalize_entry(raw, i, "correct"))
+            ]
+            incorrect = [
+                entry
+                for i, raw in enumerate(groups.get("incorrect") or [])
+                if (entry := normalize_entry(raw, i, "incorrect"))
+            ]
+            if correct or incorrect:
+                example_models.append({"id": str(model_id), "correct": correct, "incorrect": incorrect})
+
+    default_example_model = example_models[0]["id"] if example_models else None
+    metrics_status, metrics_data, _ = _read_json_artifact(root / "reports" / "images" / "metrics.json")
+    if metrics_status == "ready" and isinstance(metrics_data, dict):
+        best = metrics_data.get("best_model_id")
+        if isinstance(best, str) and any(model["id"] == best for model in example_models):
+            default_example_model = best
+
+    class_by_split = summary["class_distribution_by_split"]
+    if not class_by_split:
+        class_by_split = _split_maps({"train": class_counts}) if class_counts else {}
+    breed_by_split = summary["breed_distribution_by_split"]
+    if not breed_by_split:
+        breed_by_split = _split_maps(breed_counts)
+        if not breed_by_split and isinstance(breed_counts, dict):
+            breed_by_split = {"train": _int_map(breed_counts)}
+    dimensions = summary["dimensions"] or {
+        str(key): {str(k): v for k, v in value.items() if isinstance(v, (int, float))}
+        for key, value in (data.get("image_dimension_statistics") or {}).items()
+        if isinstance(value, dict)
+    }
+    retained = summary["retained_counts"]
+    split_counts = (
+        {label: retained[key] for key, label in IMAGE_SPLIT_LABELS if key in retained}
+        if retained
+        else data.get("split_counts")
+    )
+
     return {
         "status": "ready",
         "ready": True,
         "message": None,
         "items": items,
         "mistakes": mistakes,
+        "correct_examples": next(
+            (m["correct"] for m in example_models if m["id"] == default_example_model), []
+        ),
+        "example_models": example_models,
+        "example_default_model": default_example_model,
         "class_counts": class_counts,
-        "breed_counts": breed_counts if isinstance(breed_counts, dict) else None,
-        "total_images": data.get("total_images"),
-        "split_counts": data.get("split_counts"),
+        "class_distribution_by_split": class_by_split,
+        "breed_counts": breed_by_split.get("train") or (breed_counts if isinstance(breed_counts, dict) else None),
+        "breed_distribution_by_split": breed_by_split,
+        "dataset_summary": summary,
+        "image_dimensions": dimensions,
+        "total_images": summary["total_retained"] or data.get("total_images"),
+        "split_counts": split_counts,
     }
 
 
@@ -1936,13 +2142,23 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
             else {"labels": [], "counts": [], "edges": []}
         )
 
-        # Category distributions (include 'origin' and 'cylinders' for Auto MPG nicely)
-        dist_cols = list(cat_cols)
+        # Grouping columns for the explorer charts. Only low-cardinality columns qualify:
+        # a 305-value column such as Auto MPG's car_name makes an unreadable colour legend,
+        # so grouping defaults to the smallest useful categorical field (e.g. origin).
+        cardinality: dict[str, int] = {}
+        for c in columns:
+            cardinality[c] = len({r.get(c) for r in all_rows if r.get(c) is not None})
+        dist_cols = [c for c in cat_cols if 1 <= cardinality.get(c, 0) <= 20]
         for discrete_hint in ("origin", "cylinders", "species", "island", "sex"):
             if discrete_hint in columns and discrete_hint not in dist_cols:
-                unique_vals = {r.get(discrete_hint) for r in all_rows if r.get(discrete_hint) is not None}
-                if 1 <= len(unique_vals) <= 12:
+                if 1 <= cardinality.get(discrete_hint, 0) <= 12:
                     dist_cols.append(discrete_hint)
+        dist_cols.sort(key=lambda c: (cardinality.get(c, 0), columns.index(c)))
+        # Prefer the track's own target class as the default grouping when it is categorical:
+        # for the penguins data that is the three-species label rather than an arbitrary field.
+        target_col = spec.get("target_name")
+        if target_col in dist_cols:
+            dist_cols.insert(0, dist_cols.pop(dist_cols.index(target_col)))
 
         distributions: dict[str, dict[str, int]] = {}
         filter_options: dict[str, list[str]] = {}

@@ -128,6 +128,11 @@
       if (subEl && subText) subEl.textContent = subText;
     }
 
+    // A preset chip only describes the values it loaded: any manual edit clears the marker.
+    function clearPresetIndicators() {
+      document.querySelectorAll("#clsPresets .chip-btn").forEach((c) => c.classList.remove("is-active"));
+    }
+
     // Bind sliders
     task.features.forEach((f) => {
       const rng = document.getElementById(`crng_${f.key}`);
@@ -137,6 +142,7 @@
         num.value = rng.value;
         num.classList.remove("is-invalid");
         setSliderFill(rng);
+        clearPresetIndicators();
       });
       num.addEventListener("input", () => {
         const v = Number(num.value);
@@ -146,6 +152,7 @@
         }
         const bad = num.value.trim() === "" || !Number.isFinite(v) || v < f.min || v > f.max;
         num.classList.toggle("is-invalid", bad);
+        clearPresetIndicators();
       });
     });
 

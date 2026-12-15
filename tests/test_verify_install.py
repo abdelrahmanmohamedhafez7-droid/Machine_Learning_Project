@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import install_image_artifacts as handoff  # noqa: E402
 import verify_install as verify  # noqa: E402
+from notebook_reference import immutable_notebook_bytes  # noqa: E402
 
 MODEL_BYTES = {
     "hog_knn.joblib": b"synthetic-knn-weights",
@@ -193,7 +194,7 @@ def test_missing_learning_curves_in_charts_fails(synthetic_install):
     assert any("learning_curves" in item for item in verify.FAILURES)
 
 
-def test_pinned_constants_are_not_synthetic():
+def test_pinned_constants_are_not_synthetic(tmp_path):
     assert verify.IMAGE_MODEL_HASHES == {
         "hog_knn.joblib": "53850ba4c82970125f9a7f6655c28cec938a783ebb1759b0ba56e2b5fbc25e87",
         "hog_svm.joblib": "664677f9fafcf5b0edd4229d7bd6c190ed8d32aef95a4239e706c5d99811b18a",
@@ -204,10 +205,12 @@ def test_pinned_constants_are_not_synthetic():
         "hog_svm.checkpoint.json": "hog_svm.joblib",
         "mobilenetv2.checkpoint.json": "mobilenetv2.keras",
     }
-    # The real committed notebook is the unexecuted source version: it must not pass the
+    # The immutable A3 source notebook is the unexecuted version: it must not pass the
     # executed-notebook gate, which is why real image acceptance stays pending in Arena.
-    committed = ROOT / "notebooks" / "03_Image_Classification.ipynb"
-    notebook = handoff.load_notebook(committed)
+    # It is read from Git because the working tree may hold the installed executed copy.
+    source_path = tmp_path / "03_Image_Classification.ipynb"
+    source_path.write_bytes(immutable_notebook_bytes())
+    notebook = handoff.load_notebook(source_path)
     code_cells = handoff.notebook_code_cells(notebook)
     assert len(code_cells) == handoff.ACCEPTED_NOTEBOOK_CODE_CELLS == 15
     assert all(cell.get("execution_count") is None for cell in code_cells)

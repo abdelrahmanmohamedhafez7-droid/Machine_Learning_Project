@@ -1,4 +1,5 @@
 import io
+import json
 import tarfile
 from pathlib import Path
 
@@ -193,14 +194,44 @@ def test_manual_archive_reuse_and_corruption_detection(tmp_path, monkeypatch, ca
     assert (ic.DATA / 'extracted/images/a.jpg').read_bytes() == b'image'
 
 
+def _notebook_structure(notebook):
+    """Cell types and cell sources in order, tolerating list- or str-valued sources."""
+    structure = []
+    for cell in notebook['cells']:
+        source = cell['source']
+        structure.append((cell['cell_type'], source if isinstance(source, str) else ''.join(source)))
+    return structure
+
+
 def test_notebook_sections_and_schema():
+    """The image notebook keeps the A3 schema in both supported states.
+
+    A clean checkout holds the unexecuted source notebook; after the owner-local handoff is
+    installed the same path holds the executed copy.  Both must match the immutable A3
+    notebook cell for cell, with no half-executed or failed cells.
+    """
     import nbformat
+    from notebook_reference import immutable_notebook
+
+    source = immutable_notebook()
     nb = nbformat.read('notebooks/03_Image_Classification.ipynb', as_version=4)
     nbformat.validate(nb)
     headings = '\n'.join(c.source for c in nb.cells if c.cell_type == 'markdown')
     for i in range(1, 16):
         assert f'## {i}. ' in headings
-    assert all(c.execution_count is None for c in nb.cells if c.cell_type == 'code')
+
+    assert _notebook_structure(json.loads(nbformat.writes(nb))) == _notebook_structure(source)
+    code = [c for c in nb.cells if c.cell_type == 'code']
+    source_code = [c for c in source['cells'] if c['cell_type'] == 'code']
+    assert len(code) == len(source_code) == 15
+
+    executed = [c for c in code if c.execution_count is not None]
+    # Either the unexecuted source notebook or the fully executed installed copy.
+    assert len(executed) in (0, 15)
+    for cell in executed:
+        assert isinstance(cell.execution_count, int) and cell.execution_count > 0
+    for cell in code:
+        assert not [o for o in cell.get('outputs', []) if o.get('output_type') == 'error']
 
 
 def test_external_results_record_failures_separately(tmp_path, monkeypatch):

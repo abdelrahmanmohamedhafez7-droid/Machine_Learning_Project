@@ -203,9 +203,10 @@
       <div class="chart-card-head">
         <div>
           <h2 class="chart-card-title">Cat vs. Dog Class Distribution</h2>
-          <p class="chart-card-sub">Official Oxford-IIIT Pet annotation counts from <code>reports/images/charts.json</code>.</p>
+          <p class="chart-card-sub" id="dsImgDistSub">Counts read from <code>reports/images/dataset.json</code>. Pick a split to change the scope.</p>
         </div>
         <div class="chart-toolbar">
+          <select class="select" id="dsImgClassSplit" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Class distribution split"></select>
           <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsImgDistChart">PNG</button>
         </div>
       </div>
@@ -217,20 +218,34 @@
       <div class="chart-card-head">
         <div>
           <h2 class="chart-card-title">Dataset Splits &amp; Notes</h2>
-          <p class="chart-card-sub">Official trainval/test split counts reported by A3.</p>
+          <p class="chart-card-sub" id="dsImgSplitSub">Retained images per split, official annotation counts, and processing exclusions from A3.</p>
         </div>
       </div>
       <div id="dsImgSplitSummary"></div>
+      <div id="dsImgSplitEmpty" class="hidden"></div>
     </section>
   </div>
+
+  <section class="glass-panel panel-pad mt-3" id="dsImgDimensionsSection">
+    <h2 style="font-size:1.2rem; margin-bottom:6px;">Image Dimensions</h2>
+    <p class="text-muted" style="font-size:0.84rem; margin-bottom:12px;">Measured width and height statistics per split, as recorded by A3.</p>
+    <div class="table-scroll">
+      <table class="data-table" id="dsImgDimensionsTable">
+        <thead><tr id="dsImgDimensionsHead"></tr></thead>
+        <tbody id="dsImgDimensionsBody"></tbody>
+      </table>
+    </div>
+    <div id="dsImgDimensionsEmpty" class="hidden"></div>
+  </section>
 
   <section class="glass-panel chart-card mt-3" id="dsImgBreedSection">
     <div class="chart-card-head">
       <div>
         <h2 class="chart-card-title">Breed Distribution</h2>
-        <p class="chart-card-sub">Counts per breed from <code>reports/images/charts.json</code> when supplied by A3.</p>
+        <p class="chart-card-sub" id="dsImgBreedSub">Images per breed ID for the selected split, from <code>reports/images/dataset.json</code>.</p>
       </div>
       <div class="chart-toolbar">
+        <select class="select" id="dsImgBreedSplit" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Breed distribution split"></select>
         <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="dsImgBreedChart">Reset Zoom</button>
         <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsImgBreedChart">PNG</button>
       </div>
@@ -243,7 +258,7 @@
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
       <div>
         <h2 style="font-size:1.25rem;">Dataset Sample Gallery</h2>
-        <p class="text-muted" style="font-size:0.84rem;">Filter verified Oxford-IIIT Pet dataset samples supplied by track A3.</p>
+        <p class="text-muted" style="font-size:0.84rem;">Verified Oxford-IIIT Pet training samples supplied by track A3 (training split).</p>
       </div>
       <div class="controls-group" id="imgGalleryFilters">
         <button type="button" class="chip-btn is-active" data-img-filter="">All</button>
@@ -256,9 +271,17 @@
   </section>
 
   <section class="glass-panel panel-pad mt-3" id="dsImgMistakesSection">
-    <h2 style="font-size:1.2rem; margin-bottom:12px;">Sample Model Mistakes (Error Analysis)</h2>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;">
+      <h2 style="font-size:1.2rem;">Test Prediction Examples (Error Analysis)</h2>
+      <select class="select" id="dsImgExampleModel" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Model for prediction examples"></select>
+    </div>
+    <p class="text-muted" style="font-size:0.84rem; margin-bottom:12px;" id="dsImgExampleSub">Genuine held-out test predictions recorded in <code>reports/images/charts.json</code>.</p>
+    <h3 class="field-unit mb-1">Incorrect predictions</h3>
     <div id="dsImgMistakesGrid" class="gallery-grid"></div>
     <div id="dsImgMistakesEmpty" class="hidden"></div>
+    <h3 class="field-unit mb-1" style="margin-top:18px;">Correct predictions</h3>
+    <div id="dsImgCorrectGrid" class="gallery-grid"></div>
+    <div id="dsImgCorrectEmpty" class="hidden"></div>
   </section>
 </div>
 

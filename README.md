@@ -203,6 +203,21 @@ The API never fabricates a prediction, probability, metric or chart. Missing or 
 artifacts produce `503 not_ready` / `invalid_artifact` with a message, and the UI renders
 an empty or error state.
 
+### What each chart is reading
+
+| Chart | Source field | Scope |
+| --- | --- | --- |
+| Before/after tuning, regression | `reports/regression/charts.json` → `tuning_comparison` list (`before_rmse`/`after_rmse`, …) | Training 5-fold CV, cross-checked against `metrics.json` `baseline_cv_metrics`/`cv_metrics` before it is plotted |
+| Before/after tuning, classification | `reports/classification/charts.json` → `tuning_comparison` object keyed by model id (`before`/`after` per metric, `partition`, `protocol`, `seed`) | Training stratified 5-fold CV |
+| Tuning candidates, image lab | `reports/images/charts.json` → `tuning_comparison[model]` records (`parameters`, `mean_cv_f1_macro`, `std_cv_f1_macro`) | Training CV candidates; A3 supplies no matched baseline, so no before/after pair is drawn |
+| Confusion matrices, learning curves | `charts.json` → `confusion_matrices`, `learning_curves` | Held-out test matrices; measured MobileNetV2 epoch history (A1/A2 have no epoch history, so that card is hidden) |
+| Dataset splits, class/breed counts, dimensions, exclusions | `reports/images/dataset.json` → `retained_counts`, `class_distribution`, `breed_distribution`, `dimensions`, `exclusions` | Per split, with an "All retained" option; the Cat/Dog chart states its scope in the subtitle |
+| Gallery and prediction examples | `charts.json` → `gallery`, `prediction_examples[model]` | Genuine training gallery entries and held-out test correct/incorrect predictions |
+
+Tuning charts are never plotted against test scores: an entry is shown only when metric,
+partition and cross-validation protocol all match, and the card states the training-CV
+scope in its badge and subtitle.
+
 ---
 
 ## 6. Windows setup (Python 3.11)
@@ -342,6 +357,9 @@ above, so the relative path still resolves inside the checkout.
 
 **The handoff ZIP does not contain the raw images.** Missing gallery images are not an
 error: the explorer shows an empty state and the rest of the application keeps working.
+When `reports/images/dataset.json` is present the explorer shows the retained split counts,
+total retained images, exclusions and per-split class/breed/dimension statistics read from
+that report — none of those numbers are hardcoded.
 
 ## 9. Notebooks
 

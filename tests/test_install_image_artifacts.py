@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import install_image_artifacts as installer  # noqa: E402
+from notebook_reference import immutable_notebook_bytes  # noqa: E402
 
 SOURCE_COMMIT = "0000000000000000000000000000000000000000"
 
@@ -950,15 +951,24 @@ def test_pinned_owner_identity_constants_are_recorded():
 
 
 def test_accepted_source_notebook_constants_match_the_repository():
-    """The accepted notebook identity must still describe the committed A3 notebook."""
-    committed = ROOT / installer.NOTEBOOK_DESTINATION
-    assert _sha256(committed.read_bytes()) == installer.ACCEPTED_SOURCE_NOTEBOOK_SHA256
-    notebook = json.loads(committed.read_text(encoding="utf-8"))
+    """The accepted notebook identity must describe the immutable A3 source notebook.
+
+    The working tree copy is the unexecuted source in a clean checkout but the executed
+    copy after a verified installation, so the reference is read from Git at the pinned
+    A3 commit instead of from the working tree.
+    """
+    committed = immutable_notebook_bytes()
+    assert _sha256(committed) == installer.ACCEPTED_SOURCE_NOTEBOOK_SHA256
+    notebook = json.loads(committed)
     assert installer.notebook_signature(notebook) == installer.ACCEPTED_SOURCE_NOTEBOOK_SIGNATURE
     code_cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
     assert len(code_cells) == installer.ACCEPTED_NOTEBOOK_CODE_CELLS == 15
-    # The committed notebook is the unexecuted source version.
+    # The accepted source notebook is the unexecuted version.
     assert all(cell.get("execution_count") is None for cell in code_cells)
+    # Whatever the working tree holds must still be that source or its installed executed copy.
+    assert installer.is_accepted_source_notebook(
+        ROOT / installer.NOTEBOOK_DESTINATION, installer.EXPECTED.notebook
+    )
 
 
 def test_synthetic_archive_is_refused_by_the_real_owner_identity(handoff):

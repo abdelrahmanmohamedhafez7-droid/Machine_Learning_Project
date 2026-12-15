@@ -710,6 +710,23 @@ console.log("JS_ADAPTERS_OK");
     assert "JS_ADAPTERS_OK" in res.stdout
 
 
+def test_probability_rounding_justifies_the_image_parity_tolerance():
+    """The API rounds probabilities to six decimals.
+
+    ``tests/test_integration.py::test_real_image_http_matches_direct_inference`` therefore
+    compares HTTP payloads against direct inference with ``abs=1e-6, rel=0``; this pins the
+    production behaviour that tolerance is derived from.
+    """
+    from app import _validate_probabilities
+
+    direct = {"Cat": 0.123456789, "Dog": 0.876543211}
+    served = _validate_probabilities(direct)
+
+    assert served == {"Cat": 0.123457, "Dog": 0.876543}
+    assert served == pytest.approx(direct, abs=1e-6, rel=0)
+    assert served != pytest.approx(direct, abs=1e-9, rel=0)
+
+
 def test_app_defaults_localhost_and_debug_off():
     src = Path("app.py").read_text(encoding="utf-8")
     assert 'os.environ.get("FLASK_HOST", "127.0.0.1")' in src

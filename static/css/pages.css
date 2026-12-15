@@ -181,7 +181,8 @@
 }
 .cm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  /* Wide enough that a three-class matrix keeps its row labels visible on desktop. */
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
   gap: 16px;
 }
 .model-desc-grid {

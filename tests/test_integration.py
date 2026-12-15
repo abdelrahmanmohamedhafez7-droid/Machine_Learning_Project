@@ -626,7 +626,9 @@ def test_real_image_http_matches_direct_inference(owner_image_artifacts, real_cl
         assert response.status_code == 200, response.get_json()
         payload = response.get_json()
         assert payload["prediction"] == direct["prediction"]
-        assert payload["probabilities"] == pytest.approx(direct["probabilities"], abs=1e-9)
+        # The API deliberately rounds probabilities to six decimal places (app.py), so the
+        # HTTP payload can differ from direct inference in the last decimal only.
+        assert payload["probabilities"] == pytest.approx(direct["probabilities"], abs=1e-6, rel=0)
         assert payload["scope_note"].startswith("Binary Cat vs. Dog model only")
 
 

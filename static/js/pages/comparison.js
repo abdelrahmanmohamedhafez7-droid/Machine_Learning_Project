@@ -238,6 +238,37 @@
     return { modelIds: Object.keys(histories), histories };
   }
 
+  function describeCvProtocol(metricsPayload) {
+    // A1 metrics.json declares cv_folds/random_state; /api/metrics keeps them under "extra",
+    // so read both places. The label is built from the data rather than hardcoded.
+    const extra = (metricsPayload && metricsPayload.extra) || {};
+    const folds = toFiniteNumber((metricsPayload && metricsPayload.cv_folds) ?? extra.cv_folds);
+    const seed = toFiniteNumber((metricsPayload && metricsPayload.random_state) ?? extra.random_state);
+    if (folds === null) return "Cross-Validation";
+    return `${folds}-fold cross-validation${seed !== null ? `, seed ${seed}` : ""}`;
+  }
+
+  function summarizeTuningParameters(params) {
+    if (!params || typeof params !== "object") return "";
+    return Object.entries(params)
+      .map(([key, value]) => `${String(key).replace(/^[a-z]+__/, "")}=${value}`)
+      .join(" · ");
+  }
+
+  function isCandidateRecordList(value) {
+    return (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      value.every(
+        (record) =>
+          record &&
+          typeof record === "object" &&
+          (Object.prototype.hasOwnProperty.call(record, "mean_cv_f1_macro") ||
+            Object.prototype.hasOwnProperty.call(record, "parameters"))
+      )
+    );
+  }
+
   function extractComparableTuning(charts, models, metricId, metricsPayload, enabledSet) {
     const chartsData = charts || {};
     const chartTuning = chartsData.tuning_comparison || chartsData.before_after || null;
@@ -252,13 +283,92 @@
 
     if (chartTuning) {
       const topMeta = !Array.isArray(chartTuning) && typeof chartTuning === "object" ? chartTuning : {};
-      const list = Array.isArray(chartTuning)
+      let list = Array.isArray(chartTuning)
         ? chartTuning
         : Array.isArray(chartTuning.models)
         ? chartTuning.models
         : Array.isArray(chartTuning.items)
         ? chartTuning.items
         : [];
+
+      // A3 schema: {model_id: [{parameters, mean_cv_f1_macro, std_cv_f1_macro}, ...]}.
+      // These are candidate tuning runs with no matched baseline, so they are reported as
+      // candidates instead of being turned into an invented before/after pair.
+      if (!list.length && !Array.isArray(chartTuning)) {
+        const candidateEntries = Object.entries(chartTuning).filter(([, value]) =>
+          isCandidateRecordList(value)
+        );
+        if (candidateEntries.length) {
+          if (metricId !== "f1_macro") {
+            return {
+              status: "candidates_unavailable",
+              rows: [],
+              metricId: "f1_macro",
+              partitionLabel: null,
+              protocolLabel: null,
+              rejectedReasons: [],
+              message:
+                "A3 tuning records only supply mean CV macro F1. Select Macro F1 to see the candidate search results.",
+            };
+          }
+          const candidateRows = [];
+          candidateEntries.forEach(([modelId, records]) => {
+            if (!isEnabled(modelId)) return;
+            const info = (models || []).find((m) => m && m.id === modelId);
+            records.forEach((record, index) => {
+              const score = toFiniteNumber(record.mean_cv_f1_macro);
+              if (score === null) return;
+              candidateRows.push({
+                id: `${modelId}-${index}`,
+                modelId,
+                modelLabel: (info && (info.name || info.id)) || modelId,
+                label: summarizeTuningParameters(record.parameters) || `candidate ${index + 1}`,
+                parameters: record.parameters || null,
+                score,
+                std: toFiniteNumber(record.std_cv_f1_macro),
+              });
+            });
+          });
+          if (!candidateRows.length) {
+            return {
+              status: "unavailable",
+              rows: [],
+              partitionLabel: null,
+              protocolLabel: null,
+              rejectedReasons: [],
+            };
+          }
+          candidateRows.sort((a, b) => b.score - a.score);
+          const maxCandidates = 12;
+          return {
+            status: "candidates",
+            rows: candidateRows.slice(0, maxCandidates),
+            totalCandidates: candidateRows.length,
+            truncated: candidateRows.length > maxCandidates,
+            metricId: "f1_macro",
+            partitionLabel: "Training CV",
+            protocolLabel: "mean CV macro F1 (as recorded)",
+            rejectedReasons: [],
+          };
+        }
+      }
+
+      // A2 schema: {model_id: {metric, partition, protocol, seed, before: {...}, after: {...}}}
+      if (!list.length && !Array.isArray(chartTuning)) {
+        const recordEntries = Object.entries(chartTuning).filter(
+          ([, value]) =>
+            value &&
+            typeof value === "object" &&
+            !Array.isArray(value) &&
+            (value.before !== undefined || value.after !== undefined || value.baseline_cv_score !== undefined)
+        );
+        if (recordEntries.length) {
+          list = recordEntries.map(([id, record]) => {
+            const info = (models || []).find((m) => m && m.id === id);
+            return { id, name: (info && info.name) || id, ...record };
+          });
+        }
+      }
 
       const topPartition = topMeta.partition || topMeta.split || topMeta.evaluation_partition || null;
       const topProtocol = topMeta.protocol || topMeta.cv_protocol || topMeta.basis || null;
@@ -269,9 +379,38 @@
         const mid = item.id || item.model_id;
         if (mid && !isEnabled(mid)) return;
 
-        const bObj = item.before || item.baseline || null;
-        const aObj = item.after || item.tuned || null;
-        if (bObj === null && aObj === null) return;
+        // before/after must be objects: A1 records also carry a boolean "tuned" flag, which
+        // must never be mistaken for a tuned-score payload.
+        const asObject = (value) => (value && typeof value === "object" && !Array.isArray(value) ? value : null);
+        const bObj = asObject(item.before) || asObject(item.baseline);
+        const aObj = asObject(item.after) || asObject(item.tuned);
+        if (bObj === null && aObj === null) {
+          // A1 schema: flat training-CV records (before_rmse/after_rmse, before_r2/after_r2, ...).
+          const flatBefore = toFiniteNumber(item[`before_${metricId}`]);
+          const flatAfter = toFiniteNumber(item[`after_${metricId}`]);
+          if (flatBefore === null && flatAfter === null) return;
+
+          // The charts carry no partition field, so the partition is only claimed when the
+          // numbers are proven to be metrics.json's training-CV scores. Test scores can
+          // therefore never be relabelled as cross-validation (or the reverse).
+          const model = (models || []).find((m) => m && m.id === mid) || null;
+          const cvBefore = model && model.baseline_cv_metrics ? toFiniteNumber(model.baseline_cv_metrics[metricId]) : null;
+          const cvAfter = model && model.cv_metrics ? toFiniteNumber(model.cv_metrics[metricId]) : null;
+          const closeEnough = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 1e-3;
+          if (!closeEnough(flatBefore, cvBefore) || !closeEnough(flatAfter, cvAfter)) {
+            rejectedReasons.push(
+              `${item.name || mid || "model"}: charts.json tuning values do not match the declared training-CV scores in metrics.json, so their partition cannot be verified.`
+            );
+            return;
+          }
+          const protocol = describeCvProtocol(metricsPayload);
+          rows.push({ id: mid || item.name, label: item.name || mid || "Model", before: flatBefore, after: flatAfter });
+          seenPartitions.add("cv");
+          displayPartition = partitionDisplayLabel("Training cross-validation", "cv");
+          seenProtocols.add(normalizeProtocol(protocol));
+          displayProtocol = protocol;
+          return;
+        }
 
         // Check declared metric match when scalar values are paired with explicit metric key
         const bMetric = item.before_metric || (bObj && typeof bObj === "object" ? bObj.metric : null) || item.metric || topMetric;
@@ -346,6 +485,7 @@
         return {
           status: "comparable",
           rows,
+          partitionKey: seenPartitions.size === 1 ? [...seenPartitions][0] : null,
           partitionLabel: displayPartition || "Declared partition",
           protocolLabel: displayProtocol || "Matching protocol",
           rejectedReasons,
@@ -371,9 +511,10 @@
       if (!m || !isEnabled(m.id)) return;
 
       // Preferred safe inline pair: baseline_cv_metrics vs tuned_cv_metrics
-      if (m.baseline_cv_metrics && m.tuned_cv_metrics) {
+      const afterCv = m.tuned_cv_metrics || m.cv_metrics;
+      if (m.baseline_cv_metrics && afterCv) {
         const bv = toFiniteNumber(m.baseline_cv_metrics[metricId]);
-        const av = toFiniteNumber(m.tuned_cv_metrics[metricId]);
+        const av = toFiniteNumber(afterCv[metricId]);
         if (bv !== null || av !== null) {
           rows.push({ id: m.id, label: m.name || m.id, before: bv, after: av });
           seenPartitions.add("cv");
@@ -428,6 +569,7 @@
       return {
         status: "comparable",
         rows,
+        partitionKey: seenPartitions.size === 1 ? [...seenPartitions][0] : null,
         partitionLabel: displayPartition || "Matching partition",
         protocolLabel: displayProtocol || "Matching protocol",
         rejectedReasons,
@@ -526,6 +668,7 @@
     const tuningEmpty = document.getElementById("compTuningEmpty");
     const tuningNote = document.getElementById("compTuningNote");
     const tuningProtocolBadge = document.getElementById("compTuningProtocolBadge");
+    const tuningTitle = document.getElementById("compTuningTitle");
     const tuningSub = document.getElementById("compTuningSub");
 
     const regDiag = document.getElementById("compRegDiag");
@@ -547,6 +690,7 @@
     const learningLossTitle = document.getElementById("compLearningLossTitle");
     const learningSub = document.getElementById("compLearningSub");
     const learningEmpty = document.getElementById("compLearningEmpty");
+    const learningSection = document.getElementById("compLearningSection");
 
     const lbHead = document.getElementById("compLeaderboardHead");
     const lbBody = document.getElementById("compLeaderboardBody");
@@ -707,13 +851,32 @@
         }));
       }
 
-      // Scientifically verified Before / After tuning chart
+      // Tuning results. Before/after pairs are plotted only when metric, partition and
+      // protocol all match; A3 candidate searches are plotted as candidates instead of an
+      // invented baseline, and training-CV charts are labelled so they never read as test.
       const chartsData = chartsPayload && chartsPayload.ready ? chartsPayload.charts : {};
       const tuning = extractComparableTuning(chartsData, allModels, metric.id, metricsPayload, enabledModels);
+      const scopeSuffix =
+        tuning.partitionKey && tuning.partitionKey !== "test"
+          ? " These are training-partition tuning scores, not held-out test results."
+          : "";
+      const barScale = (t) => ({
+        x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 25 } },
+        y: {
+          beginAtZero: true,
+          grid: { color: t.grid },
+          ticks: {
+            color: t.tick,
+            callback: (v) => (metric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v),
+          },
+        },
+      });
+
       if (tuning.status === "comparable" && tuning.rows.length) {
+        tuningTitle.textContent = `Before / After Tuning (${metric.label})`;
         tuningProtocolBadge.className = "badge badge-teal";
         tuningProtocolBadge.textContent = `${tuning.partitionLabel} · ${tuning.protocolLabel}`;
-        tuningSub.textContent = `Matched comparison (${metric.label}) evaluated on ${tuning.partitionLabel} under ${tuning.protocolLabel}.`;
+        tuningSub.textContent = `Matched comparison (${metric.label}) evaluated on ${tuning.partitionLabel} under ${tuning.protocolLabel}.${scopeSuffix}`;
         if (tuning.rejectedReasons.length) {
           tuningNote.classList.remove("hidden");
           renderCallout(tuningNote, {
@@ -735,17 +898,7 @@
             ],
           },
           options: baseOptions({
-            scales: {
-              x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 25 } },
-              y: {
-                beginAtZero: true,
-                grid: { color: t.grid },
-                ticks: {
-                  color: t.tick,
-                  callback: (v) => (metric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v),
-                },
-              },
-            },
+            scales: barScale(t),
             plugins: {
               tooltip: {
                 callbacks: {
@@ -755,8 +908,82 @@
             },
           }),
         }));
+      } else if (tuning.status === "candidates" && tuning.rows.length) {
+        const candidateMetric = (spec.metric_options || []).find((m) => m.id === tuning.metricId) || metric;
+        tuningTitle.textContent = "Tuning Candidates (Training CV)";
+        tuningProtocolBadge.className = "badge badge-teal";
+        tuningProtocolBadge.textContent = `${tuning.partitionLabel} · ${tuning.protocolLabel}`;
+        tuningSub.textContent = `Candidate configurations recorded by track ${spec.track}, ranked by mean cross-validation macro F1. Only ${tuning.totalCandidates} candidate result(s) are supplied${
+          tuning.truncated ? `; the top ${tuning.rows.length} are shown` : ""
+        }. No matched baseline was supplied, so no before/after comparison is drawn.${scopeSuffix}`;
+        tuningNote.classList.add("hidden");
+        toggleVis(true, tuningWrap, tuningEmpty);
+        mount("compTuningChart", "compTuningCanvas", (t) => ({
+          type: "bar",
+          data: {
+            labels: tuning.rows.map((r) => `${r.modelLabel} · ${r.label}`),
+            datasets: [
+              {
+                label: "Mean CV macro F1",
+                data: tuning.rows.map((r) => r.score),
+                backgroundColor: tuning.rows.map((r) => {
+                  const idx = spec.models.findIndex((s) => s.id === r.modelId);
+                  return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
+                }),
+                borderRadius: 8,
+                maxBarThickness: 26,
+              },
+            ],
+          },
+          options: {
+            ...baseOptions({
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  grid: { color: t.grid },
+                  ticks: {
+                    color: t.tick,
+                    callback: (v) =>
+                      candidateMetric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v,
+                  },
+                },
+                y: { grid: { display: false }, ticks: { color: t.tick, font: { size: 10 } } },
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const row = tuning.rows[ctx.dataIndex];
+                      const std = row && row.std !== null ? ` ± ${row.std.toFixed(4)}` : "";
+                      return `${candidateMetric.label}: ${formatMetric(ctx.raw, candidateMetric.format)}${std}`;
+                    },
+                    afterLabel: (ctx) => {
+                      const row = tuning.rows[ctx.dataIndex];
+                      return row ? `${row.modelLabel} · ${row.label}` : "";
+                    },
+                  },
+                },
+              },
+            }),
+            // Horizontal bars keep long candidate parameter labels readable.
+            indexAxis: "y",
+          },
+        }));
+      } else if (tuning.status === "candidates_unavailable") {
+        destroy("compTuningChart");
+        tuningTitle.textContent = "Tuning Candidates (Training CV)";
+        tuningProtocolBadge.className = "badge badge-amber";
+        tuningProtocolBadge.textContent = "Metric not supplied";
+        tuningSub.textContent = "A3 tuning records only carry mean CV macro F1, so no other metric can be compared.";
+        tuningNote.classList.add("hidden");
+        toggleVis(false, tuningWrap, tuningEmpty, {
+          title: "No comparable tuning metric",
+          message: tuning.message || "A3 tuning records only supply mean CV macro F1.",
+        });
       } else if (tuning.status === "incompatible") {
         destroy("compTuningChart");
+        tuningTitle.textContent = "Before / After Tuning";
         tuningProtocolBadge.className = "badge badge-amber";
         tuningProtocolBadge.textContent = "Mismatch Guard Active";
         tuningSub.textContent = "Chart suppressed to avoid comparing incompatible metrics, partitions, or protocols.";
@@ -767,6 +994,7 @@
         });
       } else {
         destroy("compTuningChart");
+        tuningTitle.textContent = "Before / After Tuning";
         tuningProtocolBadge.className = "badge badge-neutral";
         tuningProtocolBadge.textContent = "Protocol: —";
         tuningSub.textContent = "Compares baseline vs. tuned only when metric, partition, and CV/validation protocol match.";
@@ -936,13 +1164,13 @@
         destroy("compLearningAccChart");
         destroy("compLearningLossChart");
         learningGrid.classList.add("hidden");
-        learningEmpty.classList.remove("hidden");
-        renderEmptyState(learningEmpty, {
-          title: "Learning curves not supplied",
-          message: `Current ${taskSpec().track} charts.json does not contain learning_curves or training_history data. Displayed only when supplied.`,
-        });
+        // A1/A2 supply no epoch history: hide the section instead of showing an empty card.
+        learningEmpty.classList.add("hidden");
+        learningSection.classList.add("hidden");
         return;
       }
+
+      learningSection.classList.remove("hidden");
 
       const showSelector = parsed.modelIds.length > 1;
       learningModelSelect.classList.toggle("hidden", !showSelector);

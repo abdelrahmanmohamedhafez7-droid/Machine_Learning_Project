@@ -810,3 +810,115 @@ Outstanding for the owner: install the real fourteen-member ZIP on Windows, conf
 receipt (three model hashes + three checkpoints + notebook replacement), run
 `verify_install.py --strict` for 15/15, run `scripts\verify_windows.bat`, and complete the
 browser acceptance procedure in §9.
+
+---
+
+# A5-R3 — Final browser findings and Windows acceptance corrections
+
+## R3.0 Entry identity
+
+| Item | Value |
+| --- | --- |
+| Repository | `abdelrahmanmohamedhafez7-droid/Machine_Learning_Project` |
+| Execution branch | `arena/afc806eb-machine-learning-project` |
+| Entry commit | `e8be84f8488cc0788b46b04f97b9ad2df864b0f0` |
+| Entry tree | `10249049256ed9b39807731c4ccff3dd4accce28` |
+| Draft PR | #5, base `central/integration` |
+| Protected refs | `origin/main` = `origin/central/integration` = `deefee667…` (unchanged) |
+
+## R3.1 Owner-local evidence received (not re-executed in Arena)
+
+The owner installed the verified A3 ZIP on Windows with Python 3.11.9 and reported:
+`verify_install.py --strict` 15/15, all three image model hashes verified, all 15 notebook
+code cells executed, the five real image integration tests passing, and a combined suite of
+**255 passed, 0 failed, 0 skipped** after four local test corrections. All seven pages,
+all fifteen model predictions, real regression/classification/image predictions, and both
+themes worked in the browser. Arena cannot reproduce those five real-artifact tests: the ZIP
+is unavailable here. The four test corrections they required are now part of this branch.
+
+## R3.2 The four state-dependent test corrections (CP01)
+
+A clean checkout holds the *unexecuted* A3 notebook and no image weights; the owner's
+installed checkout holds the *executed* notebook and real weights. Four tests had baked in
+the clean-checkout assumption, so they failed only after a successful installation.
+
+| File | Correction |
+| --- | --- |
+| `tests/test_integration.py::test_real_image_http_matches_direct_inference` | Compare probabilities with `pytest.approx(..., abs=1e-6, rel=0)`; the API deliberately rounds probabilities to six decimals (`app.py::_validate_probabilities`). |
+| `tests/test_image_classification.py::test_notebook_sections_and_schema` | Compares the working-tree notebook against the immutable A3 notebook (cell types, sources, order). Requires 15 code cells and either a consistently unexecuted notebook or a fully executed one with no error outputs. |
+| `tests/test_install_image_artifacts.py::test_accepted_source_notebook_constants_match_the_repository` | Reads the reference notebook with `git show 54120e2a…:notebooks/03_Image_Classification.ipynb` instead of the working tree, and additionally asserts the working-tree copy is still the accepted source or its installed executed copy. |
+| `tests/test_verify_install.py::test_pinned_constants_are_not_synthetic` | Inspects the immutable A3 notebook (written to a temporary file) for the "was not executed" rejection, so the assertion holds in both states. |
+
+The shared reference helper is `tests/notebook_reference.py`; it reads the notebook from Git
+and skips with an explicit message only if the A3 commit is missing from the clone. No test
+was deleted, skipped or weakened to obtain a green run.
+
+## R3.3 Chart adapters against the real report schemas (CP02–CP04)
+
+| Track | Actual schema | Correction |
+| --- | --- | --- |
+| A1 | `charts.json.tuning_comparison` is a **list** of flat records (`before_mae`, `after_mae`, …, `unit`, `tuned`, `best_params`) | The adapter renders `before_<metric>`/`after_<metric>` and only claims the training-CV partition after the values match `metrics.json` `baseline_cv_metrics`/`cv_metrics` within 1e-3. Protocol label is built from `cv_folds`/`random_state` ("5-fold cross-validation, seed 42"). A boolean `tuned` flag is no longer mistaken for a score payload (that bug hid five of the six rows). |
+| A2 | `charts.json.tuning_comparison` is an **object keyed by model id** with `before`/`after` metric dictionaries, `partition`, `protocol`, `seed` | The adapter expands the mapping into records, so all four displayed metrics (accuracy, macro precision, macro recall, macro F1) render baseline vs. tuned with the declared "stratified 5-fold cross-validation" protocol. |
+| A3 | `charts.json.tuning_comparison[model]` is a **list of candidate records** (`parameters`, `mean_cv_f1_macro`, `std_cv_f1_macro`) | Rendered as a horizontal candidate chart labelled "Tuning Candidates (Training CV)". No before/after pair is invented, MobileNetV2 (untuned) is absent, and selecting another metric explains that only macro F1 is supplied. |
+
+Scope wording is explicit: the tuning card's badge shows the partition and protocol, the
+subtitle ends with "These are training-partition tuning scores, not held-out test results"
+whenever the partition is not the test split, and the CV-vs-test guard still suppresses any
+mixed comparison.
+
+The `images` default metric changed from `accuracy` to `f1_macro` because A3 selects its
+model on validation macro F1 and its candidate records only carry macro F1.
+
+Learning curves: A1/A2 supply no epoch history, so `#compLearningSection` is hidden instead
+of showing an empty card. A3 still renders all 11 measured epoch records for train/val
+accuracy and loss. Classification confusion-matrix cards were widened
+(`minmax(360px, 1fr)`, `min-width: 0`, non-wrapping row headers) so three-class row labels
+("Chinstrap") are no longer clipped on desktop.
+
+## R3.4 Oxford Dataset Explorer (CP05)
+
+`reports/images/dataset.json` is now read as a first-class artifact:
+
+* `retained_counts` → Training / Validation / Testing rows, **Total retained**, and the
+  header "Total Dataset Images" (7 345 for the owner's run — never hardcoded).
+* `official_annotation_counts` → labelled separately (their `trainval`/`test` names are not
+  model partitions).
+* `exclusions` → count, per-reason breakdown, and the first five excluded names.
+* `class_distribution` / `breed_distribution` → per-split maps with an interactive scope
+  selector ("All retained", Training, Validation, Testing); the Cat/Dog chart states its
+  scope in the subtitle instead of silently showing training counts.
+* `dimensions` → per-split width/height min/median/max table.
+* `breed_distribution` → top-20 breed IDs labelled "Breed #id" with a note that the A3
+  reports do not record verified breed names.
+* `charts.json` → `gallery` and `prediction_examples[model]` feed the training gallery and
+  the per-model correct/incorrect test examples (defaulting to `best_model_id`).
+* Gallery paths built on Windows (`data\images\extracted\images\X.jpg`) are normalised to
+  `/api/image-asset/data/images/...`, and the route still refuses traversal or anything
+  outside `data/images/` and `reports/images/`.
+
+## R3.5 Usability corrections (CP06)
+
+* Regression colour grouping and distribution grouping now default to `origin`
+  (`car_name`'s 305 values are excluded from grouping columns); classification defaults to
+  `species`. Grouping columns are ordered by cardinality with the track's target class first.
+* Histogram bin labels use a readable number of decimals derived from the bin width instead
+  of `%g` output.
+* Manually editing a slider, numeric input or the origin selector clears the active preset
+  chip, so a preset never claims values the user has changed.
+* Tooltips, zoom, reset, PNG export and dark/light theming are unchanged.
+
+## R3.6 Verification
+
+| Check | Result |
+| --- | --- |
+| Combined suite (clean checkout, STATE_A) | **263 passed, 5 skipped** |
+| New adapter tests (`tests/test_gui_adapters.py`) | 13 passed |
+| JavaScript adapter checks (Node.js, real A1/A2 reports + A3 fixture) | tuning: pass; explorer scope: pass |
+| Browser-level DOM smoke, installed-state fixture (local only) | total 7 345, split rows, class scope all/test, breed labels, dimensions, gallery, per-model examples, A1 training-CV before/after, A2 six models, A3 candidates + 11 epochs |
+| Browser-level DOM smoke, clean checkout (local only) | honest pending states, no fabricated numbers, empty epoch card hidden, no JS errors |
+| `src/image_classification.py`, model binaries, reports | unchanged |
+| Owner browser re-acceptance | **still required** — performed by the owner, not in Arena |
+
+The DOM smoke tests use jsdom installed outside the repository; jsdom is not a project
+dependency and nothing about it is committed. Only the Node adapter checks (built into the
+suite) are reproducible from a clean clone.
