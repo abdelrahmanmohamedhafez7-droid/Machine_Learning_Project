@@ -1,12 +1,17 @@
-# Tested on Python 3.11. TensorFlow 2.19 is CPU-capable on Windows.
-numpy==2.0.2
+# Python 3.11; shared pins and image-specific dependencies.
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.15.3
+joblib==1.4.2
+matplotlib==3.9.4
+seaborn==0.13.2
+pytest==8.4.2
+nbformat==5.11.1
+ipykernel==6.31.0
 Pillow==11.3.0
 scikit-image==0.25.2
-scikit-learn==1.7.2
-joblib==1.6.0
-matplotlib==3.11.2
 tensorflow==2.19.1
-pytest==9.2.0
-nbformat==5.11.1
+# Keras 3.16 fails model serialization with numpy 1.26.4.
+keras==3.11.3
 nbclient==0.10.2
-ipykernel==6.29.5

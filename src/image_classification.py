@@ -306,6 +306,15 @@ def image_arrays(rows):
     return np.stack(result)
 
 
+def learning_curve_records(history):
+    """Export measured Keras epoch history using the shared chart schema."""
+    return [{'epoch': i + 1, 'train_accuracy': float(history['accuracy'][i]),
+             'val_accuracy': float(history['val_accuracy'][i]),
+             'train_loss': float(history['loss'][i]),
+             'val_loss': float(history['val_loss'][i])}
+            for i in range(len(history['loss']))]
+
+
 def model_path(mid):
     return MODELS / (mid + ('.keras' if mid == 'mobilenetv2' else '.joblib'))
 
@@ -358,7 +367,7 @@ class Workflow:
         self.splits, self.exclusions, self.official = dataset()
         self.y = {k: np.array([r['label'] for r in rows]) for k, rows in self.splits.items()}
         versions = {name: importlib.metadata.version(name) for name in
-                    ('numpy', 'Pillow', 'scikit-learn', 'scikit-image', 'tensorflow', 'joblib')}
+                    ('numpy', 'Pillow', 'scikit-learn', 'scikit-image', 'tensorflow', 'keras', 'joblib')}
         self.run_key = fingerprint({'splits': self.splits, 'seed': SEED, 'code': digest(Path(__file__)), 'versions': versions})
         return self.splits
 
@@ -489,11 +498,7 @@ class Workflow:
             history = net.fit(train_x, train_y, validation_data=(val_x, val_y), epochs=20, batch_size=32,
                 callbacks=[tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=3, restore_best_weights=True),
                            tf.keras.callbacks.ModelCheckpoint(str(best_path), monitor='val_loss', save_best_only=True)], verbose=2)
-            self.curves = [{'epoch': i + 1, 'train_loss': float(history.history['loss'][i]),
-                            'validation_loss': float(history.history['val_loss'][i]),
-                            'train_accuracy': float(history.history['accuracy'][i]),
-                            'validation_accuracy': float(history.history['val_accuracy'][i])}
-                           for i in range(len(history.history['loss']))]
+            self.curves = learning_curve_records(history.history)
             net = tf.keras.models.load_model(best_path, compile=False)
             self._checkpoint('mobilenetv2', net, {'learning_curves': self.curves})
             best_path.unlink(missing_ok=True)
@@ -582,10 +587,11 @@ def external(paths, output, truths=None, source=None, license_name=None):
 
 def environment():
     """Check the pinned Windows/local environment without loading data or models."""
-    expected = {'numpy': '2.0.2', 'Pillow': '11.3.0', 'scikit-image': '0.25.2',
-                'scikit-learn': '1.7.2', 'joblib': '1.6.0', 'matplotlib': '3.11.2',
-                'tensorflow': '2.19.1', 'pytest': '9.2.0', 'nbformat': '5.11.1',
-                'nbclient': '0.10.2', 'ipykernel': '6.29.5'}
+    expected = {'numpy': '1.26.4', 'pandas': '2.2.3', 'scikit-learn': '1.6.1',
+                'scipy': '1.15.3', 'joblib': '1.4.2', 'matplotlib': '3.9.4',
+                'seaborn': '0.13.2', 'pytest': '8.4.2', 'nbformat': '5.11.1',
+                'ipykernel': '6.31.0', 'Pillow': '11.3.0', 'scikit-image': '0.25.2',
+                'tensorflow': '2.19.1', 'keras': '3.11.3', 'nbclient': '0.10.2'}
     print(f'Python {platform.python_version()} ({sys.executable})')
     problems = []
     if sys.version_info[:2] != (3, 11): problems.append('Python 3.11 is required')

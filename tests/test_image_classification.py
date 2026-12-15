@@ -274,7 +274,7 @@ def test_reports_include_every_requested_field(tmp_path, monkeypatch):
     w.splits = {'validation': [{'name': 'v1'}, {'name': 'v2'}], 'test': [{'name': 't1', 'path': '1'}, {'name': 't2', 'path': '2'}]}
     w.xval = np.zeros((2, 2))
     w.info = {'class_distribution': {'train': {'Cat': 1, 'Dog': 1}}, 'breed_distribution': {}, 'dimensions': {}}
-    w.gallery = []; w.curves = [{'epoch': 1, 'train_loss': 1., 'validation_loss': 2., 'train_accuracy': .5, 'validation_accuracy': .5}]
+    w.gallery = []; w.curves = [{'epoch': 1, 'train_loss': 1., 'val_loss': 2., 'train_accuracy': .5, 'val_accuracy': .5}]
     w.tuning = {'hog_knn': [], 'hog_svm': []}
     for mid in ic.MODEL_NAMES: ic.model_path(mid).write_bytes(mid.encode())
     monkeypatch.setattr(ic, 'cached_features', lambda rows, split: np.zeros((2, 2)))
@@ -289,5 +289,17 @@ def test_reports_include_every_requested_field(tmp_path, monkeypatch):
     assert all(m['metrics']['accuracy'] == 1 for m in metrics['models'])
     assert set(charts['confusion_matrices']) == set(ic.MODEL_NAMES)
     assert {'class_distribution', 'breed_distribution', 'image_dimension_statistics', 'learning_curves', 'tuning_comparison', 'gallery', 'prediction_examples'} <= charts.keys()
+    assert charts['learning_curves']['mobilenetv2'] == [{'epoch': 1, 'train_loss': 1., 'val_loss': 2., 'train_accuracy': .5, 'val_accuracy': .5}]
     assert set(evaluation['classification_reports']) == set(ic.MODEL_NAMES)
     assert set(ic.check_hashes()) == {ic.model_path(mid).name for mid in ic.MODEL_NAMES}
+
+
+def test_learning_curve_schema_uses_measured_history():
+    history = {'accuracy': [.2, .7], 'val_accuracy': [.3, .6],
+               'loss': [1.2, .5], 'val_loss': [1.3, .8]}
+    records = ic.learning_curve_records(history)
+    assert records == [{'epoch': 1, 'train_accuracy': .2, 'val_accuracy': .3,
+                        'train_loss': 1.2, 'val_loss': 1.3},
+                       {'epoch': 2, 'train_accuracy': .7, 'val_accuracy': .6,
+                        'train_loss': .5, 'val_loss': .8}]
+    assert ic.learning_curve_records({k: [] for k in history}) == []
