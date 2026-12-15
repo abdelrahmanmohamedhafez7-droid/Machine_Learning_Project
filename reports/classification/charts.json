@@ -1,0 +1,9051 @@
+{
+  "confusion_matrices": {
+    "logistic": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    },
+    "knn": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    },
+    "tree": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    },
+    "forest": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    },
+    "naive_bayes": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          1,
+          13,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    },
+    "svm": {
+      "labels": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          25
+        ]
+      ]
+    }
+  },
+  "class_distribution": {
+    "Adelie": 152,
+    "Chinstrap": 68,
+    "Gentoo": 124
+  },
+  "tuning_comparison": {
+    "logistic": {
+      "before": {
+        "accuracy": 0.9816161616161617,
+        "precision_macro": 0.983982905982906,
+        "recall_macro": 0.9723737373737376,
+        "f1_macro": 0.976945212685915
+      },
+      "after": {
+        "accuracy": 0.9853872053872055,
+        "precision_macro": 0.9844102564102565,
+        "recall_macro": 0.9823232323232324,
+        "f1_macro": 0.9824755989352262
+      },
+      "before_std": {
+        "accuracy": 0.011713300959008178,
+        "precision_macro": 0.010018844104873066,
+        "recall_macro": 0.02039278617518802,
+        "f1_macro": 0.014785241894037236
+      },
+      "after_std": {
+        "accuracy": 0.013624678037484692,
+        "precision_macro": 0.018815970946410028,
+        "recall_macro": 0.014462445518460954,
+        "f1_macro": 0.015997829571630685
+      },
+      "delta": {
+        "accuracy": 0.0037710437710437583,
+        "precision_macro": 0.00042735042735042583,
+        "recall_macro": 0.00994949494949482,
+        "f1_macro": 0.0055303862493111255
+      },
+      "best_params": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      }
+    },
+    "knn": {
+      "before": {
+        "accuracy": 0.9816835016835016,
+        "precision_macro": 0.9838803418803419,
+        "recall_macro": 0.9723737373737376,
+        "f1_macro": 0.9772616059098713
+      },
+      "after": {
+        "accuracy": 0.9854545454545456,
+        "precision_macro": 0.9845128205128205,
+        "recall_macro": 0.9823232323232324,
+        "f1_macro": 0.9825289536104297
+      },
+      "before_std": {
+        "accuracy": 0.0001649488042278064,
+        "precision_macro": 0.005832442560584256,
+        "recall_macro": 0.006968232901417055,
+        "f1_macro": 0.0008981167813698678
+      },
+      "after_std": {
+        "accuracy": 0.013606026860996155,
+        "precision_macro": 0.01882938378233913,
+        "recall_macro": 0.014462445518460954,
+        "f1_macro": 0.01598099628249577
+      },
+      "delta": {
+        "accuracy": 0.0037710437710439804,
+        "precision_macro": 0.0006324786324786169,
+        "recall_macro": 0.00994949494949482,
+        "f1_macro": 0.005267347700558367
+      },
+      "best_params": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      }
+    },
+    "tree": {
+      "before": {
+        "accuracy": 0.9305050505050506,
+        "precision_macro": 0.9231589103328235,
+        "recall_macro": 0.9153498139287614,
+        "f1_macro": 0.915491356456228
+      },
+      "after": {
+        "accuracy": 0.9340740740740741,
+        "precision_macro": 0.9287728937728937,
+        "recall_macro": 0.9208548644338117,
+        "f1_macro": 0.9212633705233936
+      },
+      "before_std": {
+        "accuracy": 0.020930306905744513,
+        "precision_macro": 0.030830235331259042,
+        "recall_macro": 0.01603713194553519,
+        "f1_macro": 0.019908107972127026
+      },
+      "after_std": {
+        "accuracy": 0.014540465536717338,
+        "precision_macro": 0.020555253657432295,
+        "recall_macro": 0.02186038487230278,
+        "f1_macro": 0.015128450231370697
+      },
+      "delta": {
+        "accuracy": 0.003569023569023444,
+        "precision_macro": 0.005613983440070247,
+        "recall_macro": 0.005505050505050346,
+        "f1_macro": 0.005772014067165543
+      },
+      "best_params": {
+        "max_depth": 5,
+        "min_samples_leaf": 2
+      }
+    },
+    "forest": {
+      "before": {
+        "accuracy": 0.9634343434343433,
+        "precision_macro": 0.9603537573537574,
+        "recall_macro": 0.9553131313131313,
+        "f1_macro": 0.955787249509054
+      },
+      "after": {
+        "accuracy": 0.9670707070707071,
+        "precision_macro": 0.9625042735042737,
+        "recall_macro": 0.9614848484848485,
+        "f1_macro": 0.9602489689710378
+      },
+      "before_std": {
+        "accuracy": 0.011395403906484882,
+        "precision_macro": 0.019673413346312736,
+        "recall_macro": 0.008863335630456074,
+        "f1_macro": 0.012044584949733032
+      },
+      "after_std": {
+        "accuracy": 0.013572657440909507,
+        "precision_macro": 0.020147342418562048,
+        "recall_macro": 0.017760482863817748,
+        "f1_macro": 0.015517697041782082
+      },
+      "delta": {
+        "accuracy": 0.003636363636363771,
+        "precision_macro": 0.002150516150516313,
+        "recall_macro": 0.0061717171717171615,
+        "f1_macro": 0.004461719461983815
+      },
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 200
+      }
+    },
+    "naive_bayes": {
+      "before": {
+        "accuracy": 0.9634343434343433,
+        "precision_macro": 0.9604176885916017,
+        "recall_macro": 0.9578787878787878,
+        "f1_macro": 0.9561227908937701
+      },
+      "after": {
+        "accuracy": 0.9634343434343433,
+        "precision_macro": 0.9604176885916017,
+        "recall_macro": 0.9578787878787878,
+        "f1_macro": 0.9561227908937701
+      },
+      "before_std": {
+        "accuracy": 0.02566672651560074,
+        "precision_macro": 0.03408648787495285,
+        "recall_macro": 0.024296236571107743,
+        "f1_macro": 0.02923912740014689
+      },
+      "after_std": {
+        "accuracy": 0.02566672651560074,
+        "precision_macro": 0.03408648787495285,
+        "recall_macro": 0.024296236571107743,
+        "f1_macro": 0.02923912740014689
+      },
+      "delta": {
+        "accuracy": 0.0,
+        "precision_macro": 0.0,
+        "recall_macro": 0.0,
+        "f1_macro": 0.0
+      },
+      "best_params": {
+        "var_smoothing": 1e-09
+      }
+    },
+    "svm": {
+      "before": {
+        "accuracy": 0.977979797979798,
+        "precision_macro": 0.9792820512820514,
+        "recall_macro": 0.9689898989898988,
+        "f1_macro": 0.9724015248611522
+      },
+      "after": {
+        "accuracy": 0.9817508417508417,
+        "precision_macro": 0.9782385392385393,
+        "recall_macro": 0.9795454545454547,
+        "f1_macro": 0.9781723624891328
+      },
+      "before_std": {
+        "accuracy": 0.013734072356984975,
+        "precision_macro": 0.01730144236632575,
+        "recall_macro": 0.021187094423376997,
+        "f1_macro": 0.017572540964301105
+      },
+      "after_std": {
+        "accuracy": 0.016262870246547288,
+        "precision_macro": 0.021875769293786432,
+        "recall_macro": 0.01761171290319465,
+        "f1_macro": 0.019347784353775495
+      },
+      "delta": {
+        "accuracy": 0.0037710437710437583,
+        "precision_macro": -0.0010435120435120515,
+        "recall_macro": 0.010555555555555873,
+        "f1_macro": 0.005770837627980585
+      },
+      "best_params": {
+        "C": 10.0,
+        "gamma": 0.1,
+        "kernel": "rbf"
+      }
+    }
+  },
+  "class_distribution_scope": "all 344 normalized rows, including the two no-feature rows",
+  "modeling_class_distribution": {
+    "Adelie": 151,
+    "Chinstrap": 68,
+    "Gentoo": 123
+  },
+  "class_distribution_by_split": {
+    "train": {
+      "Adelie": 121,
+      "Chinstrap": 54,
+      "Gentoo": 98
+    },
+    "test": {
+      "Adelie": 30,
+      "Chinstrap": 14,
+      "Gentoo": 25
+    }
+  },
+  "feature_eda_scope": "training partition only; no held-out feature distribution is used for selection",
+  "feature_eda_count": 273,
+  "scatter_plots": {
+    "bill_length_mm_vs_bill_depth_mm": {
+      "x": "bill_length_mm",
+      "y": "bill_depth_mm",
+      "x_unit": "mm",
+      "y_unit": "mm",
+      "points": [
+        {
+          "x": 45.6,
+          "y": 20.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.9,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 34.4,
+          "y": 18.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 14.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.6,
+          "y": 19.4,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.5,
+          "y": 18.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 14.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 54.3,
+          "y": 15.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.5,
+          "y": 18.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.9,
+          "y": 17.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 17.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 15.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 20.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.6,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.9,
+          "y": 16.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.0,
+          "y": 20.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.4,
+          "y": 14.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.1,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.9,
+          "y": 17.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.6,
+          "y": 18.2,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.7,
+          "y": 17.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.1,
+          "y": 19.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.8,
+          "y": 18.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 17.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.0,
+          "y": 18.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.3,
+          "y": 21.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.3,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.2,
+          "y": 18.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.8,
+          "y": 19.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.1,
+          "y": 18.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.3,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 14.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.9,
+          "y": 17.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.0,
+          "y": 17.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.1,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 15.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 19.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 16.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 15.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 19.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 20.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.2,
+          "y": 16.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.1,
+          "y": 19.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.0,
+          "y": 13.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.6,
+          "y": 17.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.4,
+          "y": 15.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.8,
+          "y": 17.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 48.4,
+          "y": 14.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.8,
+          "y": 15.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.3,
+          "y": 15.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 13.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 15.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.9,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.9,
+          "y": 16.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.4,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 17.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.2,
+          "y": 17.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.2,
+          "y": 18.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 17.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 16.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.8,
+          "y": 16.5,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.0,
+          "y": 17.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.5,
+          "y": 17.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.3,
+          "y": 20.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.2,
+          "y": 14.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 18.2,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.5,
+          "y": 18.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.0,
+          "y": 15.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.4,
+          "y": 17.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.8,
+          "y": 19.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.7,
+          "y": 18.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.8,
+          "y": 18.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 14.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.2,
+          "y": 14.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.6,
+          "y": 21.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 13.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 15.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.0,
+          "y": 21.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 14.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.8,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.2,
+          "y": 18.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.9,
+          "y": 16.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 15.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 13.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.6,
+          "y": 17.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 17.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.9,
+          "y": 19.5,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.5,
+          "y": 14.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.3,
+          "y": 19.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.4,
+          "y": 19.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 40.3,
+          "y": 18.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.8,
+          "y": 17.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.0,
+          "y": 20.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 13.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.6,
+          "y": 17.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.4,
+          "y": 15.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.7,
+          "y": 17.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.1,
+          "y": 13.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 19.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.8,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 16.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.7,
+          "y": 20.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.2,
+          "y": 18.2,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.4,
+          "y": 17.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.8,
+          "y": 20.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.3,
+          "y": 13.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 13.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 18.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.2,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.5,
+          "y": 16.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.3,
+          "y": 13.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.1,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.1,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.7,
+          "y": 19.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.7,
+          "y": 14.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.8,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.3,
+          "y": 13.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 17.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 18.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.3,
+          "y": 20.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 17.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 16.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 14.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 19.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.2,
+          "y": 21.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.5,
+          "y": 18.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.0,
+          "y": 18.1,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.3,
+          "y": 17.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 17.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.2,
+          "y": 19.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.5,
+          "y": 18.1,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.3,
+          "y": 14.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.2,
+          "y": 18.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.0,
+          "y": 18.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 16.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 13.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 17.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 17.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.7,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 15.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.5,
+          "y": 16.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 18.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.2,
+          "y": 14.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.6,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.3,
+          "y": 19.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.2,
+          "y": 16.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 14.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.8,
+          "y": 19.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.0,
+          "y": 19.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 53.4,
+          "y": 15.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 14.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.6,
+          "y": 13.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.2,
+          "y": 17.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.1,
+          "y": 18.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.8,
+          "y": 14.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.1,
+          "y": 16.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 16.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.8,
+          "y": 13.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.2,
+          "y": 19.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.5,
+          "y": 14.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 18.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.3,
+          "y": 16.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.8,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.3,
+          "y": 13.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.2,
+          "y": 19.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.6,
+          "y": 14.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 34.6,
+          "y": 21.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.6,
+          "y": 13.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 18.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 19.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.9,
+          "y": 13.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.1,
+          "y": 15.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 16.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 14.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.4,
+          "y": 15.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 55.1,
+          "y": 16.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.4,
+          "y": 18.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 58.0,
+          "y": 17.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.5,
+          "y": 15.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 17.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.6,
+          "y": 16.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.6,
+          "y": 16.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.5,
+          "y": 16.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.5,
+          "y": 14.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 15.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.5,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.8,
+          "y": 17.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.2,
+          "y": 20.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 16.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.1,
+          "y": 17.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.1,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.3,
+          "y": 20.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 19.5,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.6,
+          "y": 18.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 17.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 17.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 35.0,
+          "y": 17.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 33.5,
+          "y": 19.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 16.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 18.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.7,
+          "y": 19.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.8,
+          "y": 18.5,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 20.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.5,
+          "y": 15.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.7,
+          "y": 17.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 17.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 17.2,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 14.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 18.7,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.6,
+          "y": 18.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.4,
+          "y": 14.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.7,
+          "y": 13.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.4,
+          "y": 16.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 15.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 19.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.5,
+          "y": 17.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.8,
+          "y": 19.8,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 16.8,
+          "label": "Gentoo"
+        },
+        {
+          "x": 53.5,
+          "y": 19.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.8,
+          "y": 20.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.9,
+          "y": 17.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.7,
+          "y": 19.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 18.6,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 18.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.7,
+          "y": 17.3,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.7,
+          "y": 19.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 15.5,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 19.5,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.1,
+          "y": 15.1,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.8,
+          "y": 15.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 19.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.6,
+          "y": 18.4,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.4,
+          "y": 18.7,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 33.1,
+          "y": 16.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 17.9,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.2,
+          "y": 15.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 18.4,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.4,
+          "y": 14.4,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 13.7,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.1,
+          "y": 18.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 15.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.5,
+          "y": 14.3,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.7,
+          "y": 15.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.2,
+          "y": 15.9,
+          "label": "Adelie"
+        },
+        {
+          "x": 59.6,
+          "y": 17.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 19.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 14.2,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.7,
+          "y": 18.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 17.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.8,
+          "y": 17.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 19.2,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.7,
+          "y": 13.9,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 16.6,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.7,
+          "y": 18.3,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 16.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.4,
+          "y": 14.6,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 17.1,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.7,
+          "y": 18.8,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.6,
+          "y": 19.4,
+          "label": "Chinstrap"
+        }
+      ]
+    },
+    "bill_length_mm_vs_flipper_length_mm": {
+      "x": "bill_length_mm",
+      "y": "flipper_length_mm",
+      "x_unit": "mm",
+      "y_unit": "mm",
+      "points": [
+        {
+          "x": 45.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.9,
+          "y": 172.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 34.4,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.6,
+          "y": 194.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.5,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 54.3,
+          "y": 231.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.5,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.9,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.6,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.9,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.0,
+          "y": 203.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.4,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.1,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.9,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.6,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.7,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 202.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.1,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.8,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.0,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.3,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.3,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.2,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.8,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.1,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.3,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.9,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.0,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.1,
+          "y": 207.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.2,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.1,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.0,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.6,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.4,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.8,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 48.4,
+          "y": 203.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.8,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.3,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.9,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.9,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.4,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.2,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.2,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.8,
+          "y": 189.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.0,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.5,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.3,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.2,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.5,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.0,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.4,
+          "y": 181.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.8,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.7,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.8,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.2,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.0,
+          "y": 194.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.8,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.2,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.9,
+          "y": 192.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 229.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.9,
+          "y": 206.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.5,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.3,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.4,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 40.3,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.8,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.6,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.4,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.7,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.1,
+          "y": 211.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.8,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.7,
+          "y": 194.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.2,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.4,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.8,
+          "y": 205.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.3,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.2,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.5,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.3,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.1,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.1,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.7,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.7,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.8,
+          "y": 208.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.3,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.3,
+          "y": 194.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.2,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.5,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 179.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.0,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.3,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.2,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.5,
+          "y": 202.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.3,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.2,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.0,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.7,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.5,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.2,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.6,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.3,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.2,
+          "y": 223.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.8,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.0,
+          "y": 212.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 53.4,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.6,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.2,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.1,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.8,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.1,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 183.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.8,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.2,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.5,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 210.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.3,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.8,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.3,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.2,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.6,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 34.6,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.6,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 174.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.9,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.1,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.4,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 55.1,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.4,
+          "y": 190.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 58.0,
+          "y": 181.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.5,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.6,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.6,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.5,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.5,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.5,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.8,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.2,
+          "y": 200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.1,
+          "y": 190.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.1,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.3,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.6,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 183.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 35.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 33.5,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.7,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.8,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.5,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.7,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 196.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.6,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.4,
+          "y": 211.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.7,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.4,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.5,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.8,
+          "y": 207.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 53.5,
+          "y": 205.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.8,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.9,
+          "y": 196.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.7,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.7,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.7,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.1,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.8,
+          "y": 226.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.6,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.4,
+          "y": 188.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 33.1,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 192.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.2,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 200.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.4,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.1,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.5,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.7,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.2,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 59.6,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.7,
+          "y": 202.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.8,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.7,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 191.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.7,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.4,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.7,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.6,
+          "y": 193.0,
+          "label": "Chinstrap"
+        }
+      ]
+    },
+    "bill_length_mm_vs_body_mass_g": {
+      "x": "bill_length_mm",
+      "y": "body_mass_g",
+      "x_unit": "mm",
+      "y_unit": "g",
+      "points": [
+        {
+          "x": 45.6,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.9,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 34.4,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.6,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.5,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 54.3,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.5,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.9,
+          "y": 5600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 4800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.6,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.9,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.0,
+          "y": 4725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.4,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.1,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.9,
+          "y": 4700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.6,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.7,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 3875.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.1,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.8,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.0,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.3,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.3,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.2,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.8,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.1,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.3,
+          "y": 4350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.9,
+          "y": 3625.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.1,
+          "y": 5050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.1,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 4500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.2,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.1,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.0,
+          "y": 4350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.6,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.4,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.8,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 48.4,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.8,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.3,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.9,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.9,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.4,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.2,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.2,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.5,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.8,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.5,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.3,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.2,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 3750.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 34.5,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.0,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.4,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.8,
+          "y": 4450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.7,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.8,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 4450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.2,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.6,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.0,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.5,
+          "y": 4875.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.8,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.2,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.9,
+          "y": 2700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 4550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.6,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.9,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.5,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.3,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.4,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 40.3,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.8,
+          "y": 3275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.0,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 4925.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.6,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.4,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.7,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 46.1,
+          "y": 4500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.8,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 6000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.7,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.2,
+          "y": 4400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.4,
+          "y": 2850.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.8,
+          "y": 4550.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 47.3,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 4050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.2,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.5,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.3,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.1,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.1,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.7,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.7,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.8,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.3,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.7,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.3,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.3,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.2,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.5,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 2975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.0,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 37.3,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.2,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.5,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.3,
+          "y": 4575.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.2,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 51.0,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.9,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.1,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 35.7,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.7,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.5,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.2,
+          "y": 4375.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.6,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.3,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.2,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.8,
+          "y": 4650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 49.0,
+          "y": 4300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 53.4,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.5,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.6,
+          "y": 4900.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.2,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.1,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.8,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.1,
+          "y": 3825.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 3075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 43.8,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.2,
+          "y": 4675.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 44.5,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.1,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.3,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.8,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.3,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 43.2,
+          "y": 4775.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.6,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 34.6,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.6,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 37.8,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.7,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.9,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.1,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 51.1,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.2,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.4,
+          "y": 5750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 55.1,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 46.4,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 58.0,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.5,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 36.2,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.6,
+          "y": 5800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 49.6,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.5,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.5,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.5,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 38.8,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.2,
+          "y": 3975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.0,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.1,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.1,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.3,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 41.6,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.6,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 38.1,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.2,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 35.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 33.5,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 3200.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.7,
+          "y": 3725.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 50.8,
+          "y": 4450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 39.6,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 52.5,
+          "y": 5450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.7,
+          "y": 3725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.5,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.6,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.8,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.6,
+          "y": 3850.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.4,
+          "y": 4800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 42.7,
+          "y": 3950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 48.4,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 52.0,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.5,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 55.8,
+          "y": 4000.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.8,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 53.5,
+          "y": 4500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.8,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.9,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 38.7,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 41.4,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.5,
+          "y": 4475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.7,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 36.7,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.2,
+          "y": 4975.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.5,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 42.2,
+          "y": 4275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 48.1,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.8,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.6,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.6,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 45.4,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 33.1,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.5,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 49.2,
+          "y": 6300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 50.5,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 43.4,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.5,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 40.1,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 46.7,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 44.5,
+          "y": 4100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 47.7,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.2,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 59.6,
+          "y": 6050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 41.1,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 35.7,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 39.5,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 37.8,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 51.3,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 45.7,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 45.2,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 42.7,
+          "y": 4075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 40.9,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 47.4,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 39.0,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 36.7,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 50.6,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        }
+      ]
+    },
+    "bill_depth_mm_vs_flipper_length_mm": {
+      "x": "bill_depth_mm",
+      "y": "flipper_length_mm",
+      "x_unit": "mm",
+      "y_unit": "mm",
+      "points": [
+        {
+          "x": 20.3,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 172.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.4,
+          "y": 194.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 231.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.7,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 20.7,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.5,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.6,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 203.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.6,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.2,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.7,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 202.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 21.1,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.0,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.1,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.8,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 207.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.7,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.7,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.2,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.7,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.1,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.1,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.6,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.8,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.3,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.4,
+          "y": 203.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.4,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.3,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.3,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.2,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.6,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.1,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.1,
+          "y": 228.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.1,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.2,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.7,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.5,
+          "y": 189.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.1,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.6,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.3,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.2,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.9,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 181.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.4,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.3,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.2,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.8,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.3,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.5,
+          "y": 194.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.0,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.8,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.6,
+          "y": 192.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.9,
+          "y": 229.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.5,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.5,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.5,
+          "y": 206.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.2,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.5,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.2,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.7,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.6,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.2,
+          "y": 211.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.6,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.0,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.3,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 20.3,
+          "y": 194.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.2,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.1,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 205.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.8,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.9,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.2,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.3,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.8,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.5,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.7,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.7,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 208.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.4,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.2,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.3,
+          "y": 194.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.5,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.9,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 21.1,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.3,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 179.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.1,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.8,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 182.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.1,
+          "y": 202.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.0,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.8,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.1,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.8,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.9,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 189.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.1,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.1,
+          "y": 224.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.8,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.9,
+          "y": 203.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.4,
+          "y": 223.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.4,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.1,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.6,
+          "y": 212.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.8,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.5,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.9,
+          "y": 217.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.7,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.3,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.5,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.0,
+          "y": 183.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.9,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.6,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.7,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.0,
+          "y": 210.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.8,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.1,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.3,
+          "y": 174.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.8,
+          "y": 198.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.1,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.1,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.5,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.9,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.0,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.6,
+          "y": 190.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.8,
+          "y": 181.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.2,
+          "y": 213.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.0,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.0,
+          "y": 225.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.2,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.8,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.2,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.1,
+          "y": 200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.9,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 190.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 181.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.5,
+          "y": 210.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 192.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 183.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 198.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.9,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.6,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.8,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.8,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.5,
+          "y": 201.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 20.7,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.6,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 196.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.2,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 210.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 185.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.3,
+          "y": 195.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.6,
+          "y": 211.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.7,
+          "y": 208.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.3,
+          "y": 220.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 222.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 197.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.3,
+          "y": 187.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.8,
+          "y": 207.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.8,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.9,
+          "y": 205.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 20.0,
+          "y": 190.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 196.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.0,
+          "y": 195.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.3,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.3,
+          "y": 193.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.5,
+          "y": 215.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.5,
+          "y": 197.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.1,
+          "y": 209.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 226.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 199.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 184.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.7,
+          "y": 188.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.1,
+          "y": 178.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 192.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.2,
+          "y": 221.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.4,
+          "y": 200.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.4,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.7,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.3,
+          "y": 219.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.3,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 216.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 186.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 230.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.1,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 218.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.0,
+          "y": 202.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 188.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.3,
+          "y": 180.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.2,
+          "y": 193.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.9,
+          "y": 214.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.6,
+          "y": 191.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.3,
+          "y": 196.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.8,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 212.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 191.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.8,
+          "y": 187.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 193.0,
+          "label": "Chinstrap"
+        }
+      ]
+    },
+    "bill_depth_mm_vs_body_mass_g": {
+      "x": "bill_depth_mm",
+      "y": "body_mass_g",
+      "x_unit": "mm",
+      "y_unit": "g",
+      "points": [
+        {
+          "x": 20.3,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.4,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 5600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.7,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 20.7,
+          "y": 4800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.5,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.6,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 4725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.6,
+          "y": 4700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.2,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.7,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 3875.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 21.1,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.0,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.1,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 4350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.8,
+          "y": 3625.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 5050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.7,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.7,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.2,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.7,
+          "y": 4500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.1,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.1,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.6,
+          "y": 4350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.8,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.3,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.4,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.4,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.3,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.3,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.2,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.6,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.1,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.1,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.1,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.2,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.7,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.5,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.1,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.6,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.3,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.2,
+          "y": 3750.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.9,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.4,
+          "y": 4450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.1,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 4450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.3,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.2,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.8,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.3,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.5,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.0,
+          "y": 4875.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.5,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.8,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.6,
+          "y": 2700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.9,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.5,
+          "y": 4550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.5,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.5,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.2,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.5,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 3275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.2,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 4925.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.7,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.6,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.2,
+          "y": 4500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.6,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.0,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.3,
+          "y": 6000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 20.3,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.2,
+          "y": 4400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.1,
+          "y": 2850.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 4550.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.8,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.9,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.2,
+          "y": 4050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.3,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.8,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.5,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.7,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.7,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.4,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.2,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.3,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.5,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.8,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.9,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 21.1,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.3,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.9,
+          "y": 2975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.1,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.8,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.1,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.0,
+          "y": 4575.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.8,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.1,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.8,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.9,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.5,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.1,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.1,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.8,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 4375.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.9,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.4,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.4,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.1,
+          "y": 4650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.6,
+          "y": 4300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.8,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.5,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.9,
+          "y": 4900.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.7,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.3,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.5,
+          "y": 3825.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.0,
+          "y": 3075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.9,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.6,
+          "y": 4675.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.7,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.0,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.8,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 4775.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 21.1,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.7,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.3,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.8,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 13.1,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.1,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.5,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.9,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 5750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.0,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.6,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.8,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.2,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.3,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.0,
+          "y": 5800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.2,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.1,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.8,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.2,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.1,
+          "y": 3975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.9,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.0,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 20.0,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.5,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.6,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.9,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.0,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.6,
+          "y": 3200.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.8,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.8,
+          "y": 3725.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.5,
+          "y": 4450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 20.7,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.6,
+          "y": 5450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.0,
+          "y": 3725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.2,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.7,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.3,
+          "y": 3850.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.6,
+          "y": 4800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.7,
+          "y": 3950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.3,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 17.3,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.8,
+          "y": 4000.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.8,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.9,
+          "y": 4500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 20.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.6,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.5,
+          "y": 4475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.3,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 19.3,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.5,
+          "y": 4975.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.5,
+          "y": 4275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.1,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.7,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.0,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.4,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.7,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 16.1,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.9,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 15.2,
+          "y": 6300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.4,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 14.4,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 13.7,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.9,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 15.3,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 14.3,
+          "y": 4100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.0,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 15.9,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.0,
+          "y": 6050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 19.1,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.2,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 18.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.8,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 17.3,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.2,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 13.9,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 16.6,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 18.3,
+          "y": 4075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 16.8,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 14.6,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 17.1,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 18.8,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 19.4,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        }
+      ]
+    },
+    "flipper_length_mm_vs_body_mass_g": {
+      "x": "flipper_length_mm",
+      "y": "body_mass_g",
+      "x_unit": "mm",
+      "y_unit": "g",
+      "points": [
+        {
+          "x": 191.0,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 172.0,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 184.0,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 219.0,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 194.0,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 182.0,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 220.0,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 231.0,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 187.0,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 228.0,
+          "y": 5600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 186.0,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 208.0,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 210.0,
+          "y": 4800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 215.0,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 190.0,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 203.0,
+          "y": 4725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 213.0,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 228.0,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 196.0,
+          "y": 4700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 193.0,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 202.0,
+          "y": 3875.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 195.0,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 218.0,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 178.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 210.0,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 193.0,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 196.0,
+          "y": 4350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 181.0,
+          "y": 3625.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 186.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 207.0,
+          "y": 5050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 225.0,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 196.0,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 178.0,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 218.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 220.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 182.0,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 197.0,
+          "y": 4500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 184.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 208.0,
+          "y": 4350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 193.0,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 224.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 198.0,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 203.0,
+          "y": 4625.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 215.0,
+          "y": 5150.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 222.0,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 213.0,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 216.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 189.0,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 213.0,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 195.0,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 228.0,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 185.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 189.0,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 187.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 184.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 218.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 197.0,
+          "y": 3750.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 187.0,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 224.0,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 181.0,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 198.0,
+          "y": 4450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 193.0,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 210.0,
+          "y": 4450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 210.0,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 191.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 215.0,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 220.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 194.0,
+          "y": 4200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 4875.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 197.0,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 197.0,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 192.0,
+          "y": 2700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 229.0,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 210.0,
+          "y": 4550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 191.0,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 206.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 209.0,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 190.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 201.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 195.0,
+          "y": 3250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 191.0,
+          "y": 3275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 4250.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 214.0,
+          "y": 4925.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 186.0,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 221.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 195.0,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 211.0,
+          "y": 4500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 201.0,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 215.0,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 220.0,
+          "y": 6000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 194.0,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 188.0,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 4400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 184.0,
+          "y": 2850.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 205.0,
+          "y": 4550.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 216.0,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 210.0,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 192.0,
+          "y": 4050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 192.0,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 230.0,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 208.0,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 215.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 225.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 203.0,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 210.0,
+          "y": 4700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 208.0,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 209.0,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 187.0,
+          "y": 3150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 194.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 185.0,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 217.0,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 198.0,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 196.0,
+          "y": 4150.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 179.0,
+          "y": 2975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 201.0,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 191.0,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 182.0,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 184.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 202.0,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 208.0,
+          "y": 4575.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 198.0,
+          "y": 3775.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 203.0,
+          "y": 4100.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 216.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 212.0,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 187.0,
+          "y": 3200.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 189.0,
+          "y": 3325.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 189.0,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 222.0,
+          "y": 5350.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 224.0,
+          "y": 5650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 193.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 217.0,
+          "y": 4375.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 185.0,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 203.0,
+          "y": 4050.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 223.0,
+          "y": 5950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 214.0,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 184.0,
+          "y": 4650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 4300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 219.0,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 213.0,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 217.0,
+          "y": 4900.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 193.0,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 181.0,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 215.0,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 198.0,
+          "y": 3825.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 183.0,
+          "y": 3075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 208.0,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 195.0,
+          "y": 4675.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 214.0,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 210.0,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 192.0,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 210.0,
+          "y": 4300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 197.0,
+          "y": 4775.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 210.0,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 198.0,
+          "y": 4400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 213.0,
+          "y": 4950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 174.0,
+          "y": 3400.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 198.0,
+          "y": 3500.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 215.0,
+          "y": 5000.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 215.0,
+          "y": 5100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 225.0,
+          "y": 5250.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 221.0,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 222.0,
+          "y": 5750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 230.0,
+          "y": 5850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 190.0,
+          "y": 3450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 181.0,
+          "y": 3700.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 213.0,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 187.0,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 230.0,
+          "y": 5800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 225.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 195.0,
+          "y": 3350.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 220.0,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 215.0,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 219.0,
+          "y": 4850.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 180.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 200.0,
+          "y": 3975.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 185.0,
+          "y": 3000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 181.0,
+          "y": 3175.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 197.0,
+          "y": 3300.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 210.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 192.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 183.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3425.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 198.0,
+          "y": 3950.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 190.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 190.0,
+          "y": 3600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3200.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 190.0,
+          "y": 4600.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 180.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 197.0,
+          "y": 3725.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 201.0,
+          "y": 4450.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 191.0,
+          "y": 3900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 221.0,
+          "y": 5450.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 190.0,
+          "y": 3725.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 196.0,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 199.0,
+          "y": 3750.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 210.0,
+          "y": 4200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 185.0,
+          "y": 3650.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 195.0,
+          "y": 3850.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 211.0,
+          "y": 4800.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 208.0,
+          "y": 3950.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 220.0,
+          "y": 5400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 222.0,
+          "y": 5550.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 197.0,
+          "y": 4150.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 187.0,
+          "y": 3350.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 207.0,
+          "y": 4000.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 230.0,
+          "y": 5700.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 205.0,
+          "y": 4500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 190.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 196.0,
+          "y": 3675.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 195.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 191.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 199.0,
+          "y": 4475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 3600.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 193.0,
+          "y": 3450.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 215.0,
+          "y": 4975.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 180.0,
+          "y": 3950.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 197.0,
+          "y": 4275.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 209.0,
+          "y": 5500.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 226.0,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 199.0,
+          "y": 4000.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 184.0,
+          "y": 3475.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 188.0,
+          "y": 3525.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 178.0,
+          "y": 2900.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 192.0,
+          "y": 3500.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 221.0,
+          "y": 6300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 200.0,
+          "y": 3400.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 218.0,
+          "y": 4600.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 214.0,
+          "y": 4650.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 188.0,
+          "y": 4300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 219.0,
+          "y": 5200.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 216.0,
+          "y": 4100.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 216.0,
+          "y": 4750.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 186.0,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 230.0,
+          "y": 6050.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 188.0,
+          "y": 4100.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 218.0,
+          "y": 5300.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 202.0,
+          "y": 3550.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 188.0,
+          "y": 3300.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 180.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 3650.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 214.0,
+          "y": 4400.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 191.0,
+          "y": 3250.0,
+          "label": "Chinstrap"
+        },
+        {
+          "x": 196.0,
+          "y": 4075.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 191.0,
+          "y": 3700.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 212.0,
+          "y": 4725.0,
+          "label": "Gentoo"
+        },
+        {
+          "x": 191.0,
+          "y": 3050.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 187.0,
+          "y": 3800.0,
+          "label": "Adelie"
+        },
+        {
+          "x": 193.0,
+          "y": 3800.0,
+          "label": "Chinstrap"
+        }
+      ]
+    }
+  },
+  "histograms": {
+    "bill_length_mm": {
+      "unit": "mm",
+      "edges": [
+        33.1,
+        35.75,
+        38.4,
+        41.05,
+        43.7,
+        46.35,
+        49.0,
+        51.650000000000006,
+        54.3,
+        56.95,
+        59.6
+      ],
+      "counts": {
+        "Adelie": [
+          15,
+          37,
+          42,
+          22,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Chinstrap": [
+          0,
+          0,
+          1,
+          4,
+          8,
+          7,
+          23,
+          9,
+          1,
+          1
+        ],
+        "Gentoo": [
+          0,
+          0,
+          0,
+          9,
+          27,
+          30,
+          25,
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    "bill_depth_mm": {
+      "unit": "mm",
+      "edges": [
+        13.1,
+        13.94,
+        14.78,
+        15.620000000000001,
+        16.46,
+        17.3,
+        18.14,
+        18.98,
+        19.82,
+        20.66,
+        21.5
+      ],
+      "counts": {
+        "Adelie": [
+          0,
+          0,
+          0,
+          5,
+          22,
+          30,
+          33,
+          17,
+          7,
+          7
+        ],
+        "Chinstrap": [
+          0,
+          0,
+          0,
+          0,
+          7,
+          13,
+          14,
+          13,
+          6,
+          1
+        ],
+        "Gentoo": [
+          19,
+          28,
+          26,
+          20,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flipper_length_mm": {
+      "unit": "mm",
+      "edges": [
+        172.0,
+        177.9,
+        183.8,
+        189.7,
+        195.6,
+        201.5,
+        207.4,
+        213.3,
+        219.2,
+        225.1,
+        231.0
+      ],
+      "counts": {
+        "Adelie": [
+          2,
+          16,
+          33,
+          48,
+          17,
+          3,
+          2,
+          0,
+          0,
+          0
+        ],
+        "Chinstrap": [
+          0,
+          2,
+          6,
+          18,
+          16,
+          8,
+          4,
+          0,
+          0,
+          0
+        ],
+        "Gentoo": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          31,
+          32,
+          22,
+          11
+        ]
+      }
+    },
+    "body_mass_g": {
+      "unit": "g",
+      "edges": [
+        2700.0,
+        3060.0,
+        3420.0,
+        3780.0,
+        4140.0,
+        4500.0,
+        4860.0,
+        5220.0,
+        5580.0,
+        5940.0,
+        6300.0
+      ],
+      "counts": {
+        "Adelie": [
+          10,
+          24,
+          36,
+          27,
+          16,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Chinstrap": [
+          1,
+          10,
+          21,
+          14,
+          5,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Gentoo": [
+          0,
+          0,
+          0,
+          2,
+          11,
+          24,
+          21,
+          23,
+          12,
+          5
+        ]
+      }
+    }
+  },
+  "box_plots": {
+    "bill_length_mm": {
+      "unit": "mm",
+      "species": {
+        "Adelie": {
+          "count": 121,
+          "min": 33.1,
+          "q1": 36.9,
+          "median": 39.0,
+          "q3": 40.8,
+          "max": 46.0,
+          "whisker_low": 33.1,
+          "whisker_high": 46.0,
+          "outliers": []
+        },
+        "Chinstrap": {
+          "count": 54,
+          "min": 40.9,
+          "q1": 46.425,
+          "median": 49.95,
+          "q3": 51.3,
+          "max": 58.0,
+          "whisker_low": 40.9,
+          "whisker_high": 58.0,
+          "outliers": []
+        },
+        "Gentoo": {
+          "count": 98,
+          "min": 41.7,
+          "q1": 45.5,
+          "median": 47.45,
+          "q3": 49.75,
+          "max": 59.6,
+          "whisker_low": 41.7,
+          "whisker_high": 55.9,
+          "outliers": [
+            59.6
+          ]
+        }
+      }
+    },
+    "bill_depth_mm": {
+      "unit": "mm",
+      "species": {
+        "Adelie": {
+          "count": 121,
+          "min": 15.9,
+          "q1": 17.5,
+          "median": 18.3,
+          "q3": 19.0,
+          "max": 21.5,
+          "whisker_low": 15.9,
+          "whisker_high": 21.2,
+          "outliers": [
+            21.5
+          ]
+        },
+        "Chinstrap": {
+          "count": 54,
+          "min": 16.5,
+          "q1": 17.825,
+          "median": 18.6,
+          "q3": 19.475,
+          "max": 20.7,
+          "whisker_low": 16.5,
+          "whisker_high": 20.7,
+          "outliers": []
+        },
+        "Gentoo": {
+          "count": 98,
+          "min": 13.1,
+          "q1": 14.2,
+          "median": 14.8,
+          "q3": 15.674999999999999,
+          "max": 17.1,
+          "whisker_low": 13.1,
+          "whisker_high": 17.1,
+          "outliers": []
+        }
+      }
+    },
+    "flipper_length_mm": {
+      "unit": "mm",
+      "species": {
+        "Adelie": {
+          "count": 121,
+          "min": 172.0,
+          "q1": 186.0,
+          "median": 190.0,
+          "q3": 195.0,
+          "max": 210.0,
+          "whisker_low": 174.0,
+          "whisker_high": 208.0,
+          "outliers": [
+            172.0,
+            210.0
+          ]
+        },
+        "Chinstrap": {
+          "count": 54,
+          "min": 181.0,
+          "q1": 193.0,
+          "median": 196.0,
+          "q3": 201.0,
+          "max": 212.0,
+          "whisker_low": 181.0,
+          "whisker_high": 212.0,
+          "outliers": []
+        },
+        "Gentoo": {
+          "count": 98,
+          "min": 203.0,
+          "q1": 212.0,
+          "median": 216.0,
+          "q3": 221.0,
+          "max": 231.0,
+          "whisker_low": 203.0,
+          "whisker_high": 231.0,
+          "outliers": []
+        }
+      }
+    },
+    "body_mass_g": {
+      "unit": "g",
+      "species": {
+        "Adelie": {
+          "count": 121,
+          "min": 2850.0,
+          "q1": 3350.0,
+          "median": 3700.0,
+          "q3": 4000.0,
+          "max": 4775.0,
+          "whisker_low": 2850.0,
+          "whisker_high": 4775.0,
+          "outliers": []
+        },
+        "Chinstrap": {
+          "count": 54,
+          "min": 2700.0,
+          "q1": 3500.0,
+          "median": 3712.5,
+          "q3": 4037.5,
+          "max": 4800.0,
+          "whisker_low": 2700.0,
+          "whisker_high": 4800.0,
+          "outliers": []
+        },
+        "Gentoo": {
+          "count": 98,
+          "min": 3950.0,
+          "q1": 4700.0,
+          "median": 5025.0,
+          "q3": 5487.5,
+          "max": 6300.0,
+          "whisker_low": 3950.0,
+          "whisker_high": 6300.0,
+          "outliers": []
+        }
+      }
+    }
+  },
+  "correlation": {
+    "method": "pearson",
+    "unit": "unitless",
+    "features": [
+      "bill_length_mm",
+      "bill_depth_mm",
+      "flipper_length_mm",
+      "body_mass_g"
+    ],
+    "matrix": [
+      [
+        1.0,
+        -0.23485054003525394,
+        0.664591742542222,
+        0.5975232190571362
+      ],
+      [
+        -0.23485054003525394,
+        1.0,
+        -0.5895342460283544,
+        -0.4796232491923411
+      ],
+      [
+        0.664591742542222,
+        -0.5895342460283544,
+        1.0,
+        0.8669489624212315
+      ],
+      [
+        0.5975232190571362,
+        -0.4796232491923411,
+        0.8669489624212315,
+        1.0
+      ]
+    ],
+    "sample_count": 273
+  },
+  "confusion_matrix_orientation": "rows=true, columns=predicted; labels are in the supplied order",
+  "tuning_metric_definition": "Mean of per-fold scores on the same stratified training folds; baseline uses estimator defaults plus fixed reproducibility/probability options; after is best grid candidate by mean macro F1. No test scores are used.",
+  "tuning_metric_units": "0–1 (higher is better); std is population standard deviation across five folds"
+}

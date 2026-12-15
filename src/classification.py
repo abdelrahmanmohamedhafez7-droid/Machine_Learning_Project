@@ -812,7 +812,9 @@ def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_D
     write_json(report_dir / "metrics.json", metrics)
     write_json(report_dir / "charts.json", charts)
     write_json(report_dir / "classification_reports.json", reports)
-    (report_dir / "classification_reports.txt").write_text("\n\n".join(text_reports) + "\n", encoding="utf-8")
+    (report_dir / "classification_reports.txt").write_text(
+        "\n\n".join(report.rstrip() for report in text_reports) + "\n", encoding="utf-8"
+    )
     write_json(report_dir / "split.json", split)
     write_json(report_dir / "training_details.json", details)
     distributions = {
@@ -830,10 +832,10 @@ def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_D
     }
 
 
-def load_model(model_id, model_dir=MODEL_DIR):
+def load_model(model_id, model_dir=None):
     if model_id not in MODEL_IDS:
         raise ValueError(f"Unknown model_id {model_id!r}. Choose from {', '.join(MODEL_IDS)}.")
-    path = Path(model_dir) / f"{model_id}.joblib"
+    path = Path(MODEL_DIR if model_dir is None else model_dir) / f"{model_id}.joblib"
     if not path.is_file():
         raise FileNotFoundError(
             f"Classification model '{model_id}' is not available: {path}. Run 'python -m src.classification train'."
