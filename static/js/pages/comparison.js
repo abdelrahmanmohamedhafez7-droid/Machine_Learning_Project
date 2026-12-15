@@ -2,6 +2,493 @@
 (function () {
   "use strict";
 
+  // -------------------------------------------------------------------------
+  // Pure adapter helpers (also exported on window.MLStudioAdapters for testing)
+  // -------------------------------------------------------------------------
+
+  function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === "" || typeof value === "boolean") {
+      return null;
+    }
+    const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function normalizePartition(raw) {
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    const s = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    if (s.includes("test") || s === "held_out" || s === "holdout_test") return "test";
+    if (s.includes("val") && !s.includes("cross")) return "validation";
+    if (s === "cv" || s.includes("cross_val") || s.includes("fold") || s.includes("train_cv")) return "cv";
+    if (s === "train" || s === "training") return "train";
+    return s;
+  }
+
+  function partitionDisplayLabel(raw, canonical) {
+    if (canonical === "cv") return raw && String(raw).trim() ? String(raw).trim() : "Cross-Validation";
+    if (canonical === "validation") return raw && String(raw).trim() ? String(raw).trim() : "Validation Split";
+    if (canonical === "test") return raw && String(raw).trim() ? String(raw).trim() : "Held-out Test";
+    if (canonical === "train") return "Training Split";
+    return raw ? String(raw).trim() : "Unspecified Partition";
+  }
+
+  function normalizeProtocol(raw) {
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    return raw.trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function isEpochRecordArray(val) {
+    return (
+      Array.isArray(val) &&
+      val.length > 0 &&
+      val.every((item) => item && typeof item === "object" && !Array.isArray(item))
+    );
+  }
+
+  function isHistoryDict(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    const historyKeys = [
+      "epochs",
+      "epoch",
+      "train_sizes",
+      "labels",
+      "steps",
+      "accuracy",
+      "train_accuracy",
+      "val_accuracy",
+      "loss",
+      "train_loss",
+      "val_loss",
+      "train_score",
+      "val_score",
+      "score",
+      "series",
+    ];
+    return historyKeys.some((k) => k in obj && (Array.isArray(obj[k]) || k === "series"));
+  }
+
+  function extractSingleHistory(rawInput) {
+    const empty = {
+      labels: [],
+      xLabel: "Epoch",
+      accuracyLabel: "Accuracy / Score",
+      lossLabel: "Loss",
+      accuracySeries: [],
+      lossSeries: [],
+    };
+    if (!rawInput) return empty;
+
+    // Unwrap nested .history dict if provided
+    const src =
+      rawInput && typeof rawInput === "object" && !Array.isArray(rawInput) && rawInput.history && typeof rawInput.history === "object"
+        ? { ...rawInput.history, x_label: rawInput.x_label || rawInput.history.x_label, y_label: rawInput.y_label || rawInput.history.y_label }
+        : rawInput;
+
+    // Format A: Array of epoch records ([{epoch, accuracy/train_accuracy, val_accuracy, loss/train_loss, val_loss}])
+    if (isEpochRecordArray(src)) {
+      const labels = src.map((rec, i) => (rec.epoch !== undefined && rec.epoch !== null ? rec.epoch : rec.step !== undefined && rec.step !== null ? rec.step : i + 1));
+      const keyDefs = [
+        { key: "accuracy", label: "Accuracy", group: "accuracy" },
+        { key: "train_accuracy", label: "Train Accuracy", group: "accuracy" },
+        { key: "val_accuracy", label: "Val Accuracy", group: "accuracy" },
+        { key: "train_score", label: "Train Score", group: "accuracy" },
+        { key: "val_score", label: "Val Score", group: "accuracy" },
+        { key: "score", label: "Score", group: "accuracy" },
+        { key: "loss", label: "Loss", group: "loss" },
+        { key: "train_loss", label: "Train Loss", group: "loss" },
+        { key: "val_loss", label: "Val Loss", group: "loss" },
+      ];
+      const accuracySeries = [];
+      const lossSeries = [];
+      keyDefs.forEach((def) => {
+        if (src.some((rec) => def.key in rec)) {
+          const data = src.map((rec) => toFiniteNumber(rec[def.key]));
+          if (data.some((v) => v !== null)) {
+            const target = def.group === "loss" ? lossSeries : accuracySeries;
+            target.push({ label: def.label, data });
+          }
+        }
+      });
+      return { ...empty, labels, accuracySeries, lossSeries };
+    }
+
+    if (typeof src !== "object" || Array.isArray(src)) return empty;
+
+    // Format D: Generic { labels, series: [{ label, data, kind? }] }
+    if (Array.isArray(src.series)) {
+      const accuracySeries = [];
+      const lossSeries = [];
+      src.series.forEach((s, idx) => {
+        if (!s || typeof s !== "object") return;
+        const arr = Array.isArray(s.data) ? s.data : Array.isArray(s.values) ? s.values : null;
+        if (!arr) return;
+        const data = arr.map(toFiniteNumber);
+        if (!data.some((v) => v !== null)) return;
+        const label = s.label || `Series ${idx + 1}`;
+        const kindHint = String(s.kind || s.metric || s.group || "").toLowerCase();
+        const isLoss =
+          kindHint === "loss" ||
+          kindHint === "error" ||
+          (!kindHint && /\b(loss|error|mse|mae|rmse|cross.?entropy)\b/i.test(label));
+        if (isLoss) lossSeries.push({ label, data });
+        else accuracySeries.push({ label, data });
+      });
+      const longest = Math.max(
+        0,
+        ...accuracySeries.map((s) => s.data.length),
+        ...lossSeries.map((s) => s.data.length)
+      );
+      const rawLabels = src.labels || src.epochs || src.epoch || src.train_sizes || src.steps || [];
+      const labels = rawLabels.length ? rawLabels : Array.from({ length: longest }, (_, i) => i + 1);
+      return {
+        labels,
+        xLabel: src.x_label || (src.train_sizes ? "Training Set Size" : "Epoch / Step"),
+        accuracyLabel: src.accuracy_label || src.y_label || "Accuracy / Score",
+        lossLabel: src.loss_label || "Loss",
+        accuracySeries,
+        lossSeries,
+      };
+    }
+
+    // Format C (or inside Format B): History dictionary with parallel arrays
+    const accDefs = [
+      ["accuracy", "Accuracy"],
+      ["train_accuracy", "Train Accuracy"],
+      ["val_accuracy", "Val Accuracy"],
+      ["train_score", "Train Score"],
+      ["val_score", "Val Score"],
+      ["score", "Score"],
+    ];
+    const lossDefs = [
+      ["loss", "Loss"],
+      ["train_loss", "Train Loss"],
+      ["val_loss", "Val Loss"],
+    ];
+    const accuracySeries = [];
+    const lossSeries = [];
+
+    accDefs.forEach(([key, label]) => {
+      if (Array.isArray(src[key])) {
+        const data = src[key].map(toFiniteNumber);
+        if (data.some((v) => v !== null)) accuracySeries.push({ label, data });
+      }
+    });
+    lossDefs.forEach(([key, label]) => {
+      if (Array.isArray(src[key])) {
+        const data = src[key].map(toFiniteNumber);
+        if (data.some((v) => v !== null)) lossSeries.push({ label, data });
+      }
+    });
+
+    const rawLabels = src.epochs || src.epoch || src.train_sizes || src.labels || src.steps || [];
+    const longest = Math.max(
+      0,
+      ...accuracySeries.map((s) => s.data.length),
+      ...lossSeries.map((s) => s.data.length)
+    );
+    const labels = Array.isArray(rawLabels) && rawLabels.length
+      ? rawLabels
+      : Array.from({ length: longest }, (_, i) => i + 1);
+
+    return {
+      labels,
+      xLabel: src.x_label || (Array.isArray(src.train_sizes) && src.train_sizes.length ? "Training Set Size" : "Epoch"),
+      accuracyLabel: src.accuracy_label || src.y_label || "Accuracy / Score",
+      lossLabel: src.loss_label || "Loss",
+      accuracySeries,
+      lossSeries,
+    };
+  }
+
+  function normalizeLearningCurves(charts) {
+    const raw = (charts && (charts.learning_curves || charts.training_history)) || null;
+    if (!raw) return { modelIds: [], histories: {} };
+
+    const histories = {};
+
+    // Flat array of epoch records
+    if (isEpochRecordArray(raw)) {
+      const parsed = extractSingleHistory(raw);
+      if (parsed.accuracySeries.length || parsed.lossSeries.length) {
+        histories.default = parsed;
+      }
+      return { modelIds: Object.keys(histories), histories };
+    }
+
+    if (typeof raw !== "object") return { modelIds: [], histories: {} };
+
+    // Flat history dict or generic { labels, series }
+    if (isHistoryDict(raw)) {
+      const parsed = extractSingleHistory(raw);
+      if (parsed.accuracySeries.length || parsed.lossSeries.length) {
+        histories.default = parsed;
+        return { modelIds: ["default"], histories };
+      }
+    }
+
+    // Model-keyed map: { mobilenetv2: [...epoch records] | {...history dict} }
+    Object.entries(raw).forEach(([key, val]) => {
+      if (!val || typeof val !== "object") return;
+      const parsed = extractSingleHistory(val);
+      if (parsed.accuracySeries.length || parsed.lossSeries.length) {
+        histories[key] = parsed;
+      }
+    });
+
+    return { modelIds: Object.keys(histories), histories };
+  }
+
+  function extractComparableTuning(charts, models, metricId, metricsPayload, enabledSet) {
+    const chartsData = charts || {};
+    const chartTuning = chartsData.tuning_comparison || chartsData.before_after || null;
+    const isEnabled = (id) => !enabledSet || enabledSet.has(id);
+
+    const rejectedReasons = [];
+    const rows = [];
+    const seenPartitions = new Set();
+    const seenProtocols = new Set();
+    let displayPartition = null;
+    let displayProtocol = null;
+
+    if (chartTuning) {
+      const topMeta = !Array.isArray(chartTuning) && typeof chartTuning === "object" ? chartTuning : {};
+      const list = Array.isArray(chartTuning)
+        ? chartTuning
+        : Array.isArray(chartTuning.models)
+        ? chartTuning.models
+        : Array.isArray(chartTuning.items)
+        ? chartTuning.items
+        : [];
+
+      const topPartition = topMeta.partition || topMeta.split || topMeta.evaluation_partition || null;
+      const topProtocol = topMeta.protocol || topMeta.cv_protocol || topMeta.basis || null;
+      const topMetric = topMeta.metric || null;
+
+      list.forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        const mid = item.id || item.model_id;
+        if (mid && !isEnabled(mid)) return;
+
+        const bObj = item.before || item.baseline || null;
+        const aObj = item.after || item.tuned || null;
+        if (bObj === null && aObj === null) return;
+
+        // Check declared metric match when scalar values are paired with explicit metric key
+        const bMetric = item.before_metric || (bObj && typeof bObj === "object" ? bObj.metric : null) || item.metric || topMetric;
+        const aMetric = item.after_metric || (aObj && typeof aObj === "object" ? aObj.metric : null) || item.metric || topMetric;
+        if (bMetric && aMetric && String(bMetric).toLowerCase() !== String(aMetric).toLowerCase()) {
+          rejectedReasons.push(`${mid || "model"}: mismatched metrics (${bMetric} vs ${aMetric}).`);
+          return;
+        }
+        if (bMetric && typeof bObj !== "object" && String(bMetric).toLowerCase() !== metricId.toLowerCase()) {
+          // Scalar entry is for a different metric than currently selected
+          return;
+        }
+
+        // Check declared partition match (e.g., never compare CV vs Test!)
+        const rawBPart = item.before_partition || item.before_split || (bObj && typeof bObj === "object" ? bObj.partition || bObj.split : null) || item.partition || item.split || topPartition;
+        const rawAPart = item.after_partition || item.after_split || (aObj && typeof aObj === "object" ? aObj.partition || aObj.split : null) || item.partition || item.split || topPartition;
+        const bPart = normalizePartition(rawBPart);
+        const aPart = normalizePartition(rawAPart);
+        if (bPart && aPart && bPart !== aPart) {
+          rejectedReasons.push(`${mid || "model"}: mismatched partitions (${partitionDisplayLabel(rawBPart, bPart)} vs ${partitionDisplayLabel(rawAPart, aPart)}).`);
+          return;
+        }
+        if ((bPart && !aPart) || (!bPart && aPart)) {
+          rejectedReasons.push(`${mid || "model"}: partition is declared for only one side of the tuning comparison.`);
+          return;
+        }
+
+        // Check declared protocol match (e.g., 5-fold CV vs 3-fold CV or single split)
+        const rawBProto = item.before_protocol || (bObj && typeof bObj === "object" ? bObj.protocol || bObj.cv_protocol : null) || item.protocol || item.cv_protocol || topProtocol;
+        const rawAProto = item.after_protocol || (aObj && typeof aObj === "object" ? aObj.protocol || aObj.cv_protocol : null) || item.protocol || item.cv_protocol || topProtocol;
+        const bProto = normalizeProtocol(rawBProto);
+        const aProto = normalizeProtocol(rawAProto);
+        if (bProto && aProto && bProto !== aProto) {
+          rejectedReasons.push(`${mid || "model"}: mismatched CV/validation protocols (${rawBProto} vs ${rawAProto}).`);
+          return;
+        }
+        if ((bProto && !aProto) || (!bProto && aProto)) {
+          rejectedReasons.push(`${mid || "model"}: evaluation protocol is declared for only one side.`);
+          return;
+        }
+
+        const beforeVal = typeof bObj === "object" && bObj !== null ? toFiniteNumber(bObj[metricId] ?? bObj.value) : toFiniteNumber(bObj);
+        const afterVal = typeof aObj === "object" && aObj !== null ? toFiniteNumber(aObj[metricId] ?? aObj.value) : toFiniteNumber(aObj);
+        if (beforeVal === null && afterVal === null) return;
+
+        rows.push({
+          id: mid || item.name,
+          label: item.name || mid || "Model",
+          before: beforeVal,
+          after: afterVal,
+        });
+        if (bPart) {
+          seenPartitions.add(bPart);
+          displayPartition = partitionDisplayLabel(rawBPart, bPart);
+        }
+        if (bProto) {
+          seenProtocols.add(bProto);
+          displayProtocol = String(rawBProto).trim();
+        }
+      });
+
+      if (rows.length) {
+        if (seenPartitions.size > 1 || seenProtocols.size > 1) {
+          return {
+            status: "incompatible",
+            rows: [],
+            partitionLabel: null,
+            protocolLabel: null,
+            rejectedReasons: ["Tuning entries span inconsistent partitions or protocols and cannot be plotted on the same baseline."],
+          };
+        }
+        return {
+          status: "comparable",
+          rows,
+          partitionLabel: displayPartition || "Declared partition",
+          protocolLabel: displayProtocol || "Matching protocol",
+          rejectedReasons,
+        };
+      }
+      if (rejectedReasons.length) {
+        return {
+          status: "incompatible",
+          rows: [],
+          partitionLabel: null,
+          protocolLabel: null,
+          rejectedReasons,
+        };
+      }
+    }
+
+    // Inline fallback inside metrics.json:
+    // ONLY plot when both sides explicitly declare matching partition AND protocol (or dedicated CV-vs-CV pairs).
+    const testPart = normalizePartition((metricsPayload && metricsPayload.partition) || "test");
+    const testProto = normalizeProtocol(metricsPayload && metricsPayload.protocol);
+
+    (models || []).forEach((m) => {
+      if (!m || !isEnabled(m.id)) return;
+
+      // Preferred safe inline pair: baseline_cv_metrics vs tuned_cv_metrics
+      if (m.baseline_cv_metrics && m.tuned_cv_metrics) {
+        const bv = toFiniteNumber(m.baseline_cv_metrics[metricId]);
+        const av = toFiniteNumber(m.tuned_cv_metrics[metricId]);
+        if (bv !== null || av !== null) {
+          rows.push({ id: m.id, label: m.name || m.id, before: bv, after: av });
+          seenPartitions.add("cv");
+          displayPartition = "Cross-Validation";
+          const proto = m.cv_protocol || (metricsPayload && metricsPayload.protocol) || "Matching CV";
+          seenProtocols.add(normalizeProtocol(proto));
+          displayProtocol = String(proto);
+        }
+        return;
+      }
+
+      // Legacy inline pair: baseline_metrics/before_tuning vs metrics/after_tuning
+      const beforeDict = m.baseline_metrics || m.before_tuning || null;
+      if (!beforeDict) return;
+      const bv = toFiniteNumber(beforeDict[metricId]);
+      const av = toFiniteNumber((m.after_tuning || m.metrics || {})[metricId]);
+      if (bv === null && av === null) return;
+
+      const rawBPart = m.baseline_partition || beforeDict.partition || beforeDict.split || null;
+      const rawAPart = m.after_partition || (m.after_tuning && (m.after_tuning.partition || m.after_tuning.split)) || m.metrics_partition || (metricsPayload && metricsPayload.partition) || "test";
+      const bPart = normalizePartition(rawBPart);
+      const aPart = normalizePartition(rawAPart) || testPart;
+
+      const rawBProto = m.baseline_protocol || beforeDict.protocol || beforeDict.cv_protocol || null;
+      const rawAProto = m.after_protocol || (m.after_tuning && (m.after_tuning.protocol || m.after_tuning.cv_protocol)) || m.protocol || (metricsPayload && metricsPayload.protocol) || null;
+      const bProto = normalizeProtocol(rawBProto);
+      const aProto = normalizeProtocol(rawAProto) || testProto;
+
+      if (!bPart || bPart !== aPart) {
+        rejectedReasons.push(
+          `${m.name || m.id}: baseline partition (${rawBPart || "unspecified"}) does not match tuned partition (${rawAPart || "held-out test"}). Baseline CV/validation scores are not plotted against test scores.`
+        );
+        return;
+      }
+      if (bProto && aProto && bProto !== aProto) {
+        rejectedReasons.push(
+          `${m.name || m.id}: mismatched protocols (${rawBProto} vs ${rawAProto}).`
+        );
+        return;
+      }
+
+      rows.push({ id: m.id, label: m.name || m.id, before: bv, after: av });
+      seenPartitions.add(bPart);
+      displayPartition = partitionDisplayLabel(rawBPart, bPart);
+      if (bProto) {
+        seenProtocols.add(bProto);
+        displayProtocol = String(rawBProto).trim();
+      }
+    });
+
+    if (rows.length) {
+      return {
+        status: "comparable",
+        rows,
+        partitionLabel: displayPartition || "Matching partition",
+        protocolLabel: displayProtocol || "Matching protocol",
+        rejectedReasons,
+      };
+    }
+    if (rejectedReasons.length) {
+      return {
+        status: "incompatible",
+        rows: [],
+        partitionLabel: null,
+        protocolLabel: null,
+        rejectedReasons,
+      };
+    }
+    return {
+      status: "unavailable",
+      rows: [],
+      partitionLabel: null,
+      protocolLabel: null,
+      rejectedReasons: [],
+    };
+  }
+
+  function sortLeaderboardModels(models, metricId, higherIsBetter) {
+    const sorted = [...(models || [])].sort((a, b) => {
+      const av = toFiniteNumber(a && a.metrics ? a.metrics[metricId] : null);
+      const bv = toFiniteNumber(b && b.metrics ? b.metrics[metricId] : null);
+      if (av === null && bv === null) return 0;
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return higherIsBetter ? bv - av : av - bv;
+    });
+    let nextRank = 1;
+    return sorted.map((m) => {
+      const val = toFiniteNumber(m && m.metrics ? m.metrics[metricId] : null);
+      return {
+        model: m,
+        value: val,
+        rank: val === null ? null : nextRank++,
+      };
+    });
+  }
+
+  if (typeof window !== "undefined") {
+    window.MLStudioAdapters = {
+      toFiniteNumber,
+      normalizePartition,
+      normalizeLearningCurves,
+      extractComparableTuning,
+      sortLeaderboardModels,
+    };
+  }
+
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  // -------------------------------------------------------------------------
+  // Comparison Studio UI controller
+  // -------------------------------------------------------------------------
+
   const { readJsonScript, apiFetch, renderCallout, renderEmptyState, formatMetric, escapeHtml } =
     window.MLStudio;
   const { PALETTE, baseOptions, zoomPluginConfig, mount, destroy, renderConfusionMatrixHTML } =
@@ -31,11 +518,15 @@
     const testCountEl = document.getElementById("compTestCount");
     const basisEl = document.getElementById("compSelectionBasis");
     const sourceBadge = document.getElementById("compSourceBadge");
+    const partitionBadge = document.getElementById("compPartitionBadge");
 
     const barWrap = document.getElementById("compBarWrap");
     const barEmpty = document.getElementById("compBarEmpty");
     const tuningWrap = document.getElementById("compTuningWrap");
     const tuningEmpty = document.getElementById("compTuningEmpty");
+    const tuningNote = document.getElementById("compTuningNote");
+    const tuningProtocolBadge = document.getElementById("compTuningProtocolBadge");
+    const tuningSub = document.getElementById("compTuningSub");
 
     const regDiag = document.getElementById("compRegDiag");
     const regDiagSelect = document.getElementById("regDiagModelSelect");
@@ -48,7 +539,13 @@
     const cmGrid = document.getElementById("compCmGrid");
     const cmEmpty = document.getElementById("compCmEmpty");
 
-    const learningWrap = document.getElementById("compLearningWrap");
+    const learningModelSelect = document.getElementById("learningModelSelect");
+    const learningGrid = document.getElementById("compLearningGrid");
+    const learningAccPanel = document.getElementById("compLearningAccPanel");
+    const learningLossPanel = document.getElementById("compLearningLossPanel");
+    const learningAccTitle = document.getElementById("compLearningAccTitle");
+    const learningLossTitle = document.getElementById("compLearningLossTitle");
+    const learningSub = document.getElementById("compLearningSub");
     const learningEmpty = document.getElementById("compLearningEmpty");
 
     const lbHead = document.getElementById("compLeaderboardHead");
@@ -109,57 +606,20 @@
         .join("");
     }
 
-    function findTuningSeries(models) {
-      const chartsData = chartsPayload && chartsPayload.ready ? chartsPayload.charts : {};
-      const chartTuning = chartsData.tuning_comparison || chartsData.before_after || null;
-      const metricId = activeMetricSpec().id;
-
-      // Option 1: explicit charts.json tuning_comparison array or object
-      if (chartTuning && Array.isArray(chartTuning.models || chartTuning)) {
-        const list = chartTuning.models || chartTuning;
-        const rows = list
-          .filter((item) => item && enabledModels.has(item.id || item.model_id))
-          .map((item) => {
-            const bObj = item.before || item.baseline || {};
-            const aObj = item.after || item.tuned || {};
-            const beforeVal = typeof bObj === "number" ? bObj : bObj[metricId];
-            const afterVal = typeof aObj === "number" ? aObj : aObj[metricId];
-            return {
-              label: item.name || item.id || item.model_id,
-              before: beforeVal !== undefined && beforeVal !== null ? Number(beforeVal) : null,
-              after: afterVal !== undefined && afterVal !== null ? Number(afterVal) : null,
-            };
-          })
-          .filter((r) => Number.isFinite(r.before) || Number.isFinite(r.after));
-        if (rows.length) return rows;
-      }
-
-      // Option 2: inline before/after inside metrics.json models
-      const inlineRows = (models || [])
-        .filter((m) => enabledModels.has(m.id))
-        .map((m) => {
-          const b = (m.baseline_metrics || m.before_tuning || {})[metricId];
-          const a = (m.metrics || m.after_tuning || {})[metricId];
-          return {
-            label: m.name || m.id,
-            before: b !== undefined && b !== null ? Number(b) : null,
-            after: a !== undefined && a !== null ? Number(a) : null,
-          };
-        })
-        .filter((r) => Number.isFinite(r.before));
-      return inlineRows;
-    }
-
     function renderMetricsAndCharts() {
       const spec = taskSpec();
       const metric = activeMetricSpec();
       const ready = Boolean(metricsPayload && metricsPayload.ready && Array.isArray(metricsPayload.models) && metricsPayload.models.length);
+      const declaredPart = metricsPayload && metricsPayload.partition ? partitionDisplayLabel(metricsPayload.partition, normalizePartition(metricsPayload.partition)) : "Held-out Test";
 
-      bestScoreLabel.textContent = `Top ${metric.label}`;
+      bestScoreLabel.textContent = `${declaredPart} ${metric.label} (Selected Best)`;
       document.getElementById("compBarTitle").textContent = `${spec.short_title} — ${metric.label}`;
-      document.getElementById("compBarSub").textContent = metric.higher_is_better
-        ? "Higher values indicate stronger test performance."
-        : "Lower values indicate smaller prediction error.";
+      document.getElementById("compBarSub").textContent = `${declaredPart} evaluation. ${
+        metric.higher_is_better
+          ? "Higher values indicate stronger performance."
+          : "Lower values indicate smaller error."
+      } Missing values stay blank.`;
+      partitionBadge.textContent = declaredPart;
 
       if (!ready) {
         bestModelEl.textContent = "—";
@@ -167,6 +627,9 @@
         testCountEl.textContent = "—";
         basisEl.textContent = "Not ready";
         sourceBadge.textContent = `Awaiting ${spec.metrics_path}`;
+        tuningProtocolBadge.className = "badge badge-neutral";
+        tuningProtocolBadge.textContent = "Protocol: —";
+        tuningNote.classList.add("hidden");
         destroy("compBarChart");
         destroy("compTuningChart");
         toggleVis(false, barWrap, barEmpty, {
@@ -175,7 +638,7 @@
         });
         toggleVis(false, tuningWrap, tuningEmpty, {
           title: "No tuning comparison supplied",
-          message: `Will render automatically once before/after tuning scores are included by track ${spec.track}.`,
+          message: `Will render automatically once matching before/after tuning scores are included by track ${spec.track}.`,
         });
         lbHead.innerHTML = `<th>Rank</th><th>Model</th>${spec.metric_options.map((m) => `<th>${escapeHtml(m.label)}</th>`).join("")}`;
         lbBody.innerHTML = `<tr><td colspan="${spec.metric_options.length + 2}" class="text-muted" style="text-align:center; padding:28px;">Artifact <code>${escapeHtml(spec.metrics_path)}</code> is not yet available.</td></tr>`;
@@ -186,11 +649,12 @@
       const visibleModels = allModels.filter((m) => enabledModels.has(m.id));
       sourceBadge.textContent = `Source: ${metricsPayload.source || spec.metrics_path}`;
       testCountEl.textContent = metricsPayload.test_count ?? "—";
-      basisEl.textContent = metricsPayload.selection_basis || "Validation / CV";
+      basisEl.textContent = metricsPayload.selection_basis || "Training CV / Validation";
 
+      // Authoritative best_model_id from metrics.json (selected on training CV/validation — never re-picked from test!)
       const bestObj = allModels.find((m) => m.id === metricsPayload.best_model_id);
       bestModelEl.textContent = bestObj ? bestObj.name || bestObj.id : metricsPayload.best_model_id || "—";
-      const bestVal = bestObj && bestObj.metrics ? bestObj.metrics[metric.id] : null;
+      const bestVal = bestObj && bestObj.metrics ? toFiniteNumber(bestObj.metrics[metric.id]) : null;
       bestScoreEl.textContent = formatMetric(bestVal, metric.format);
 
       // Bar chart
@@ -208,11 +672,8 @@
             labels: visibleModels.map((m) => m.name || m.id),
             datasets: [
               {
-                label: metric.label,
-                data: visibleModels.map((m) => {
-                  const v = m.metrics ? m.metrics[metric.id] : null;
-                  return v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : null;
-                }),
+                label: `${declaredPart} ${metric.label}`,
+                data: visibleModels.map((m) => (m.metrics ? toFiniteNumber(m.metrics[metric.id]) : null)),
                 backgroundColor: visibleModels.map((m) => {
                   const idx = spec.models.findIndex((s) => s.id === m.id);
                   return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
@@ -222,79 +683,112 @@
               },
             ],
           },
-          options: {
-            ...baseOptions({
-              scales: {
-                x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 25 } },
-                y: {
-                  beginAtZero: true,
-                  grid: { color: t.grid },
-                  ticks: {
-                    color: t.tick,
-                    callback: (v) => (metric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v),
-                  },
-                },
-              },
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  callbacks: {
-                    label: (ctx) => `${metric.label}: ${formatMetric(ctx.raw, metric.format)}`,
-                  },
-                },
-              },
-            }),
-          },
-        }));
-      }
-
-      // Before / After tuning chart
-      const tuningRows = findTuningSeries(allModels);
-      if (!tuningRows.length) {
-        destroy("compTuningChart");
-        toggleVis(false, tuningWrap, tuningEmpty, {
-          title: "Before/after tuning not supplied",
-          message: `Current ${spec.track} artifacts do not include baseline vs. tuned ${metric.label} values.`,
-        });
-      } else {
-        toggleVis(true, tuningWrap, tuningEmpty);
-        mount("compTuningChart", "compTuningCanvas", (t) => ({
-          type: "bar",
-          data: {
-            labels: tuningRows.map((r) => r.label),
-            datasets: [
-              { label: "Before Tuning", data: tuningRows.map((r) => r.before), backgroundColor: "rgba(139,108,255,0.55)", borderColor: t.violet, borderWidth: 1, borderRadius: 8 },
-              { label: "After Tuning", data: tuningRows.map((r) => r.after), backgroundColor: "rgba(20,216,206,0.78)", borderColor: t.teal, borderWidth: 1, borderRadius: 8 },
-            ],
-          },
           options: baseOptions({
             scales: {
               x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 25 } },
-              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.tick } },
+              y: {
+                beginAtZero: true,
+                grid: { color: t.grid },
+                ticks: {
+                  color: t.tick,
+                  callback: (v) => (metric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v),
+                },
+              },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${declaredPart} ${metric.label}: ${formatMetric(ctx.raw, metric.format)}`,
+                },
+              },
             },
           }),
         }));
       }
 
-      // Leaderboard table sorted by selected metric
-      const sorted = [...allModels].sort((a, b) => {
-        const av = a.metrics && Number.isFinite(Number(a.metrics[metric.id])) ? Number(a.metrics[metric.id]) : null;
-        const bv = b.metrics && Number.isFinite(Number(b.metrics[metric.id])) ? Number(b.metrics[metric.id]) : null;
-        if (av === null && bv === null) return 0;
-        if (av === null) return 1;
-        if (bv === null) return -1;
-        return metric.higher_is_better ? bv - av : av - bv;
-      });
+      // Scientifically verified Before / After tuning chart
+      const chartsData = chartsPayload && chartsPayload.ready ? chartsPayload.charts : {};
+      const tuning = extractComparableTuning(chartsData, allModels, metric.id, metricsPayload, enabledModels);
+      if (tuning.status === "comparable" && tuning.rows.length) {
+        tuningProtocolBadge.className = "badge badge-teal";
+        tuningProtocolBadge.textContent = `${tuning.partitionLabel} · ${tuning.protocolLabel}`;
+        tuningSub.textContent = `Matched comparison (${metric.label}) evaluated on ${tuning.partitionLabel} under ${tuning.protocolLabel}.`;
+        if (tuning.rejectedReasons.length) {
+          tuningNote.classList.remove("hidden");
+          renderCallout(tuningNote, {
+            tone: "warn",
+            title: "Some entries excluded for comparability",
+            message: tuning.rejectedReasons.join(" "),
+          });
+        } else {
+          tuningNote.classList.add("hidden");
+        }
+        toggleVis(true, tuningWrap, tuningEmpty);
+        mount("compTuningChart", "compTuningCanvas", (t) => ({
+          type: "bar",
+          data: {
+            labels: tuning.rows.map((r) => r.label),
+            datasets: [
+              { label: `Before Tuning (${tuning.partitionLabel})`, data: tuning.rows.map((r) => r.before), backgroundColor: "rgba(139,108,255,0.55)", borderColor: t.violet, borderWidth: 1, borderRadius: 8 },
+              { label: `After Tuning (${tuning.partitionLabel})`, data: tuning.rows.map((r) => r.after), backgroundColor: "rgba(20,216,206,0.78)", borderColor: t.teal, borderWidth: 1, borderRadius: 8 },
+            ],
+          },
+          options: baseOptions({
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 25 } },
+              y: {
+                beginAtZero: true,
+                grid: { color: t.grid },
+                ticks: {
+                  color: t.tick,
+                  callback: (v) => (metric.format === "percent" ? `${(v * 100).toFixed(0)}%` : v),
+                },
+              },
+            },
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${formatMetric(ctx.raw, metric.format)}`,
+                },
+              },
+            },
+          }),
+        }));
+      } else if (tuning.status === "incompatible") {
+        destroy("compTuningChart");
+        tuningProtocolBadge.className = "badge badge-amber";
+        tuningProtocolBadge.textContent = "Mismatch Guard Active";
+        tuningSub.textContent = "Chart suppressed to avoid comparing incompatible metrics, partitions, or protocols.";
+        tuningNote.classList.add("hidden");
+        toggleVis(false, tuningWrap, tuningEmpty, {
+          title: "Incompatible tuning comparison suppressed",
+          message: tuning.rejectedReasons.join(" "),
+        });
+      } else {
+        destroy("compTuningChart");
+        tuningProtocolBadge.className = "badge badge-neutral";
+        tuningProtocolBadge.textContent = "Protocol: —";
+        tuningSub.textContent = "Compares baseline vs. tuned only when metric, partition, and CV/validation protocol match.";
+        tuningNote.classList.add("hidden");
+        toggleVis(false, tuningWrap, tuningEmpty, {
+          title: "Before/after tuning not supplied",
+          message: `Current ${spec.track} artifacts do not include matched baseline vs. tuned ${metric.label} scores.`,
+        });
+      }
+
+      // Leaderboard table sorted by selected metric; nulls NEVER ranked as 0!
+      const ranked = sortLeaderboardModels(allModels, metric.id, metric.higher_is_better);
       lbHead.innerHTML = `<th>Rank</th><th>Model</th><th>ID</th>${spec.metric_options.map((m) => `<th>${escapeHtml(m.label)}</th>`).join("")}`;
-      lbBody.innerHTML = sorted
-        .map((m, idx) => {
+      lbBody.innerHTML = ranked
+        .map(({ model: m, rank }) => {
           const isBest = m.id === metricsPayload.best_model_id;
           const cells = spec.metric_options
             .map((mo) => `<td class="num">${formatMetric(m.metrics ? m.metrics[mo.id] : null, mo.format)}</td>`)
             .join("");
           return `<tr class="${isBest ? "is-best" : ""}">
-            <td class="num">#${idx + 1}</td>
-            <td><strong>${escapeHtml(m.name || m.id)}</strong> ${isBest ? '<span class="badge badge-emerald">Best</span>' : ""}</td>
+            <td class="num">${rank === null ? "—" : `#${rank}`}</td>
+            <td><strong>${escapeHtml(m.name || m.id)}</strong> ${isBest ? '<span class="badge badge-emerald" title="Preserved best_model_id selected via training CV/validation">Best (CV/Val)</span>' : ""}</td>
             <td class="mono text-muted">${escapeHtml(m.id)}</td>
             ${cells}
           </tr>`;
@@ -338,12 +832,12 @@
       let pts = [];
       if (Array.isArray(rawAvp)) {
         pts = rawAvp
-          .map((d) => ({ x: Number(d.actual ?? d.y_true), y: Number(d.predicted ?? d.y_pred) }))
-          .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+          .map((d) => ({ x: toFiniteNumber(d.actual ?? d.y_true), y: toFiniteNumber(d.predicted ?? d.y_pred) }))
+          .filter((p) => p.x !== null && p.y !== null);
       } else if (rawAvp && Array.isArray(rawAvp.actual) && Array.isArray(rawAvp.predicted)) {
         pts = rawAvp.actual
-          .map((a, i) => ({ x: Number(a), y: Number(rawAvp.predicted[i]) }))
-          .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+          .map((a, i) => ({ x: toFiniteNumber(a), y: toFiniteNumber(rawAvp.predicted[i]) }))
+          .filter((p) => p.x !== null && p.y !== null);
       }
 
       if (pts.length) {
@@ -377,12 +871,12 @@
       let resPts = [];
       if (Array.isArray(rawRes)) {
         resPts = rawRes
-          .map((d) => ({ x: Number(d.predicted ?? d.y_pred), y: Number(d.residual ?? d.error) }))
-          .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+          .map((d) => ({ x: toFiniteNumber(d.predicted ?? d.y_pred), y: toFiniteNumber(d.residual ?? d.error) }))
+          .filter((p) => p.x !== null && p.y !== null);
       } else if (rawRes && Array.isArray(rawRes.predicted) && Array.isArray(rawRes.residuals)) {
         resPts = rawRes.predicted
-          .map((pv, i) => ({ x: Number(pv), y: Number(rawRes.residuals[i]) }))
-          .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+          .map((pv, i) => ({ x: toFiniteNumber(pv), y: toFiniteNumber(rawRes.residuals[i]) }))
+          .filter((p) => p.x !== null && p.y !== null);
       } else if (pts.length) {
         resPts = pts.map((p) => ({ x: p.y, y: Number((p.x - p.y).toFixed(4)) }));
       }
@@ -435,76 +929,103 @@
     }
 
     function renderLearningCurves(charts) {
-      const lc = charts.learning_curves || charts.training_history || null;
-      if (!lc) {
-        destroy("compLearningChart");
-        toggleVis(false, learningWrap, learningEmpty, {
+      const parsed = normalizeLearningCurves(charts);
+      if (!parsed.modelIds.length) {
+        learningModelSelect.classList.add("hidden");
+        learningModelSelect.innerHTML = "";
+        destroy("compLearningAccChart");
+        destroy("compLearningLossChart");
+        learningGrid.classList.add("hidden");
+        learningEmpty.classList.remove("hidden");
+        renderEmptyState(learningEmpty, {
           title: "Learning curves not supplied",
           message: `Current ${taskSpec().track} charts.json does not contain learning_curves or training_history data. Displayed only when supplied.`,
         });
         return;
       }
 
-      // Accept either {epochs: [...], train_accuracy: [...], val_accuracy: [...]} OR {series: [{label, data}]}
-      let labels = lc.epochs || lc.train_sizes || lc.labels || [];
-      let datasets = [];
+      const showSelector = parsed.modelIds.length > 1;
+      learningModelSelect.classList.toggle("hidden", !showSelector);
+      if (!parsed.modelIds.includes(learningModelSelect.value)) {
+        learningModelSelect.innerHTML = parsed.modelIds
+          .map((id) => {
+            const info = taskSpec().models.find((m) => m.id === id);
+            const label = info ? `${info.name} (${id})` : id;
+            return `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`;
+          })
+          .join("");
+      }
 
-      if (Array.isArray(lc.series)) {
-        datasets = lc.series.map((s, idx) => ({
-          label: s.label || `Series ${idx + 1}`,
-          data: s.data || s.values || [],
-          borderColor: PALETTE[idx % PALETTE.length],
-          backgroundColor: PALETTE[idx % PALETTE.length],
-          tension: 0.3,
-          pointRadius: 3,
-        }));
-      } else {
-        const candidates = [
-          ["train_accuracy", "Train Accuracy"],
-          ["val_accuracy", "Val Accuracy"],
-          ["train_loss", "Train Loss"],
-          ["val_loss", "Val Loss"],
-          ["train_score", "Train Score"],
-          ["val_score", "Validation Score"],
-        ];
-        candidates.forEach(([key, label], idx) => {
-          if (Array.isArray(lc[key])) {
-            datasets.push({
-              label,
-              data: lc[key],
+      const chosenId = learningModelSelect.value || parsed.modelIds[0];
+      const history = parsed.histories[chosenId];
+      learningEmpty.classList.add("hidden");
+      learningGrid.classList.remove("hidden");
+      learningSub.textContent =
+        chosenId === "default"
+          ? "Accuracy/score and loss rendered on separate scales. Missing values are never fabricated."
+          : `Showing recorded history for '${chosenId}' with separate accuracy/score and loss scales.`;
+
+      const hasAcc = history.accuracySeries.length > 0;
+      const hasLoss = history.lossSeries.length > 0;
+      learningAccPanel.classList.toggle("hidden", !hasAcc);
+      learningLossPanel.classList.toggle("hidden", !hasLoss);
+      learningGrid.style.gridTemplateColumns = hasAcc && hasLoss ? "" : "1fr";
+
+      if (hasAcc) {
+        learningAccTitle.textContent = history.accuracyLabel;
+        mount("compLearningAccChart", "compLearningAccCanvas", (t) => ({
+          type: "line",
+          data: {
+            labels: history.labels,
+            datasets: history.accuracySeries.map((s, idx) => ({
+              label: s.label,
+              data: s.data,
               borderColor: PALETTE[idx % PALETTE.length],
               backgroundColor: PALETTE[idx % PALETTE.length],
-              tension: 0.3,
-              pointRadius: 3,
-            });
-          }
-        });
-      }
-
-      if (!datasets.length) {
-        destroy("compLearningChart");
-        toggleVis(false, learningWrap, learningEmpty, {
-          title: "Learning curves format empty",
-          message: "No plottable series were found in learning_curves.",
-        });
-        return;
-      }
-      if (!labels.length) {
-        labels = datasets[0].data.map((_, i) => i + 1);
-      }
-
-      toggleVis(true, learningWrap, learningEmpty);
-      mount("compLearningChart", "compLearningCanvas", (t) => ({
-        type: "line",
-        data: { labels, datasets },
-        options: baseOptions({
-          plugins: { zoom: zoomPluginConfig("x") },
-          scales: {
-            x: { title: { display: true, text: lc.x_label || "Epoch / Step", color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
-            y: { title: { display: true, text: lc.y_label || "Score / Loss", color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
+              spanGaps: false,
+              tension: 0.25,
+              pointRadius: 3.5,
+            })),
           },
-        }),
-      }));
+          options: baseOptions({
+            plugins: { zoom: zoomPluginConfig("x") },
+            scales: {
+              x: { title: { display: true, text: history.xLabel, color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
+              y: { title: { display: true, text: history.accuracyLabel, color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
+            },
+          }),
+        }));
+      } else {
+        destroy("compLearningAccChart");
+      }
+
+      if (hasLoss) {
+        learningLossTitle.textContent = history.lossLabel;
+        mount("compLearningLossChart", "compLearningLossCanvas", (t) => ({
+          type: "line",
+          data: {
+            labels: history.labels,
+            datasets: history.lossSeries.map((s, idx) => ({
+              label: s.label,
+              data: s.data,
+              borderColor: PALETTE[(idx + 2) % PALETTE.length],
+              backgroundColor: PALETTE[(idx + 2) % PALETTE.length],
+              spanGaps: false,
+              tension: 0.25,
+              pointRadius: 3.5,
+            })),
+          },
+          options: baseOptions({
+            plugins: { zoom: zoomPluginConfig("x") },
+            scales: {
+              x: { title: { display: true, text: history.xLabel, color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
+              y: { beginAtZero: true, title: { display: true, text: history.lossLabel, color: t.tick }, grid: { color: t.grid }, ticks: { color: t.tick } },
+            },
+          }),
+        }));
+      } else {
+        destroy("compLearningLossChart");
+      }
     }
 
     function renderDiagnostics() {
@@ -557,8 +1078,8 @@
       } else {
         renderCallout(statusBanner, {
           tone: "ok",
-          title: `Loaded verified ${spec.dataset_name} test results`,
-          message: `Showing real evaluation artifacts from ${spec.metrics_path}${chartsPayload && chartsPayload.ready ? ` and ${spec.charts_path}` : ""}.`,
+          title: `Loaded verified ${spec.dataset_name} evaluation artifacts`,
+          message: `Showing measured results from ${spec.metrics_path}${chartsPayload && chartsPayload.ready ? ` and ${spec.charts_path}` : ""}.`,
         });
       }
 
@@ -580,6 +1101,10 @@
     metricSelect.addEventListener("change", renderMetricsAndCharts);
     refreshBtn.addEventListener("click", () => loadTask(currentTask));
     regDiagSelect.addEventListener("change", renderDiagnostics);
+    learningModelSelect.addEventListener("change", () => {
+      const charts = chartsPayload && chartsPayload.ready ? chartsPayload.charts : {};
+      renderLearningCurves(charts);
+    });
 
     togglesWrap.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-toggle-model]");

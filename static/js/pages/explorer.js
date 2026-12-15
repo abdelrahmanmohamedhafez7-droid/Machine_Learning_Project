@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const { readJsonScript, apiFetch, renderCallout, renderEmptyState, setSliderFill, escapeHtml } =
+  const { readJsonScript, apiFetch, renderCallout, renderEmptyState, setSliderFill, toFiniteNumber, escapeHtml } =
     window.MLStudio;
   const { PALETTE, baseOptions, zoomPluginConfig, mount, destroy, corrColor } = window.MLCharts;
 
@@ -445,6 +445,8 @@
 
       const distWrap = document.getElementById("dsImgDistWrap");
       const distEmpty = document.getElementById("dsImgDistEmpty");
+      const breedWrap = document.getElementById("dsImgBreedWrap");
+      const breedEmpty = document.getElementById("dsImgBreedEmpty");
       const splitBox = document.getElementById("dsImgSplitSummary");
       const galleryGrid = document.getElementById("dsImgGalleryGrid");
       const galleryEmpty = document.getElementById("dsImgGalleryEmpty");
@@ -460,11 +462,19 @@
             "Waiting for track A3 to generate reports/images/charts.json with official annotation counts and sample galleries.",
         });
         destroy("dsImgDistChart");
+        destroy("dsImgBreedChart");
         distWrap.classList.add("hidden");
         distEmpty.classList.remove("hidden");
         renderEmptyState(distEmpty, {
           title: "Class counts unavailable",
           message: "Will appear once A3 supplies class_distribution in reports/images/charts.json.",
+          icon: "image",
+        });
+        breedWrap.classList.add("hidden");
+        breedEmpty.classList.remove("hidden");
+        renderEmptyState(breedEmpty, {
+          title: "Breed counts unavailable",
+          message: "Will appear once A3 supplies breed_distribution in reports/images/charts.json.",
           icon: "image",
         });
         splitBox.innerHTML = '<p class="text-muted" style="font-size:0.86rem;">No split summary available yet.</p>';
@@ -496,7 +506,7 @@
         distWrap.classList.remove("hidden");
         distEmpty.classList.add("hidden");
         const labels = Object.keys(data.class_counts);
-        const vals = Object.values(data.class_counts).map(Number);
+        const vals = Object.values(data.class_counts).map(toFiniteNumber);
         mount("dsImgDistChart", "dsImgDistCanvas", (t) => ({
           type: "bar",
           data: {
@@ -516,6 +526,49 @@
         distWrap.classList.add("hidden");
         distEmpty.classList.remove("hidden");
         renderEmptyState(distEmpty, { title: "Class counts not provided", message: "No class_distribution key found.", icon: "image" });
+      }
+
+      // Breed distribution chart
+      if (data.breed_counts && typeof data.breed_counts === "object" && Object.keys(data.breed_counts).length) {
+        breedWrap.classList.remove("hidden");
+        breedEmpty.classList.add("hidden");
+        const entries = Object.entries(data.breed_counts)
+          .map(([k, v]) => [k, toFiniteNumber(v)])
+          .filter(([, v]) => v !== null)
+          .sort((a, b) => b[1] - a[1]);
+        if (entries.length) {
+          mount("dsImgBreedChart", "dsImgBreedCanvas", (t) => ({
+            type: "bar",
+            data: {
+              labels: entries.map(([k]) => k),
+              datasets: [
+                {
+                  label: "Images per breed",
+                  data: entries.map(([, v]) => v),
+                  backgroundColor: entries.map((_, i) => PALETTE[i % PALETTE.length]),
+                  borderRadius: 6,
+                },
+              ],
+            },
+            options: baseOptions({
+              plugins: { legend: { display: false }, zoom: zoomPluginConfig("x") },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: t.tick, maxRotation: 55, autoSkip: false, font: { size: 10 } } },
+                y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.tick } },
+              },
+            }),
+          }));
+        } else {
+          destroy("dsImgBreedChart");
+          breedWrap.classList.add("hidden");
+          breedEmpty.classList.remove("hidden");
+          renderEmptyState(breedEmpty, { title: "Breed counts unavailable", message: "No valid numeric breed counts found.", icon: "image" });
+        }
+      } else {
+        destroy("dsImgBreedChart");
+        breedWrap.classList.add("hidden");
+        breedEmpty.classList.remove("hidden");
+        renderEmptyState(breedEmpty, { title: "Breed counts not supplied", message: "Will render when A3 provides breed_distribution in reports/images/charts.json.", icon: "image" });
       }
 
       // Split counts

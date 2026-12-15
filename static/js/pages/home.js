@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const { animateCounter } = window.MLStudio;
+  const { animateCounter, readinessBadgeClass } = window.MLStudio;
 
   function initHome() {
     document.querySelectorAll("[data-count-to]").forEach((el) => {
@@ -15,7 +15,9 @@
     window.addEventListener("mlstudio:status", (e) => {
       const tasks = e.detail || {};
       const entries = Object.values(tasks);
-      const ready = entries.filter((t) => t.predictor_ready).length;
+      const ready = entries.filter(
+        (t) => t.readiness_state === "artifacts_present" || t.readiness_state === "verified_ready"
+      ).length;
       const countEl = document.getElementById("homeReadyCount");
       if (countEl) {
         countEl.textContent = `${ready}/${entries.length || 3}`;
@@ -24,8 +26,9 @@
         const badge = document.getElementById(`homeBadge-${id}`);
         const st = tasks[id];
         if (!badge || !st) return;
-        badge.className = st.predictor_ready ? "badge badge-emerald" : "badge badge-amber";
-        badge.textContent = st.predictor_ready ? "Model Ready" : `Awaiting ${st.track}`;
+        const state = st.readiness_state || "not_ready";
+        badge.className = `badge ${readinessBadgeClass(state)}`;
+        badge.textContent = st.readiness_label || "Not ready";
       });
     });
   }

@@ -148,13 +148,35 @@
     return { ok: response.ok, status: response.status, data };
   }
 
-  function formatMetric(value, format = "fixed3") {
-    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === "" || typeof value === "boolean") {
+      return null;
+    }
     const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function formatMetric(value, format = "fixed3") {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
     if (format === "percent") return `${(num * 100).toFixed(2)}%`;
     if (format === "fixed4") return num.toFixed(4);
     if (format === "fixed2") return num.toFixed(2);
     return num.toFixed(3);
+  }
+
+  function readinessBadgeClass(state) {
+    if (state === "verified_ready") return "badge-emerald";
+    if (state === "artifacts_present") return "badge-teal";
+    if (state === "partially_ready") return "badge-amber";
+    return "badge-neutral";
+  }
+
+  function readinessShortLabel(state) {
+    if (state === "verified_ready") return "Verified";
+    if (state === "artifacts_present") return "Artifacts";
+    if (state === "partially_ready") return "Partial";
+    return "Not ready";
   }
 
   function syncCardSheen() {
@@ -197,26 +219,34 @@
       const { ok, data } = await apiFetch("/api/status");
       if (!ok || !data || !data.tasks) throw new Error("status unavailable");
       const tasks = Object.values(data.tasks);
-      const readyCount = tasks.filter((t) => t.predictor_ready).length;
+      const verifiedCount = tasks.filter((t) => t.readiness_state === "verified_ready").length;
+      const artifactReadyCount = tasks.filter(
+        (t) => t.readiness_state === "artifacts_present" || t.readiness_state === "verified_ready"
+      ).length;
+      const partialCount = tasks.filter((t) => t.readiness_state === "partially_ready").length;
       const metricsCount = tasks.filter((t) => t.metrics_ready).length;
 
       if (dot) {
         dot.classList.remove("is-ready", "is-partial");
-        if (readyCount === 3) dot.classList.add("is-ready");
-        else if (readyCount > 0 || metricsCount > 0) dot.classList.add("is-partial");
+        if (verifiedCount === 3) dot.classList.add("is-ready");
+        else if (artifactReadyCount > 0 || partialCount > 0 || metricsCount > 0) dot.classList.add("is-partial");
       }
       if (label) {
-        label.textContent = readyCount === 3 ? "All Models Ready" : `${readyCount}/3 Models Ready`;
+        if (verifiedCount === 3) label.textContent = "All Verified Ready";
+        else if (artifactReadyCount > 0) label.textContent = `${artifactReadyCount}/3 Artifacts Ready`;
+        else if (partialCount > 0) label.textContent = `${partialCount}/3 Partially Ready`;
+        else label.textContent = "0/3 Ready";
       }
       if (body) {
         body.innerHTML = tasks
           .map((t) => {
-            const predBadge = t.predictor_ready
-              ? '<span class="badge badge-emerald">Model</span>'
-              : '<span class="badge badge-amber">No Model</span>';
+            const state = t.readiness_state || "not_ready";
+            const predBadge = `<span class="badge ${readinessBadgeClass(state)}" title="${escapeHtml(t.readiness_label || state)}">${escapeHtml(readinessShortLabel(state))}</span>`;
             const repBadge = t.metrics_ready
               ? '<span class="badge badge-teal">Metrics</span>'
               : '<span class="badge badge-neutral">Pending</span>';
+            const artNote = `${t.artifact_ready_count ?? 0}/${t.model_count} artifacts`;
+            const verNote = t.verified_count ? ` · ${t.verified_count} verified` : "";
             const csvNote =
               t.csv_rows !== null && t.csv_rows !== undefined
                 ? ` · CSV ${t.csv_rows} rows`
@@ -227,7 +257,7 @@
               <div class="status-row">
                 <div class="status-row-meta">
                   <strong>${escapeHtml(t.track)} · ${escapeHtml(t.dataset_name)}</strong>
-                  <span class="status-row-sub">${escapeHtml(t.model_count)} pipelines${escapeHtml(csvNote)}</span>
+                  <span class="status-row-sub">${escapeHtml(artNote)}${escapeHtml(verNote)}${escapeHtml(csvNote)}</span>
                 </div>
                 <div style="display:flex; gap:4px;">${predBadge}${repBadge}</div>
               </div>`;
@@ -303,7 +333,10 @@
     renderCallout,
     renderEmptyState,
     apiFetch,
+    toFiniteNumber,
     formatMetric,
+    readinessBadgeClass,
+    readinessShortLabel,
     refreshGlobalStatus,
   };
 

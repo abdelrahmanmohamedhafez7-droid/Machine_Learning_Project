@@ -89,12 +89,14 @@
     <div class="chart-card-head">
       <div>
         <h2 class="chart-card-title">Before / After Tuning</h2>
-        <p class="chart-card-sub">Baseline vs. cross-validated tuned pipeline when supplied.</p>
+        <p class="chart-card-sub" id="compTuningSub">Compares baseline vs. tuned only when metric, partition, and CV/validation protocol match.</p>
       </div>
       <div class="chart-toolbar">
+        <span class="badge badge-neutral" id="compTuningProtocolBadge">Protocol: —</span>
         <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compTuningChart">PNG</button>
       </div>
     </div>
+    <div id="compTuningNote" class="hidden"></div>
     <div class="chart-box" id="compTuningWrap">
       <canvas id="compTuningCanvas" aria-label="Before and after hyperparameter tuning chart"></canvas>
     </div>
@@ -105,8 +107,14 @@
 <!-- Measured Performance Leaderboard -->
 <section class="glass-panel panel-pad mt-3" aria-labelledby="comp-leaderboard-heading">
   <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
-    <h2 id="comp-leaderboard-heading" style="font-size:1.2rem;">Measured Performance Leaderboard</h2>
-    <span class="badge badge-neutral" id="compSourceBadge">Source: —</span>
+    <div>
+      <h2 id="comp-leaderboard-heading" style="font-size:1.2rem;">Measured Performance Leaderboard</h2>
+      <p class="chart-card-sub" id="compLeaderboardSub">Held-out test scores shown below. The Best badge preserves <code>best_model_id</code> chosen by training CV/validation.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <span class="badge badge-teal" id="compPartitionBadge">Held-out Test</span>
+      <span class="badge badge-neutral" id="compSourceBadge">Source: —</span>
+    </div>
   </div>
   <div class="table-scroll">
     <table class="data-table" id="compLeaderboardTable">
@@ -177,14 +185,26 @@
     <div class="chart-card-head">
       <div>
         <h3 class="chart-card-title">Learning &amp; Training Curves</h3>
-        <p class="chart-card-sub">Rendered strictly when supplied in <code>charts.json</code> (e.g., epoch loss/accuracy from A3).</p>
+        <p class="chart-card-sub" id="compLearningSub">Rendered strictly when supplied in <code>charts.json</code>. Accuracy and loss are plotted on separate scales.</p>
       </div>
       <div class="chart-toolbar">
-        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compLearningChart">Reset</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compLearningChart">PNG</button>
+        <select class="select hidden" id="learningModelSelect" style="width:auto; min-height:32px; font-size:0.78rem;" aria-label="Select model for learning curves"></select>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compLearningAccChart">Reset Acc</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compLearningAccChart">Acc PNG</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="compLearningLossChart">Reset Loss</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="compLearningLossChart">Loss PNG</button>
       </div>
     </div>
-    <div class="chart-box" id="compLearningWrap"><canvas id="compLearningCanvas"></canvas></div>
+    <div id="compLearningGrid" class="charts-grid-2" style="margin-top:0;">
+      <div id="compLearningAccPanel">
+        <div class="field-unit mb-1" id="compLearningAccTitle">Accuracy / Score</div>
+        <div class="chart-box chart-box--short" id="compLearningAccWrap"><canvas id="compLearningAccCanvas" aria-label="Learning curve accuracy or score chart"></canvas></div>
+      </div>
+      <div id="compLearningLossPanel">
+        <div class="field-unit mb-1" id="compLearningLossTitle">Loss</div>
+        <div class="chart-box chart-box--short" id="compLearningLossWrap"><canvas id="compLearningLossCanvas" aria-label="Learning curve loss chart"></canvas></div>
+      </div>
+    </div>
     <div id="compLearningEmpty" class="hidden"></div>
   </section>
 </section>

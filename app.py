@@ -26,6 +26,7 @@ import json
 import logging
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,27 @@ Image.MAX_IMAGE_PIXELS = 20_000_000  # Decompression-bomb guard
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 VALID_TASKS = ("regression", "classification", "images")
+
+# Valid serialized model artifact extensions (docs/README/text files NEVER count).
+VALID_MODEL_ARTIFACT_EXTENSIONS = {
+    ".joblib",
+    ".pkl",
+    ".pickle",
+    ".skops",
+    ".pt",
+    ".pth",
+    ".keras",
+    ".h5",
+    ".onnx",
+    ".safetensors",
+}
+ARTIFACT_MANIFEST_FILENAMES = ("manifest.json", "artifacts.json")
+READINESS_LABELS = {
+    "not_ready": "Not ready",
+    "partially_ready": "Partially ready",
+    "artifacts_present": "Artifacts present",
+    "verified_ready": "Verified prediction readiness",
+}
 
 # ---------------------------------------------------------------------------
 # Project, model, feature, and dataset catalog (grounded in PROJECT_CONTRACT)
@@ -956,6 +978,7 @@ def _extract_image_gallery(root: Path) -> dict[str, Any]:
     raw_items = data.get("sample_gallery") or data.get("gallery") or data.get("samples") or []
     raw_mistakes = data.get("sample_mistakes") or data.get("mistakes") or []
     class_counts = data.get("class_distribution") or data.get("class_counts")
+    breed_counts = data.get("breed_distribution") or data.get("breed_counts") or data.get("breeds")
 
     def normalize_entry(entry: Any, idx: int, default_kind: str) -> dict[str, Any] | None:
         if not isinstance(entry, dict):
@@ -990,12 +1013,120 @@ def _extract_image_gallery(root: Path) -> dict[str, Any]:
         "items": items,
         "mistakes": mistakes,
         "class_counts": class_counts,
+        "breed_counts": breed_counts if isinstance(breed_counts, dict) else None,
         "total_images": data.get("total_images"),
         "split_counts": data.get("split_counts"),
     }
 
 
+def _is_nonempty_model_file(path: Path) -> bool:
+    """Return True only for regular non-hidden, non-empty files with a recognized model extension."""
+    if not path.is_file() or path.name.startswith("."):
+        return False
+    lower_name = path.name.lower()
+    if lower_name in {"readme", "readme.md", "readme.txt", "license", "license.md"}:
+        return False
+    if path.suffix.lower() not in VALID_MODEL_ARTIFACT_EXTENSIONS:
+        return False
+    try:
+        return path.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _is_valid_manifest_target(models_dir: Path, rel_entry: Any) -> bool:
+    """Validate a manifest-referenced artifact file without treating docs or empty files as models."""
+    if not isinstance(rel_entry, str) or not rel_entry.strip():
+        return False
+    candidate = models_dir / rel_entry.strip()
+    if not _is_safe_subpath(models_dir, candidate):
+        return False
+    if not candidate.is_file() or candidate.name.startswith("."):
+        return False
+    lower_name = candidate.name.lower()
+    if lower_name in {"readme", "readme.md", "readme.txt", "license", "license.md"}:
+        return False
+    if candidate.suffix.lower() in {".md", ".txt", ".rst"}:
+        return False
+    try:
+        return candidate.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _load_artifact_manifest(models_dir: Path) -> tuple[str | None, dict[str, list[str]] | None]:
+    """Read optional models/<task>/manifest.json or artifacts.json mapping model_id -> file list."""
+    for filename in ARTIFACT_MANIFEST_FILENAMES:
+        manifest_path = models_dir / filename
+        if not manifest_path.is_file():
+            continue
+        try:
+            raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(raw, dict):
+            continue
+
+        entries: dict[str, list[str]] = {}
+        models_obj = raw.get("models")
+        if isinstance(models_obj, dict):
+            for mid, val in models_obj.items():
+                if not isinstance(mid, str):
+                    continue
+                if isinstance(val, str):
+                    entries[mid] = [val]
+                elif isinstance(val, list):
+                    entries[mid] = [str(x) for x in val if isinstance(x, str)]
+                elif isinstance(val, dict):
+                    files = val.get("files") or val.get("artifacts")
+                    if isinstance(files, list):
+                        entries[mid] = [str(x) for x in files if isinstance(x, str)]
+                    else:
+                        single = val.get("artifact") or val.get("path") or val.get("file")
+                        if isinstance(single, str):
+                            entries[mid] = [single]
+            return filename, entries
+
+        if isinstance(models_obj, list):
+            for item in models_obj:
+                if not isinstance(item, dict):
+                    continue
+                mid = item.get("id") or item.get("model_id")
+                if not isinstance(mid, str):
+                    continue
+                files = item.get("files") or item.get("artifacts")
+                if isinstance(files, list):
+                    entries[mid] = [str(x) for x in files if isinstance(x, str)]
+                else:
+                    single = item.get("artifact") or item.get("path") or item.get("file")
+                    if isinstance(single, str):
+                        entries[mid] = [single]
+            return filename, entries
+
+        artifacts_obj = raw.get("artifacts")
+        if isinstance(artifacts_obj, dict):
+            for mid, val in artifacts_obj.items():
+                if isinstance(mid, str):
+                    if isinstance(val, str):
+                        entries[mid] = [val]
+                    elif isinstance(val, list):
+                        entries[mid] = [str(x) for x in val if isinstance(x, str)]
+            return filename, entries
+    return None, None
+
+
+def _matches_model_token(filename: str, model_id: str) -> bool:
+    """Match model_id on non-alphanumeric boundaries; prevent 'hog_knn' matching 'knn'."""
+    stem = Path(filename).stem.lower()
+    mid = model_id.lower()
+    if mid in {"knn", "svm"} and "hog" in stem:
+        return False
+    pattern = rf"(?<![a-z0-9]){re.escape(mid)}(?![a-z0-9])"
+    return bool(re.search(pattern, stem))
+
+
 def _task_status(app: Flask, task: str) -> dict[str, Any]:
+    """Compute lightweight 4-tier per-model readiness without loading heavy ML libraries."""
     root = _repo_root(app)
     spec = TASKS_CATALOG[task]
     metrics_file = root / spec["metrics_path"]
@@ -1004,9 +1135,84 @@ def _task_status(app: Flask, task: str) -> dict[str, Any]:
     csv_path = root / spec["csv_path"] if spec["csv_path"] else None
 
     module_present = _check_module_exists(spec["module"])
-    has_model_files = models_dir.is_dir() and any(
-        p.is_file() and not p.name.startswith(".") for p in models_dir.iterdir()
-    )
+    verified_set: set[tuple[str, str]] = app.extensions.get("verified_predictors", set())
+
+    candidate_artifacts: list[Path] = []
+    ignored_non_artifact_files: list[str] = []
+    manifest_name: str | None = None
+    manifest_map: dict[str, list[str]] | None = None
+
+    if models_dir.is_dir():
+        manifest_name, manifest_map = _load_artifact_manifest(models_dir)
+        for child in sorted(models_dir.iterdir(), key=lambda p: p.name):
+            if child.name.startswith("."):
+                continue
+            if child.is_file():
+                if _is_nonempty_model_file(child):
+                    candidate_artifacts.append(child)
+                elif manifest_name is None or child.name != manifest_name:
+                    ignored_non_artifact_files.append(child.name)
+
+    per_model: dict[str, dict[str, Any]] = {}
+    artifact_ready_count = 0
+    verified_count = 0
+    missing_models: list[str] = []
+
+    for model_meta in spec["models"]:
+        mid = model_meta["id"]
+        has_artifacts = False
+        matched_files: list[str] = []
+
+        if manifest_map is not None:
+            declared = manifest_map.get(mid, [])
+            valid_declared = [rel for rel in declared if _is_valid_manifest_target(models_dir, rel)]
+            if valid_declared:
+                has_artifacts = True
+                matched_files = valid_declared
+        else:
+            matches = [p.name for p in candidate_artifacts if _matches_model_token(p.name, mid)]
+            if matches:
+                has_artifacts = True
+                matched_files = matches
+
+        is_verified = (task, mid) in verified_set and has_artifacts and module_present
+        if has_artifacts:
+            artifact_ready_count += 1
+        else:
+            missing_models.append(mid)
+        if is_verified:
+            verified_count += 1
+
+        if is_verified:
+            m_state = "verified_ready"
+        elif has_artifacts and module_present:
+            m_state = "artifacts_present"
+        elif has_artifacts:
+            m_state = "partially_ready"
+        else:
+            m_state = "not_ready"
+
+        per_model[mid] = {
+            "state": m_state,
+            "label": READINESS_LABELS[m_state],
+            "artifacts_present": has_artifacts,
+            "verified": is_verified,
+            "matched_files": matched_files,
+        }
+
+    total_models = len(spec["models"])
+    all_artifacts_present = total_models > 0 and artifact_ready_count == total_models
+    has_any_artifacts = artifact_ready_count > 0
+
+    if all_artifacts_present and module_present and verified_count == total_models:
+        readiness_state = "verified_ready"
+    elif all_artifacts_present and module_present:
+        readiness_state = "artifacts_present"
+    elif has_any_artifacts:
+        readiness_state = "partially_ready"
+    else:
+        readiness_state = "not_ready"
+
     metrics_status, metrics_data, _ = _read_json_artifact(metrics_file)
     charts_status, _, _ = _read_json_artifact(charts_file)
     csv_rows = _count_csv_rows(csv_path) if csv_path else None
@@ -1016,10 +1222,19 @@ def _task_status(app: Flask, task: str) -> dict[str, Any]:
         "track": spec["track"],
         "title": spec["title"],
         "dataset_name": spec["dataset_name"],
-        "model_count": len(spec["models"]),
+        "model_count": total_models,
         "module_present": module_present,
-        "model_artifacts_present": has_model_files,
-        "predictor_ready": bool(module_present and has_model_files),
+        "model_artifacts_present": has_any_artifacts,
+        "all_artifacts_present": all_artifacts_present,
+        "artifact_ready_count": artifact_ready_count,
+        "verified_count": verified_count,
+        "missing_models": missing_models,
+        "manifest_used": manifest_name,
+        "ignored_non_artifact_files": ignored_non_artifact_files,
+        "per_model": per_model,
+        "readiness_state": readiness_state,
+        "readiness_label": READINESS_LABELS[readiness_state],
+        "predictor_ready": bool(module_present and all_artifacts_present),
         "metrics_ready": metrics_status == "ready",
         "metrics_status": metrics_status,
         "best_model_id": metrics_data.get("best_model_id") if metrics_data else None,
@@ -1045,6 +1260,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     )
     if test_config:
         app.config.update(test_config)
+    app.extensions["verified_predictors"] = set()
 
     @app.after_request
     def _security_headers(response: Response) -> Response:
@@ -1321,6 +1537,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 return jsonify({"status": "error", "code": "invalid_model_output", "error": "Model returned a non-numeric MPG prediction."}), 502
             if not math.isfinite(pred_val):
                 return jsonify({"status": "error", "code": "invalid_model_output", "error": "Model returned a non-finite MPG prediction."}), 502
+            app.extensions["verified_predictors"].add((task, model_id))
             return jsonify(
                 {
                     "status": "ok",
@@ -1337,6 +1554,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         if not isinstance(raw_pred, str) or not raw_pred.strip():
             return jsonify({"status": "error", "code": "invalid_model_output", "error": "Model returned an invalid species label."}), 502
         probs = _validate_probabilities(raw_result.get("probabilities"))
+        app.extensions["verified_predictors"].add((task, model_id))
         return jsonify(
             {
                 "status": "ok",
@@ -1452,6 +1670,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         pred_clean = "Cat" if pred_clean.lower() == "cat" else "Dog"
 
         probs = _validate_probabilities(raw_result.get("probabilities"))
+        app.extensions["verified_predictors"].add(("images", model_id))
         return jsonify(
             {
                 "status": "ok",
@@ -1500,8 +1719,25 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 "test_count": data.get("test_count"),
                 "best_model_id": data.get("best_model_id"),
                 "selection_basis": data.get("selection_basis"),
+                "partition": data.get("partition") or data.get("evaluation_partition"),
+                "protocol": data.get("protocol") or data.get("cv_protocol"),
                 "models": models,
-                "extra": {k: v for k, v in data.items() if k not in {"task", "test_count", "best_model_id", "selection_basis", "models"}},
+                "extra": {
+                    k: v
+                    for k, v in data.items()
+                    if k
+                    not in {
+                        "task",
+                        "test_count",
+                        "best_model_id",
+                        "selection_basis",
+                        "partition",
+                        "evaluation_partition",
+                        "protocol",
+                        "cv_protocol",
+                        "models",
+                    }
+                },
             }
         )
 
@@ -1803,7 +2039,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    # Default to localhost for safe local execution.
+    # Set FLASK_HOST=0.0.0.0 explicitly for container/Arena previews or hosted deployment.
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
     port = int(os.environ.get("FLASK_PORT", "5000"))
-    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    debug = os.environ.get("FLASK_DEBUG", "0").lower() in {"1", "true", "yes"}
     app.run(host=host, port=port, debug=debug)

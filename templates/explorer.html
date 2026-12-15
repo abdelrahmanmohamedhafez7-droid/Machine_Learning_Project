@@ -224,6 +224,21 @@
     </section>
   </div>
 
+  <section class="glass-panel chart-card mt-3" id="dsImgBreedSection">
+    <div class="chart-card-head">
+      <div>
+        <h2 class="chart-card-title">Breed Distribution</h2>
+        <p class="chart-card-sub">Counts per breed from <code>reports/images/charts.json</code> when supplied by A3.</p>
+      </div>
+      <div class="chart-toolbar">
+        <button type="button" class="btn btn-ghost btn-sm" data-reset-zoom="dsImgBreedChart">Reset Zoom</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-export-chart="dsImgBreedChart">PNG</button>
+      </div>
+    </div>
+    <div class="chart-box chart-box--tall" id="dsImgBreedWrap"><canvas id="dsImgBreedCanvas" aria-label="Breed distribution chart"></canvas></div>
+    <div id="dsImgBreedEmpty" class="hidden"></div>
+  </section>
+
   <section class="glass-panel panel-pad mt-3">
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
       <div>

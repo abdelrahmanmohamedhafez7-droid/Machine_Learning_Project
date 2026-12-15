@@ -56,9 +56,10 @@ def test_comparison_and_explorer_task_query_param(client):
 def test_not_ready_baseline_shows_no_fake_metrics(client):
     html = client.get("/").get_data(as_text=True)
     assert "0/3" in html
-    assert "Awaiting A1" in html
-    assert "Awaiting A2" in html
-    assert "Awaiting A3" in html
+    assert "Not ready" in html
+    assert "TRACK A1" in html
+    assert "TRACK A2" in html
+    assert "TRACK A3" in html
     # Never display fabricated accuracy claims like "98.5%"
     assert not re.search(r"\b9[0-9]\.[0-9]+%\s*(accuracy|f1)", html, re.I)
 

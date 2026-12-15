@@ -14,18 +14,24 @@
   </div>
 </div>
 
-{% if not status.predictor_ready %}
-<div class="callout callout--warn mb-3" role="status">
+{% if status.readiness_state != 'verified_ready' %}
+<div class="callout {% if status.readiness_state == 'artifacts_present' %}callout--info{% else %}callout--warn{% endif %} mb-3" role="status">
   <div class="callout-icon" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
   </div>
   <div>
-    <strong>A1 Regression models are not yet integrated</strong>
+    <strong>A1 Regression status: {{ status.readiness_label }} ({{ status.artifact_ready_count }}/{{ status.model_count }} artifacts{% if status.verified_count %}, {{ status.verified_count }}/{{ status.model_count }} verified{% endif %})</strong>
     <span>
-      All interactive inputs, validation, and gauge animations are live. Submitting calls
-      <code>POST /api/predict/regression</code> (lazy-importing <code>src.regression.predict</code>).
-      Until A1 supplies fitted pipelines in <code>models/regression/</code>, the server returns an honest
-      <strong>503 Not Ready</strong> response with no fabricated MPG predictions.
+      {% if status.readiness_state == 'artifacts_present' %}
+        Model artifact files and <code>src.regression</code> are present. Run a prediction to confirm runtime verification via <code>POST /api/predict/regression</code>.
+      {% elif status.readiness_state == 'partially_ready' %}
+        Some model artifacts are present, but integration is incomplete{% if not status.module_present %} (module <code>src.regression</code> missing){% endif %}{% if status.missing_models %} — missing: <code>{{ status.missing_models | join(', ') }}</code>{% endif %}.
+      {% else %}
+        All interactive inputs, validation, and gauge animations are live. Submitting calls
+        <code>POST /api/predict/regression</code> (lazy-importing <code>src.regression.predict</code>).
+        Until A1 supplies valid non-empty model artifacts in <code>models/regression/</code>, the server returns an honest
+        <strong>503 Not Ready</strong> response with no fabricated MPG predictions.
+      {% endif %}
     </span>
   </div>
 </div>
