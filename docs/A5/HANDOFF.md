@@ -1,0 +1,550 @@
+# A5 — Central integration handoff
+
+Central integration record for ML Studio. Everything below is either an executed
+command in the Arena sandbox or an explicitly labelled owner-local result. Nothing here
+is a deployment claim: the application runs locally and still needs the owner's Windows
+acceptance pass.
+
+---
+
+## 1. Entry identity
+
+| Item | Value |
+| --- | --- |
+| Repository | `abdelrahmanmohamedhafez7-droid/Machine_Learning_Project` |
+| Base branch | `central/integration` |
+| Expected base HEAD | `deefee66731b6261150770f6f8c74a421268a250` — **verified** |
+| Expected base tree | `fe9c6c03685e75586a6d65cc488d6f3f51c52973` — **verified** |
+| Executed integration branch | `arena/afc806eb-machine-learning-project` |
+| Entry HEAD of that branch | `deefee66731b6261150770f6f8c74a421268a250` (clean worktree) |
+| Protected refs at entry | `origin/main` = `origin/central/integration` = `deefee66…` |
+
+Verification commands and results:
+
+```text
+$ git status --porcelain          -> (empty, clean worktree)
+$ git rev-parse HEAD              -> deefee66731b6261150770f6f8c74a421268a250
+$ git rev-parse HEAD^{tree}       -> fe9c6c03685e75586a6d65cc488d6f3f51c52973
+$ git rev-parse origin/main       -> deefee66731b6261150770f6f8c74a421268a250
+$ git rev-parse origin/central/integration -> deefee66731b6261150770f6f8c74a421268a250
+```
+
+---
+
+## 2. Integrated sources (exact accepted commits)
+
+| Track | Branch | Accepted HEAD | Tree | PR | Verified |
+| --- | --- | --- | --- | --- | --- |
+| A1 regression | `arena/d90576f5-machine-learning-project` | `1f01103b525a3fe0306d895cc7a151033e04cd4c` | `d80fc309e6120a5ca9bcf1c030c97db8b400d2f2` | #3 | exact commit fetched, base is ancestor |
+| A2 classification | `arena/ac5b33a2-machine-learning-project` | `48088386fc92ed1e027a8e25daba604a42893462` | `80ed99bc1e654c70ef56365b84ebb5441f68f140` | #4 | exact commit fetched, base is ancestor |
+| A3 image classification | `arena/d4d8cd51-machine-learning-project` | `54120e2a73c10b9a1747a8c0034c696daaf2cffc` | `0d7732a229e424a7ccd8fa1136a5c87bbbef4ead` | #1 | exact commit fetched, base is ancestor |
+| A4 interactive GUI | `arena/ec9a95ec-machine-learning-project` | `7b85acf3702a44286b694c4a08f2ac9545fa9e3c` | `c7af16a3d43d45c300dbf5708ec19a4ed757f16e` | #2 | exact commit fetched, base is ancestor |
+
+No branch head was substituted. `git cat-file -t` returned `commit` for all four SHAs,
+and `git merge-base --is-ancestor deefee66… <sha>` returned true for all four.
+
+### Changed-path scope verification
+
+```text
+A1: 26 files  data/regression/**, docs/A1/**, models/regression/**, notebooks/01_*,
+              reports/regression/**, src/regression.py, tests/test_regression.py
+A2: 36 files  data/classification/**, docs/A2/**, models/classification/**, notebooks/02_*,
+              reports/classification/**, src/classification.py, tests/test_classification.py
+A3: 11 files  data/images/{.gitignore,README.md}, docs/A3/**, models/images/{.gitignore,README.md},
+              notebooks/03_*, reports/images/{.gitignore,README.md}, src/image_classification.py,
+              tests/test_image_classification.py
+A4: 55 files  app.py, docs/A4/**, static/**, templates/**, tests/test_web{_api,_routes}.py
+```
+
+Intersection of the four changed-path sets: **empty**. Each track stayed inside its
+contract scope (no cross-track edits, no dataset or model substitution, no changes to
+`requirements.txt` at the base).
+
+---
+
+## 3. Integration commits and ancestry
+
+Sequential `--no-ff` merges were used so every source commit is a first-class ancestor
+of the integrated candidate:
+
+| # | Commit | Kind | Resulting tree |
+| --- | --- | --- | --- |
+| 1 | `d783f9092ba5af6c149a1921dac0618e69dbf2d3` | merge A1 `1f01103b…` | `d80fc309e6120a5ca9bcf1c030c97db8b400d2f2` |
+| 2 | `9da75e8b30ceb9996633fc5e77e1e574a54bf761` | merge A2 `48088386…` | `331d8c3d9ce1a359d1e5f5bb2598fee5149505fb` |
+| 3 | `a66576ed45c2d9e9bf7533621fb59d06032625b2` | merge A3 `54120e2a…` | `28da98a67db03bcc742aeda78e649f1d70c10311` |
+| 4 | `37d1ba26b91083004f3df530cb1553aadbb547d0` | merge A4 `7b85acf…` | `0b86fa548b6e901ed48e4d80fee0d894bca2f28b` |
+
+Ancestry verification after the four merges:
+
+```text
+$ for c in 1f01103b… 48088386… 54120e2a… 7b85acf3…; do
+      git merge-base --is-ancestor $c HEAD && echo YES; done
+YES
+YES
+YES
+YES
+```
+
+A5 integration commits on top of these are listed in §13.
+
+---
+
+## 4. Unified Python environment
+
+`requirements.txt` at the repository root is the single dependency record for Python
+3.11. The four per-track records remain in `docs/A{A1,A2,A3,A4}/requirements.txt` for
+history and were not edited.
+
+### Conflict resolutions
+
+| Package | A4 standalone pin | Shared ML pin | Resolved to | Why | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Pillow | `13.0.0` | `11.3.0` (A2/A3, constrained by matplotlib, scikit-image, TensorFlow) | **11.3.0** | An A4-only venv happened to resolve the newest Pillow; the shared stack requires the accepted 11.3.0 | all 22 A4 API tests and 12 route tests pass under 11.3.0, including image upload/decode/preview paths |
+| pytest | `9.2.0` | `8.4.2` (A1/A2/A3) | **8.4.2** | One test runner for the combined suite; the shared version has the accepted history | the full 211-test suite runs on 8.4.2 |
+| Flask stack | Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6, MarkupSafe 3.0.4, itsdangerous 2.2.0, click 8.5.1, blinker 1.9.0 | — (A4-only) | kept | independent of the ML stack, no shared constraint | `pip check` clean |
+
+`docs/A2/compare_environments.py` and `docs/A2/execute_notebook.py` remain the
+authoritative A2 environment-comparison tools; they are untouched.
+
+### Installed environment (executed in Arena)
+
+```text
+$ python3 -m venv .venv
+$ .venv/bin/python -m pip install --upgrade pip     -> pip 26.3.1
+$ .venv/bin/python -m pip install -r requirements.txt
+Successfully installed ... (105 distributions)
+$ .venv/bin/python -m pip check
+No broken requirements found.
+```
+
+Verified versions (`importlib.metadata`):
+
+```text
+numpy==1.26.4        pandas==2.2.3        scikit-learn==1.6.1  scipy==1.15.3
+joblib==1.4.2        matplotlib==3.9.4    seaborn==0.13.2      pytest==8.4.2
+nbformat==5.11.1     ipykernel==6.31.0    nbconvert==7.18.0    nbclient==0.10.2
+Pillow==11.3.0       scikit-image==0.25.2 tensorflow==2.19.1   keras==3.11.3
+Flask==3.1.3         Werkzeug==3.1.9      Jinja2==3.1.6        MarkupSafe==3.0.4
+itsdangerous==2.2.0  click==8.5.1         blinker==1.9.0
+```
+
+Python: `3.11.2` (Linux x86-64 CPU). TensorFlow runs on CPU; no GPU is required by
+this project.
+
+---
+
+## 5. Regression and classification verification (real artifacts)
+
+Artifacts committed and verified: six regression pipelines, six classification
+pipelines, `models/regression/metadata.json`, both `metrics.json` / `charts.json` pairs,
+EDA and figure PNGs, and `reports/classification/artifact_hashes.json`.
+
+### Artifact hashes
+
+- `reports/classification/artifact_hashes.json` lists 35 files (both data CSVs, license,
+  A2 docs, `src/classification.py`, `tests/test_classification.py`, the six fitted
+  pipelines, the notebook, all reports and figures).
+  `scripts/verify_install.py` recomputes all 35 SHA-256 digests:
+  `[ OK ] A2 artifact manifest verified: 35/35 files unchanged`.
+- A1 does not publish a hash manifest; its model files are verified by loading them and
+  by the regression test suite, and `models/regression/metadata.json` records the
+  library versions used to fit them.
+
+### Genuine inference, direct vs HTTP parity
+
+All twelve tabular models were loaded from disk and executed. Example direct call and
+HTTP response for the same feature row (Auto MPG sample: 4 cylinders, 97 cu. in.,
+52 hp, 2130 lb, 24.6 s, model year 82, origin 2 = Europe):
+
+| Model | Direct `src.regression.predict()` | `POST /api/predict/regression` |
+| --- | --- | --- |
+| linear | 35.9703 | 35.9703 |
+| polynomial | 55.9715 | 55.9715 |
+| knn | 36.8100 | 36.8100 |
+| tree | 31.8400 | 31.8400 |
+| forest | 37.9600 | 37.9600 |
+| svr | 42.4902 | 42.4902 |
+
+(Values as printed by `python scripts/verify_install.py`; the API rounds to 4 decimals
+and the equivalence is asserted per model in `tests/test_integration.py`.)
+
+Classification sample (bill 39.1 mm, depth 18.7 mm, flipper 181 mm, mass 3750 g) — all
+six models return `Adelie` with probabilities summing to 1.0; the API label always
+equals the arg-max of the returned probability map, and the map always equals the
+direct Python result. A Gentoo-sized row (48 mm / 15 mm / 220 mm / 5200 g) returns
+`Gentoo` with a different probability vector, which demonstrates the models are really
+being consulted rather than echoed.
+
+### Accepted evaluation results (unchanged, re-read from the committed reports)
+
+- Regression: selected model `svr` (lowest 5-fold CV RMSE on the training split);
+  held-out test (n = 80) R² = 0.9272, RMSE = 1.9790, MAE = 1.5780.
+- Classification: selected model `knn` (highest mean stratified 5-fold training CV macro
+  F1); held-out test has 69 observations; KNN test accuracy 1.0. The report keeps CV,
+  validation and held-out test numbers in separate fields, and the UI never presents R²
+  as accuracy.
+
+### No retraining, no network
+
+`tests/test_integration.py` asserts, at runtime, that predictions still succeed when
+`sklearn.pipeline.Pipeline.fit` raises and when `socket.socket.connect`,
+`socket.create_connection`, `urllib.request.urlopen` and `urlretrieve` raise. It also
+hashes every tabular model file before and after predictions to prove the checkpoints
+are read-only, and statically asserts that no `predict()` implementation references
+`fit(`, `urlopen`, `urlretrieve` or `download`, and that `app.py` imports no network
+client library.
+
+---
+
+## 6. A3 owner-local evidence and the artifact installer
+
+### CP04 — owner-local training evidence (NOT executed in Arena)
+
+The owner trained on Windows. These are owner-reported results, quoted unchanged, and
+were **not** re-executed or re-measured inside Arena:
+
+- Dataset: Oxford-IIIT Pet; train 2 941, validation 736, test 3 668, retained 7 345,
+  four excluded images documented in the dataset metadata.
+- HOG + KNN: accuracy `0.6720283533260633`, macro F1 `0.49618232232496245`.
+- HOG + SVM: accuracy `0.7551799345692476`, macro F1 `0.6976504246654007`.
+- MobileNetV2: accuracy `0.9820065430752454`, macro precision `0.9815238608063539`,
+  macro recall `0.9771845856253565`, macro F1 `0.9793109247834078`.
+- Selected model: `mobilenetv2` by validation macro F1.
+- Verified artifact SHA-256:
+  - `hog_knn.joblib` `53850ba4c82970125f9a7f6655c28cec938a783ebb1759b0ba56e2b5fbc25e87`
+  - `hog_svm.joblib` `664677f9fafcf5b0edd4229d7bd6c190ed8d32aef95a4239e706c5d99811b18a`
+  - `mobilenetv2.keras` `e0e7611a6010a54867e12018386ccf4076dc0ec4a4eea6d953415674837e7016`
+- Handoff ZIP: `A3-Verified-Handoff.zip`, 198 151 566 bytes, 14 entries, SHA-256
+  `08da343c0dca2b0a2a2d092c7ba18f8eb5111698c80156b71890456815fb952b`.
+- The owner also reported: official dataset extraction and verification, all three models
+  trained, validation-based selection, evaluation on 3 668 held-out images, saved-model
+  hash verification, all 15 notebook code cells executed, hashes still identical after
+  notebook execution, and ZIP integrity verified locally.
+
+**The ZIP is not available inside Arena, and no image training was repeated here.** The
+A3 branch in this repository therefore still contains only code, notebooks and ignores —
+no `.keras`/`.joblib` image binaries and no image reports. `src/image_classification.py`
+was not modified by A5, so its source digest still participates in the owner's
+checkpoint verification.
+
+### CP04 — installer implemented and tested
+
+`scripts/install_image_artifacts.py` (Windows-compatible, standard library only):
+
+1. Takes the local ZIP path as a command-line argument (`--repo-root`, `--force`,
+   `--list`, `--dry-run` also supported).
+2. Verifies exact size and SHA-256 of the archive.
+3. Verifies ZIP integrity (CRC) before reading members.
+4. Rejects traversal (`..`), absolute paths, drive letters, backslashes, symlinks,
+   encrypted members, case-insensitive duplicates, and any member outside the declared
+   destination policy (three pinned model paths, `reports/images/*.json|png|md|txt`,
+   `notebooks/03_Image_Classification.ipynb`, root metadata files).
+5. Requires and verifies `SOURCE_COMMIT.txt` against `54120e2a…`.
+6. Validates all three model SHA-256 digests in a private staging directory **before**
+   any file reaches the repository.
+7. Copies atomically (temp file + `os.replace`).
+8. Installs checkpoints, reports and the executed notebook; never trains.
+9. Refuses to overwrite a differing file without `--force`; identical files are skipped,
+   so repeated runs are safe.
+10. Re-hashes every installed file and prints a full installation receipt, including a
+    reminder that the metrics are owner-local and not a guarantee.
+
+Verification executed in Arena: `tests/test_install_image_artifacts.py` — **36 passed**.
+Coverage includes a valid synthetic install, idempotent re-run, dry run, size/hash
+tampering, corrupted ZIP, six unsafe path shapes, duplicate and case-insensitive
+duplicate members, symlink member, five unexpected-member shapes, missing required
+member, member-count mismatch, missing/wrong `SOURCE_COMMIT.txt`, non-silent overwrite
+protection, `--force`, directory-at-file-path, bad report structure, CLI exit codes,
+`--list`, optional top-level folder stripping, and a check that the pinned owner
+identity constants are exactly as reported.
+
+**A3_ACTUAL_ARENA_ARTIFACT_INSTALLATION = NOT PERFORMED** — the owner ZIP is unavailable
+in this sandbox. Only explicitly synthetic fixtures were installed, in pytest temporary
+directories. The real installation remains an owner-local step (§10).
+
+### Making the local Oxford dataset available without re-downloading
+
+Documented in `README.md` §8:
+
+- Prediction only needs the three models + reports from the ZIP; the raw images are
+  needed only for gallery thumbnails and retraining.
+- Reuse existing extraction:
+  `robocopy "D:\old\data\images\extracted" "…\data\images\extracted" /E` plus
+  `copy "D:\old\data\images\extraction_manifest.json" "data\images\"`, or save ~800 MB
+  with `mklink /J "…\data\images\extracted" "D:\old\data\images\extracted"`.
+- `python -m src.image_classification verify` re-validates the extraction against
+  `extraction_manifest.json` and reuses it when hashes match.
+- Official archives can be dropped into `data\images\raw\` and are used with no download.
+- Missing gallery images degrade gracefully (empty state), not an error.
+
+---
+
+## 7. GUI integration results
+
+The polished A4 interface was kept as-is (no static dashboard rewrite). Verified content
+and behaviour:
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Seven pages (Home, Regression, Classification, Image Lab, Comparison, Dataset Explorer, About) | PASS | 7 httptest + 7 live-HTTP requests, all `200` with real markup |
+| Fifteen model IDs | PASS | `/api/metadata` returns 6 + 6 + 3 = 15 ids; asserted |
+| Genuine single-model prediction | PASS | 12 models direct-vs-HTTP parity asserted |
+| Genuine multi-model comparison | PASS | Comparison page compares per-task models from real `metrics.json`; image cards driven by `/api/predict/images` |
+| Interactive numeric inputs + validation | PASS | 400 responses for missing/typed-wrong/unknown-model payloads |
+| Image upload + preview | PASS (server side) | multipart decode, EXIF transpose, RGB conversion, 8 MB / 16–8000 px limits; preview is client-side `URL.createObjectURL` |
+| Cat/Dog predictions | PARTIAL — code path proven with synthetic fixture | real weights absent; `tests/test_integration.py` drives the real Flask→`src.image_classification.predict` path with a synthetic HOG+KNN model and a synthetic `.keras` model |
+| Confidence bars only for genuine probabilities | PASS | bars render only from returned `probabilities`; `N/A`/`—` otherwise; asserted on real classification output and on the synthetic image fixture |
+| Dataset filtering | PASS | `filter_col`/`filter_val` (e.g. Gentoo) reduces 344 → 119 rows, returned rows all Gentoo |
+| Scatter, histogram, box plots, correlation | PASS | `/api/dataset/<task>` returns histogram edges/counts, per-feature distributions, correlation cells, grouped boxplot stats |
+| Actual-vs-predicted and residual plots | PASS | `charts.json` has `actual_vs_predicted` and `residuals` for all six regression models |
+| Confusion matrices + model/metric selectors | PASS | 3×3 matrices for all six classifiers, labels in report order; JS adapters select model/metric |
+| Chart zoom, reset, tooltips, export | PASS (bundle + adapters) | `chartjs-plugin-zoom` + Hammer local, reset handled in `charts.js`, PNG export via canvas download; adapter behaviour covered by the Node test |
+| MobileNetV2 learning curves | PASS (schema path) | `learning_curves.mobilenetv2` epoch records `epoch/train_accuracy/val_accuracy/train_loss/val_loss` normalised by `normalizeLearningCurves` (Node test) and passed through by `/api/charts/images` (A3-schema passthrough test) |
+| Dark/light mode | PASS | `data-theme` attribute + `themeToggleBtn`, persisted client-side |
+| Motion + reduced motion | PASS | CSS transitions in `base.css`/`components.css`/`tokens.css`; `@media (prefers-reduced-motion: reduce)` block disables animations |
+| Responsive layouts | PASS (CSS review) | fluid grid/`clamp()` tokens across `tokens.css`/`pages.css` |
+| Offline chart assets | PASS | `static/vendor/` Chart.js, zoom, boxplot, matrix, Hammer + fonts and licenses; no template references any CDN (asserted) |
+| Loading / empty / error / unavailable states | PASS | `renderEmptyState`, skeleton loaders, explicit `not_ready`/`invalid_artifact` messaging |
+| A3 chart schemas (`confusion_matrices`, `class_distribution`, `breed_distribution`, `image_dimension_statistics`, `learning_curves`, `tuning_comparison`, `gallery`, `prediction_examples`) | PASS | synthetic A3-schema reports pass through unchanged; explorer maps class counts, breed counts, gallery items and filters |
+| Model readiness from required artifacts | PASS | readiness counts real model files per model id (`hog_knn` vs `knn` token boundary respected); reports alone never yield `verified_ready`; verified only after a genuine successful prediction |
+| CV vs validation vs test separation | PASS | overview cards label partition/protocol; tuning comparisons are rejected by the JS guard when partitions or protocols differ |
+| No fabricated metrics when image artifacts are absent | PASS | Image Lab and Comparison show "not ready"/waiting states; `/api/metrics/images` returns `ready: false`, `models: []` |
+| No machine-specific absolute paths | PASS | static assertion over `app.py` and `src/*.py` |
+
+Live HTTP smoke test in Arena (Flask dev server on `0.0.0.0:8000`, `curl`):
+
+```text
+/              200  17648 B      /regression    200  27353 B
+/classification 200  23983 B     /images        200  20597 B
+/comparison    200  29574 B       /explorer     200  31334 B
+/about         200  18193 B
+/static/vendor/chart.umd.js 200  206670 B   /static/assets/samples/demo-cat-1.jpg 200 29916 B
+POST /api/predict/regression    {"status":"ok","model_id":"svr","prediction":42.4902,"unit":"MPG"}
+POST /api/predict/classification {"status":"ok","model_id":"knn","prediction":"Gentoo",
+                                  "probabilities":{"Adelie":0.0,"Chinstrap":0.0,"Gentoo":1.0}}
+POST /api/predict/images (model_id=mobilenetv2, demo-cat-1.jpg)
+       503 {"status":"not_ready","code":"model_not_ready",
+            "image_meta":{"width":640,"height":480,"format":"JPEG","mode_converted":"RGB"}}
+GET /api/status after those calls:
+       regression artifacts_present 1/6 · classification artifacts_present 1/6 ·
+       images not_ready 0/3
+```
+
+---
+
+## 8. Combined test results (actually executed in Arena)
+
+Command: `.venv/bin/python -m pytest tests -q`
+
+```text
+211 passed, 16 warnings in 23.52s
+```
+
+Per file:
+
+| File | Tests | Result |
+| --- | --- | --- |
+| `tests/test_regression.py` | 15 | passed |
+| `tests/test_classification.py` | 51 | passed |
+| `tests/test_image_classification.py` | 18 | passed |
+| `tests/test_web_api.py` | 22 | passed |
+| `tests/test_web_routes.py` | 12 | passed |
+| `tests/test_integration.py` (A5, new) | 57 | passed |
+| `tests/test_install_image_artifacts.py` (A5, new) | 36 | passed |
+
+`tests/test_integration.py` adds, on top of the track suites:
+
+- direct-vs-HTTP parity for all six regression and all six classification models;
+- probability map validity (labels, order, sum = 1, arg-max = label) and sensitivity to
+  input changes;
+- report schema and accepted-result checks (R²/RMSE for SVR, 69-row classification test
+  partition, CV-based selection basis, 3×3 confusion matrices);
+- A2 artifact-hash manifest verification (35/35);
+- real CSV explorer checks (398 / 344 rows, filtering, histogram, correlation, grouped
+  box plot);
+- all fifteen model ids and all seven pages, offline assets, demo samples;
+- honest image-track not-ready behaviour with real state, plus upload validation;
+- synthetic-fixture end-to-end image prediction through Flask and the real A3 code;
+- synthetic A3 report-schema passthrough, gallery/class-count mapping, and readiness
+  accounting (reports alone ⇒ not ready; placeholder model files ⇒ artifacts present);
+- corrupt/empty artifact handling;
+- runtime guards for "no `fit()` at inference", "no network at inference", read-only
+  checkpoints and repository-relative paths;
+- Node.js syntax check of all shipped JS and a no-CDN template assertion.
+
+Integration change to an accepted test, with rationale: the A4 test
+`test_web_api.py::test_missing_models_return_503_not_ready` assumed no predictor module
+existed anywhere (true on the A4 branch alone). On the integrated branch the real A1/A2
+modules exist, so the test now simulates the missing-module condition by patching the
+lazy loader. The genuine artifacts-absent scenario for the image track is asserted
+against the real repository state in `tests/test_integration.py`. No assertion was
+weakened: both the 503 branch and the real-artifact branch are covered.
+
+---
+
+## 9. Browser verification status
+
+**BROWSER_ACCEPTANCE = NOT EXECUTED (blocked in this sandbox).**
+
+Attempted evidence and the exact blockers:
+
+```text
+$ which chromium chromium-browser google-chrome firefox msedge
+(none found)
+$ apt-get install -s chromium
+E: Unable to locate package chromium
+$ curl -sSI https://cdn.playwright.dev
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL
+$ curl -sSI https://storage.googleapis.com
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL
+```
+
+So no browser binary is installed, no browser is available from the package manager, and
+browser-binary downloads are blocked by the sandbox egress policy (TLS reset even though
+TCP connects). No browser test is claimed as passing.
+
+Substitute evidence actually obtained: (a) all seven pages and every static asset served
+over real HTTP by the running Flask server; (b) every shipped JavaScript file
+syntax-checked with Node 22; (c) the chart/learning-curve/tuning adapters executed in a
+real JS engine with assertions; (d) templates asserted to contain no CDN references.
+
+### Reproducible Windows browser acceptance procedure
+
+1. `scripts\setup_windows.bat`
+2. `python scripts\install_image_artifacts.py C:\downloads\A3-Verified-Handoff.zip`
+3. `scripts\start_app.bat`, then open <http://127.0.0.1:5000>
+4. Home: three task cards, readiness badges, no invented metrics.
+5. Regression: pick `svr`, submit the default row, expect ≈ 42.49 MPG; change `weight`
+   to 4000 and confirm the prediction drops; check the validation message for a blank
+   field; confirm the actual-vs-predicted and residual charts render, tooltips show
+   units, zoom with the wheel, reset, and export a PNG.
+6. Classification: pick `knn`, use the Gentoo row (48 / 15 / 220 / 5200) → Expect
+   `Gentoo` with confidence bars summing to 100 %; switch to `naive_bayes` and confirm
+   bars change.
+7. Image Lab: upload `static\assets\samples\demo-dog-1.jpg`, preview appears, run
+   `mobilenetv2` → `Dog` with confidence bars; run "compare all three" and confirm the
+   three cards show the three models' own outputs; upload a `.txt` file renamed to `.jpg`
+   and confirm the error state.
+8. Model Comparison: switch task tabs; confirmation that image learning curves render
+   the five series (`train/val accuracy`, `train/val loss`, epoch axis) and that tuning
+   deltas are CV-only (no CV-vs-test comparison offered).
+9. Dataset Explorer: filter penguins by `species = Gentoo`, change the feature selector,
+   confirm histogram/scatter/box plot redraw, and check the image tab shows class and
+   breed counts with gallery thumbnails (or the empty state if images are absent).
+10. About: methodology text, licenses, limitations.
+11. Toggle dark/light, resize to a phone width, and enable OS "reduce motion" — layout
+    must stay usable and animations must stop.
+12. Open DevTools console: no errors, and the Network tab shows only `127.0.0.1`
+    requests (no external hosts).
+
+Record screenshots plus the DevTools console output with the acceptance result.
+
+---
+
+## 10. Remaining owner-local acceptance steps
+
+1. Install the real handoff ZIP with `scripts\install_image_artifacts.py` and confirm the
+   printed receipt (three model hashes, `test_count`, `best_model_id`).
+2. Run `python scripts\verify_install.py` → expect the image section to become `[ OK ]`
+   for all three hashes and both reports.
+3. Run `scripts\verify_windows.bat` on Windows (full suite + verification) and archive the
+   log.
+4. Perform the browser acceptance procedure in §9 and record screenshots/console output.
+5. Confirm the installed `reports/images/artifact_sha256.json` matches the owner's
+   recorded hashes, and that `metrics.json` still reports the owner-local numbers.
+6. Decide on the dataset distribution: keep raw images out of Git, submit them (with
+   license notices) through the approved channel, or reuse a local extraction (§6).
+7. Owner review of this branch, then (and only then) a merge decision for
+   `central/integration`.
+
+---
+
+## 11. Unresolved issues
+
+- A3 artifacts and image reports are absent in Git by design; Image Lab prediction is
+  therefore not demonstrable inside Arena without the owner ZIP.
+- The real Oxford dataset is not in Arena, so the dataset-derived gallery and the
+  learning-curve charts cannot be rendered from real A3 reports here; only the schema
+  path and the synthetic fixtures are verified.
+- Browser-level acceptance (DOM behaviour, real Chart.js rendering, zoom/export clicks)
+  is unverified in this sandbox — see §9.
+- The classification task reaches 1.0 test accuracy on 69 rows; this is a property of a
+  very separable dataset and must not be presented as a generalisation claim.
+- `A3-Verified-Handoff.zip` internal entry names could not be inspected here. The
+  installer enforces a documented destination policy and fails closed on anything
+  unexpected; if the owner's archive contains a member outside that policy the installer
+  will refuse and name it (use `--list` first to audit). This is intentional, not a bug.
+- Optional production WSGI servers (waitress/gunicorn) are documented but not part of the
+  pinned requirements; the development server is what this project runs locally.
+
+---
+
+## 12. Exact local setup and run instructions
+
+```cmd
+REM 1. clone and enter the repository
+git clone https://github.com/abdelrahmanmohamedhafez7-droid/Machine_Learning_Project.git
+cd Machine_Learning_Project
+git checkout arena/afc806eb-machine-learning-project
+
+REM 2. environment (Python 3.11 64-bit)
+scripts\setup_windows.bat
+REM   equivalent manual steps:
+REM   py -3.11 -m venv .venv
+REM   call .venv\Scripts\activate.bat
+REM   python -m pip install --upgrade pip
+REM   python -m pip install -r requirements.txt
+REM   python -m pip check
+
+REM 3. verify the committed tabular artifacts
+python scripts\verify_install.py
+
+REM 4. install the owner-local image handoff (only if you have the ZIP)
+python scripts\install_image_artifacts.py --list C:\downloads\A3-Verified-Handoff.zip
+python scripts\install_image_artifacts.py C:\downloads\A3-Verified-Handoff.zip
+python scripts\verify_install.py
+
+REM 5. tests
+scripts\verify_windows.bat
+REM   equivalent: python -m pytest tests -q  (and)  python scripts\verify_install.py
+
+REM 6. run the application (no training, no downloads)
+scripts\start_app.bat
+REM   equivalent: python app.py
+REM   browse http://127.0.0.1:5000
+
+REM 7. optional: reuse an existing local dataset instead of downloading
+REM   robocopy "D:\old\data\images\extracted" "data\images\extracted" /E
+REM   copy "D:\old\data\images\extraction_manifest.json" "data\images\"
+REM   python -m src.image_classification verify
+```
+
+Reproducing the models from scratch (only if deliberately retraining; this replaces the
+committed checkpoints and is not required to run the application):
+
+```cmd
+python -m src.regression train          REM A1: retrains + rewrites reports/regression
+python -m src.classification train      REM A2: retrains + rewrites reports/classification
+python -m src.image_classification download
+python -m src.image_classification verify
+python -m src.image_classification train
+python -m src.image_classification verify-models
+```
+
+---
+
+## 13. Publication record
+
+- Integration merge commits: `d783f90`, `9da75e8`, `a66576e`, `37d1ba2` (§3).
+- A5 commit and tree identities: recorded in the "Publication record (final)" section
+  appended below by the publication commit, so that this document never states a commit
+  hash that it cannot itself contain. They are also echoed in the final response and can
+  be re-read at any time with `git rev-parse HEAD HEAD^{tree}`.
+- The A5-added or A5-modified paths are:
+  `requirements.txt`, `README.md`, `scripts/install_image_artifacts.py`,
+  `scripts/verify_install.py`, `scripts/setup_windows.bat`, `scripts/start_app.bat`,
+  `scripts/verify_windows.bat`, `tests/test_integration.py`,
+  `tests/test_install_image_artifacts.py`, `tests/test_web_api.py` (one integration fix),
+  `docs/A5/HANDOFF.md`.
+- Protected refs (`main`, `central/integration`) were never written to; nothing was
+  merged into them and no existing PR was merged.

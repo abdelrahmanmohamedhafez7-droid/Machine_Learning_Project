@@ -63,7 +63,22 @@ def client(isolated_app):
 # ---------------------------------------------------------------------------
 
 
-def test_missing_models_return_503_not_ready(client):
+def test_missing_models_return_503_not_ready(client, monkeypatch):
+    """A missing track predictor must degrade to an explicit not_ready state.
+
+    A5 integration note: on the integrated branch the A1/A2 predictor modules and
+    their fitted artifacts do exist, so this test simulates the pre-integration
+    condition by making the lazy predictor import fail. The genuine
+    artifacts-absent case for the image track is covered by
+    tests/test_integration.py against the real repository state.
+    """
+    import app as app_module
+
+    def _missing(_task):
+        raise ModuleNotFoundError("simulated missing track module")
+
+    monkeypatch.setattr(app_module, "_load_predictor", _missing)
+
     r1 = client.post("/api/predict/regression", json={"model_id": "linear", "features": VALID_REG_FEATURES})
     assert r1.status_code == 503
     assert r1.get_json()["status"] == "not_ready"
