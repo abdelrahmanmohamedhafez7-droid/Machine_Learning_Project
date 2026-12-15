@@ -6,6 +6,12 @@
     "shuffle": true,
     "random_state": 42
   },
+  "tuning_protocol": {
+    "metric": "f1_macro",
+    "partition": "training",
+    "protocol": "stratified 5-fold cross-validation",
+    "seed": 42
+  },
   "selection_basis": "Highest mean stratified 5-fold training CV macro F1 (shuffle=True, seed=42); exact ties resolve by model order: logistic, knn, tree, forest, naive_bayes, svm. The held-out test set is never used for selection.",
   "selection_metric": "f1_macro",
   "best_model_id": "knn",
@@ -20,12 +26,20 @@
   },
   "versions": {
     "python": "3.11.2",
+    "pip": "23.0.1",
     "numpy": "1.26.4",
     "pandas": "2.2.3",
-    "scikit-learn": "1.5.2",
-    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.3",
     "joblib": "1.4.2",
-    "matplotlib": "3.9.2"
+    "matplotlib": "3.9.4",
+    "seaborn": "0.13.2",
+    "Pillow": "11.3.0",
+    "pytest": "8.4.2",
+    "nbformat": "5.11.1",
+    "ipykernel": "6.31.0",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.18.0"
   },
   "models": {
     "logistic": {

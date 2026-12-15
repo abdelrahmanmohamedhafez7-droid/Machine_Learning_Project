@@ -1,5 +1,6 @@
 """A2 tests: official data, no leakage, all six models, reports and inference."""
 
+import hashlib
 import json
 import math
 import shutil
@@ -110,6 +111,15 @@ def test_split_is_stratified_disjoint_and_reproducible(frame, partitions):
     assert c.class_counts(train["species"]) == {"Adelie": 121, "Chinstrap": 54, "Gentoo": 98}
     assert c.class_counts(test["species"]) == {"Adelie": 30, "Chinstrap": 14, "Gentoo": 25}
     assert c.SEED == 42 and c.TEST_SIZE == 0.2
+    index_hashes = {
+        name: hashlib.sha256(json.dumps([int(i) for i in data.index], separators=(",", ":")).encode()).hexdigest()
+        for name, data in (("train", train), ("test", test), ("excluded", excluded))
+    }
+    assert index_hashes == {
+        "train": "bbe5e970867056f5fea20f80f9c6581aaf1e3fc591aa6d2f89f9d40ad26f13c3",
+        "test": "fc8c508d15dda5c5f0b589465ccb74fa29bceade27c9db314ba1f23fc205fda5",
+        "excluded": "9081fb38775ea556741f83b11873e137f1ea9fa40f1a715e59e030369d22b959",
+    }
 
 
 def test_cv_folds_cover_training_only_and_are_stratified(partitions):
@@ -276,13 +286,20 @@ def test_metrics_schema_and_selection_use_training_cv_only(trained):
         c.MODEL_IDS, key=lambda model_id: tuning[model_id]["after"]["f1_macro"]
     )
     assert "training CV" in metrics["selection_basis"] and "never used" in metrics["selection_basis"]
+    assert result["training_details"]["versions"] == c.dependency_versions()
+    assert read_json(report_dir / "dependency_versions.json")["versions"] == c.dependency_versions()
     assert read_json(report_dir / "metrics.json") == metrics == read_json(c.REPORT_DIR / "metrics.json")
 
 
 def test_tuning_is_real_and_each_grid_candidate_is_recorded(trained):
     result, _, _ = trained
+    assert result["charts"]["tuning_comparison_metadata"] == c.TUNING_PROTOCOL
+    assert result["training_details"]["tuning_protocol"] == c.TUNING_PROTOCOL
     for model_id in c.MODEL_IDS:
         tuning = result["charts"]["tuning_comparison"][model_id]
+        assert {key: tuning[key] for key in c.TUNING_PROTOCOL} == c.TUNING_PROTOCOL
+        assert tuning["baseline_cv_score"] == tuning["before"]["f1_macro"]
+        assert tuning["tuned_cv_score"] == tuning["after"]["f1_macro"]
         details = result["training_details"]["models"][model_id]
         expected_count = math.prod(len(values) for values in c.PARAM_GRIDS[model_id].values())
         assert details["candidate_count"] == len(details["cv_candidates"]) == expected_count

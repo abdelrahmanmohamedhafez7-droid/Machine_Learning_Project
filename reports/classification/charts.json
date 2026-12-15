@@ -152,6 +152,10 @@
   },
   "tuning_comparison": {
     "logistic": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.9816161616161617,
         "precision_macro": 0.983982905982906,
@@ -164,6 +168,8 @@
         "recall_macro": 0.9823232323232324,
         "f1_macro": 0.9824755989352262
       },
+      "baseline_cv_score": 0.976945212685915,
+      "tuned_cv_score": 0.9824755989352262,
       "before_std": {
         "accuracy": 0.011713300959008178,
         "precision_macro": 0.010018844104873066,
@@ -188,6 +194,10 @@
       }
     },
     "knn": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.9816835016835016,
         "precision_macro": 0.9838803418803419,
@@ -200,6 +210,8 @@
         "recall_macro": 0.9823232323232324,
         "f1_macro": 0.9825289536104297
       },
+      "baseline_cv_score": 0.9772616059098713,
+      "tuned_cv_score": 0.9825289536104297,
       "before_std": {
         "accuracy": 0.0001649488042278064,
         "precision_macro": 0.005832442560584256,
@@ -224,6 +236,10 @@
       }
     },
     "tree": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.9305050505050506,
         "precision_macro": 0.9231589103328235,
@@ -236,6 +252,8 @@
         "recall_macro": 0.9208548644338117,
         "f1_macro": 0.9212633705233936
       },
+      "baseline_cv_score": 0.915491356456228,
+      "tuned_cv_score": 0.9212633705233936,
       "before_std": {
         "accuracy": 0.020930306905744513,
         "precision_macro": 0.030830235331259042,
@@ -260,6 +278,10 @@
       }
     },
     "forest": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.9634343434343433,
         "precision_macro": 0.9603537573537574,
@@ -272,6 +294,8 @@
         "recall_macro": 0.9614848484848485,
         "f1_macro": 0.9602489689710378
       },
+      "baseline_cv_score": 0.955787249509054,
+      "tuned_cv_score": 0.9602489689710378,
       "before_std": {
         "accuracy": 0.011395403906484882,
         "precision_macro": 0.019673413346312736,
@@ -297,6 +321,10 @@
       }
     },
     "naive_bayes": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.9634343434343433,
         "precision_macro": 0.9604176885916017,
@@ -309,6 +337,8 @@
         "recall_macro": 0.9578787878787878,
         "f1_macro": 0.9561227908937701
       },
+      "baseline_cv_score": 0.9561227908937701,
+      "tuned_cv_score": 0.9561227908937701,
       "before_std": {
         "accuracy": 0.02566672651560074,
         "precision_macro": 0.03408648787495285,
@@ -332,6 +362,10 @@
       }
     },
     "svm": {
+      "metric": "f1_macro",
+      "partition": "training",
+      "protocol": "stratified 5-fold cross-validation",
+      "seed": 42,
       "before": {
         "accuracy": 0.977979797979798,
         "precision_macro": 0.9792820512820514,
@@ -344,6 +378,8 @@
         "recall_macro": 0.9795454545454547,
         "f1_macro": 0.9781723624891328
       },
+      "baseline_cv_score": 0.9724015248611522,
+      "tuned_cv_score": 0.9781723624891328,
       "before_std": {
         "accuracy": 0.013734072356984975,
         "precision_macro": 0.01730144236632575,
@@ -368,6 +404,12 @@
         "kernel": "rbf"
       }
     }
+  },
+  "tuning_comparison_metadata": {
+    "metric": "f1_macro",
+    "partition": "training",
+    "protocol": "stratified 5-fold cross-validation",
+    "seed": 42
   },
   "class_distribution_scope": "all 344 normalized rows, including the two no-feature rows",
   "modeling_class_distribution": {

@@ -1,9 +1,11 @@
 """Palmer Penguins classification: data, training, reports and real inference.
 
 Run from the repository root with Python 3.11:
+    python -m src.classification verify-dependencies
     python -m src.classification download
     python -m src.classification train
     python -m src.classification predict --model logistic --features '{...}'
+    python -m src.classification hashes
 
 Only the explicit download command accesses the network. Training and inference
 use local artifacts; inference never downloads data or fits a model.
@@ -15,6 +17,7 @@ import json
 import math
 import sys
 import urllib.request
+from importlib import metadata
 from itertools import combinations
 from pathlib import Path
 
@@ -81,6 +84,44 @@ SELECTION_BASIS = (
     "Highest mean stratified 5-fold training CV macro F1 (shuffle=True, seed=42); "
     "exact ties resolve by model order: logistic, knn, tree, forest, naive_bayes, svm. "
     "The held-out test set is never used for selection."
+)
+TUNING_PROTOCOL = {
+    "metric": "f1_macro",
+    "partition": "training",
+    "protocol": "stratified 5-fold cross-validation",
+    "seed": SEED,
+}
+PRIMARY_ARTIFACTS = (
+    "data/classification/penguins_raw.csv",
+    "data/classification/penguins.csv",
+    "data/classification/LICENSE.md",
+    "docs/A2/requirements.txt",
+    "docs/A2/execute_notebook.py",
+    "docs/A2/compare_environments.py",
+    "docs/A2/HANDOFF.md",
+    "src/classification.py",
+    "tests/test_classification.py",
+    *(f"models/classification/{model_id}.joblib" for model_id in MODEL_IDS),
+    "notebooks/02_Classification.ipynb",
+    "reports/classification/metrics.json",
+    "reports/classification/charts.json",
+    "reports/classification/classification_reports.json",
+    "reports/classification/classification_reports.txt",
+    "reports/classification/dataset.json",
+    "reports/classification/split.json",
+    "reports/classification/training_details.json",
+    "reports/classification/dependency_versions.json",
+    "reports/classification/dependency_check.txt",
+    "reports/classification/environment_comparison.json",
+    "reports/classification/notebook_execution.txt",
+    "reports/classification/test_results.txt",
+    "reports/classification/class_distribution.png",
+    "reports/classification/feature_histograms.png",
+    "reports/classification/feature_boxplots.png",
+    "reports/classification/scatter_plots.png",
+    "reports/classification/correlation_heatmap.png",
+    "reports/classification/confusion_matrices.png",
+    "reports/classification/tuning_comparison.png",
 )
 COLORS = {"Adelie": "#2563EB", "Chinstrap": "#D97706", "Gentoo": "#0F766E"}
 FEATURE_UNITS = {"bill_length_mm": "mm", "bill_depth_mm": "mm", "flipper_length_mm": "mm", "body_mass_g": "g"}
@@ -180,6 +221,44 @@ def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def dependency_versions(requirements_path=ROOT / "docs" / "A2" / "requirements.txt"):
+    """Read exact direct pins and fail rather than silently using another version."""
+    if sys.version_info[:2] != (3, 11):
+        raise RuntimeError(f"A2 requires Python 3.11; found {sys.version.split()[0]}.")
+    versions = {"python": sys.version.split()[0], "pip": metadata.version("pip")}
+    for line in Path(requirements_path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, separator, expected = line.partition("==")
+        if not separator or not name or not expected:
+            raise ValueError(f"Expected an exact direct dependency pin: {line!r}")
+        try:
+            installed = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            raise RuntimeError(f"Missing dependency {name}=={expected}; install docs/A2/requirements.txt.") from None
+        if installed != expected:
+            raise RuntimeError(
+                f"Dependency mismatch: {name} requires {expected}, found {installed}; "
+                "install docs/A2/requirements.txt without substitutions."
+            )
+        versions[name] = installed
+    return versions
+
+
+def artifact_hashes(output_path=REPORT_DIR / "artifact_hashes.json"):
+    """Hash primary artifacts after training, notebook execution and test logs exist."""
+    artifacts = {}
+    for relative in PRIMARY_ARTIFACTS:
+        path = ROOT / relative
+        if not path.is_file():
+            raise FileNotFoundError(f"Cannot hash missing A2 artifact: {relative}")
+        artifacts[relative] = sha256(path)
+    manifest = {"algorithm": "sha256", "artifacts": artifacts}
+    write_json(output_path, manifest)
+    return manifest
 
 
 def _download(url):
@@ -463,8 +542,11 @@ def tune_models(train):
         before_std = cv_stds(baseline, "test_")
         tuned[model_id] = search.best_estimator_
         tuning[model_id] = {
+            **TUNING_PROTOCOL,
             "before": before,
             "after": after,
+            "baseline_cv_score": before["f1_macro"],
+            "tuned_cv_score": after["f1_macro"],
             "before_std": before_std,
             "after_std": after_std,
             "delta": {metric: float(after[metric] - before[metric]) for metric in METRICS},
@@ -708,6 +790,7 @@ def _relative(path):
 
 def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_DIR, report_dir=REPORT_DIR):
     """Train six pipelines, select on CV, evaluate once, and write real artifacts."""
+    versions = dependency_versions()
     frame = load_dataset(data_path)
     dataset = describe_dataset(frame, data_path, raw_path)
     train, test, excluded = split_dataset(frame)
@@ -750,6 +833,7 @@ def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_D
         "confusion_matrices": confusion,
         "class_distribution": dataset["class_distribution"],
         "tuning_comparison": tuning,
+        "tuning_comparison_metadata": TUNING_PROTOCOL,
         "class_distribution_scope": "all 344 normalized rows, including the two no-feature rows",
         "modeling_class_distribution": dataset["modeling_class_distribution"],
         "class_distribution_by_split": {
@@ -781,18 +865,10 @@ def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_D
         "test_class_distribution": dataset["test_class_distribution"],
         "missing_policy": "Exclude rows with no measurements; preserve partial rows and impute medians fitted on training data; never use sex, island or year as features.",
     }
-    versions = {
-        "python": sys.version.split()[0],
-        "numpy": np.__version__,
-        "pandas": pd.__version__,
-        "scikit-learn": sklearn.__version__,
-        "scipy": __import__("scipy").__version__,
-        "joblib": joblib.__version__,
-        "matplotlib": matplotlib.__version__,
-    }
     details = {
         "seed": SEED,
         "cv": {"kind": "StratifiedKFold", "n_splits": N_FOLDS, "shuffle": True, "random_state": SEED},
+        "tuning_protocol": TUNING_PROTOCOL,
         "selection_basis": SELECTION_BASIS,
         "selection_metric": "f1_macro",
         "best_model_id": best_model,
@@ -817,6 +893,10 @@ def train_and_evaluate(data_path=DATA_PATH, raw_path=RAW_PATH, model_dir=MODEL_D
     )
     write_json(report_dir / "split.json", split)
     write_json(report_dir / "training_details.json", details)
+    write_json(
+        report_dir / "dependency_versions.json",
+        {"requirements_file": "docs/A2/requirements.txt", "versions": versions},
+    )
     distributions = {
         "all": dataset["class_distribution"],
         "train": dataset["train_class_distribution"],
@@ -896,6 +976,9 @@ def main(argv=None):
         description="Train and use the Palmer Penguins classification track (Python 3.11)."
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("verify-dependencies", help="verify exact Python and direct dependency pins")
+    hashes = commands.add_parser("hashes", help="hash primary artifacts after notebook and tests")
+    hashes.add_argument("--output", type=Path, default=REPORT_DIR / "artifact_hashes.json")
     download = commands.add_parser("download", help="verify/download the pinned official data and license")
     download.add_argument("--force", action="store_true", help="redownload even if a verified copy exists")
     train = commands.add_parser("train", help="train all six models and produce reports (offline)")
@@ -907,7 +990,11 @@ def main(argv=None):
     inference.add_argument("--model", choices=MODEL_IDS, default="logistic")
     inference.add_argument("--features", required=True, help="JSON object containing all four feature keys")
     args = parser.parse_args(argv)
-    if args.command == "download":
+    if args.command == "verify-dependencies":
+        print(json.dumps(dependency_versions(), indent=2, allow_nan=False))
+    elif args.command == "hashes":
+        print(json.dumps(artifact_hashes(args.output), indent=2, allow_nan=False))
+    elif args.command == "download":
         frame = download_dataset(force=args.force)
         print(
             json.dumps(
