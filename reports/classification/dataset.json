@@ -1,0 +1,340 @@
+{
+  "source": {
+    "name": "Palmer Penguins (palmerpenguins 0.1.1)",
+    "project_url": "https://allisonhorst.github.io/palmerpenguins/",
+    "repository": "https://github.com/allisonhorst/palmerpenguins",
+    "commit": "8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+    "csv_url": "https://github.com/allisonhorst/palmerpenguins/blob/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv",
+    "download_url": "https://api.github.com/repos/allisonhorst/palmerpenguins/contents/inst/extdata/penguins.csv?ref=8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+    "license": "CC0 1.0 Universal",
+    "license_url": "https://github.com/allisonhorst/palmerpenguins/blob/8957207b78d6ccd1b4654a9dd9c9041b657478ab/LICENSE.md",
+    "license_download_url": "https://api.github.com/repos/allisonhorst/palmerpenguins/contents/LICENSE.md?ref=8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+    "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+    "license_sha256": "8e2c443dd9aea6fcd6c293dbf66935bd5ef502fc0ca9b466c773cf9316d5e04c",
+    "data_collectors": "Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) Program",
+    "package_authors": [
+      "Allison Horst",
+      "Alison Hill",
+      "Kristen Gorman"
+    ],
+    "documentation_url": "https://github.com/allisonhorst/palmerpenguins/blob/8957207b78d6ccd1b4654a9dd9c9041b657478ab/man/penguins.Rd",
+    "doi": "10.1371/journal.pone.0090081",
+    "raw_path": "data/classification/penguins_raw.csv",
+    "normalized_path": "data/classification/penguins.csv",
+    "license_path": "data/classification/LICENSE.md"
+  },
+  "verification": {
+    "raw_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+    "normalized_sha256": "7d8686e372cbc0f53a0147c22d164befdef85b41596c71a5cf64aa916518b3d0",
+    "raw_rows": 344,
+    "raw_columns": 8,
+    "normalized_rows": 344,
+    "normalized_columns": 8,
+    "matches_official": true
+  },
+  "columns": {
+    "species": {
+      "type": "categorical",
+      "role": "target",
+      "description": "Penguin species: Adelie (Pygoscelis adeliae), Chinstrap (Pygoscelis antarcticus), Gentoo (Pygoscelis papua). The official CSV spells Adelie without an accent."
+    },
+    "island": {
+      "type": "categorical",
+      "role": "metadata only; never a feature",
+      "description": "Palmer Archipelago island: Biscoe, Dream or Torgersen."
+    },
+    "bill_length_mm": {
+      "type": "numeric",
+      "unit": "mm",
+      "role": "feature",
+      "description": "Culmen (bill) length in millimeters."
+    },
+    "bill_depth_mm": {
+      "type": "numeric",
+      "unit": "mm",
+      "role": "feature",
+      "description": "Culmen (bill) depth in millimeters."
+    },
+    "flipper_length_mm": {
+      "type": "integer",
+      "unit": "mm",
+      "role": "feature",
+      "description": "Flipper length in millimeters."
+    },
+    "body_mass_g": {
+      "type": "integer",
+      "unit": "g",
+      "role": "feature",
+      "description": "Body mass in grams."
+    },
+    "sex": {
+      "type": "categorical",
+      "role": "metadata only; never a feature",
+      "description": "Recorded penguin sex: female or male; missing values are retained."
+    },
+    "year": {
+      "type": "integer",
+      "unit": "calendar year",
+      "role": "metadata only; never a feature",
+      "description": "Study year: 2007, 2008 or 2009."
+    }
+  },
+  "target_labels": [
+    "Adelie",
+    "Chinstrap",
+    "Gentoo"
+  ],
+  "prediction_features": [
+    "bill_length_mm",
+    "bill_depth_mm",
+    "flipper_length_mm",
+    "body_mass_g"
+  ],
+  "excluded_features": [
+    "island",
+    "sex",
+    "year"
+  ],
+  "normalization": "Preserve all official columns/rows/order; official NA tokens become empty CSV fields; numeric types are float64 for bills and nullable Int64 for flipper, body mass and year. No imputation in the CSV.",
+  "row_index": "Zero-based row index in the normalized CSV (header excluded).",
+  "missing_values": {
+    "species": 0,
+    "island": 0,
+    "bill_length_mm": 2,
+    "bill_depth_mm": 2,
+    "flipper_length_mm": 2,
+    "body_mass_g": 2,
+    "sex": 11,
+    "year": 0
+  },
+  "missing_rows_any_column": 11,
+  "missing_feature_rows": 2,
+  "partial_feature_rows": 0,
+  "missing_by_species": {
+    "Adelie": {
+      "species": 0,
+      "island": 0,
+      "bill_length_mm": 1,
+      "bill_depth_mm": 1,
+      "flipper_length_mm": 1,
+      "body_mass_g": 1,
+      "sex": 6,
+      "year": 0
+    },
+    "Gentoo": {
+      "species": 0,
+      "island": 0,
+      "bill_length_mm": 1,
+      "bill_depth_mm": 1,
+      "flipper_length_mm": 1,
+      "body_mass_g": 1,
+      "sex": 5,
+      "year": 0
+    },
+    "Chinstrap": {
+      "species": 0,
+      "island": 0,
+      "bill_length_mm": 0,
+      "bill_depth_mm": 0,
+      "flipper_length_mm": 0,
+      "body_mass_g": 0,
+      "sex": 0,
+      "year": 0
+    }
+  },
+  "excluded_rows_no_features": [
+    {
+      "row_index": 3,
+      "species": "Adelie"
+    },
+    {
+      "row_index": 271,
+      "species": "Gentoo"
+    }
+  ],
+  "duplicate_rows": 0,
+  "duplicate_feature_rows_after_exclusion": 0,
+  "conflicting_feature_duplicate_groups": 0,
+  "class_distribution": {
+    "Adelie": 152,
+    "Chinstrap": 68,
+    "Gentoo": 124
+  },
+  "class_balance_percent": {
+    "Adelie": 44.186,
+    "Chinstrap": 19.7674,
+    "Gentoo": 36.0465
+  },
+  "modeling_class_distribution": {
+    "Adelie": 151,
+    "Chinstrap": 68,
+    "Gentoo": 123
+  },
+  "train_class_distribution": {
+    "Adelie": 121,
+    "Chinstrap": 54,
+    "Gentoo": 98
+  },
+  "test_class_distribution": {
+    "Adelie": 30,
+    "Chinstrap": 14,
+    "Gentoo": 25
+  },
+  "island_species_counts": {
+    "Biscoe": {
+      "Adelie": 44,
+      "Chinstrap": 0,
+      "Gentoo": 124
+    },
+    "Dream": {
+      "Adelie": 56,
+      "Chinstrap": 68,
+      "Gentoo": 0
+    },
+    "Torgersen": {
+      "Adelie": 52,
+      "Chinstrap": 0,
+      "Gentoo": 0
+    }
+  },
+  "sex_counts": {
+    "male": 168,
+    "female": 165
+  },
+  "year_counts": {
+    "2007": 110,
+    "2008": 114,
+    "2009": 120
+  },
+  "feature_eda_scope": "training partition only",
+  "feature_summary_by_species": {
+    "bill_length_mm": {
+      "Adelie": {
+        "count": 121,
+        "mean": 38.928925619834715,
+        "std": 2.6516484814962724,
+        "min": 33.1,
+        "25%": 36.9,
+        "50%": 39.0,
+        "75%": 40.8,
+        "max": 46.0
+      },
+      "Chinstrap": {
+        "count": 54,
+        "mean": 49.01851851851852,
+        "std": 3.4805157974977967,
+        "min": 40.9,
+        "25%": 46.425,
+        "50%": 49.95,
+        "75%": 51.3,
+        "max": 58.0
+      },
+      "Gentoo": {
+        "count": 98,
+        "mean": 47.695918367346934,
+        "std": 3.082705946409793,
+        "min": 41.7,
+        "25%": 45.5,
+        "50%": 47.45,
+        "75%": 49.75,
+        "max": 59.6
+      }
+    },
+    "bill_depth_mm": {
+      "Adelie": {
+        "count": 121,
+        "mean": 18.33223140495868,
+        "std": 1.2154707507815685,
+        "min": 15.9,
+        "25%": 17.5,
+        "50%": 18.3,
+        "75%": 19.0,
+        "max": 21.5
+      },
+      "Chinstrap": {
+        "count": 54,
+        "mean": 18.522222222222222,
+        "std": 1.089342309224546,
+        "min": 16.5,
+        "25%": 17.825,
+        "50%": 18.6,
+        "75%": 19.475,
+        "max": 20.7
+      },
+      "Gentoo": {
+        "count": 98,
+        "mean": 14.891836734693877,
+        "std": 0.9449456941127452,
+        "min": 13.1,
+        "25%": 14.2,
+        "50%": 14.8,
+        "75%": 15.674999999999999,
+        "max": 17.1
+      }
+    },
+    "flipper_length_mm": {
+      "Adelie": {
+        "count": 121,
+        "mean": 189.9504132231405,
+        "std": 6.557249473762381,
+        "min": 172.0,
+        "25%": 186.0,
+        "50%": 190.0,
+        "75%": 195.0,
+        "max": 210.0
+      },
+      "Chinstrap": {
+        "count": 54,
+        "mean": 196.55555555555554,
+        "std": 7.011221912363245,
+        "min": 181.0,
+        "25%": 193.0,
+        "50%": 196.0,
+        "75%": 201.0,
+        "max": 212.0
+      },
+      "Gentoo": {
+        "count": 98,
+        "mean": 216.94897959183675,
+        "std": 6.486103223855372,
+        "min": 203.0,
+        "25%": 212.0,
+        "50%": 216.0,
+        "75%": 221.0,
+        "max": 231.0
+      }
+    },
+    "body_mass_g": {
+      "Adelie": {
+        "count": 121,
+        "mean": 3708.2644628099174,
+        "std": 465.1544146588142,
+        "min": 2850.0,
+        "25%": 3350.0,
+        "50%": 3700.0,
+        "75%": 4000.0,
+        "max": 4775.0
+      },
+      "Chinstrap": {
+        "count": 54,
+        "mean": 3761.1111111111113,
+        "std": 393.2408483103888,
+        "min": 2700.0,
+        "25%": 3500.0,
+        "50%": 3712.5,
+        "75%": 4037.5,
+        "max": 4800.0
+      },
+      "Gentoo": {
+        "count": 98,
+        "mean": 5076.275510204082,
+        "std": 508.41339581442134,
+        "min": 3950.0,
+        "25%": 4700.0,
+        "50%": 5025.0,
+        "75%": 5487.5,
+        "max": 6300.0
+      }
+    }
+  }
+}
